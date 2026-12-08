@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAS Card Opener v5 ⚽🃏</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><span class="logo">⚽</span>WAS <b>CARD OPENER</b></div>
+  <nav id="nav">
+    <button data-v="store" class="on">STORE</button>
+    <button data-v="club">MY CLUB</button>
+    <button data-v="encounters">ENCOUNTERS</button>
+    <button data-v="league">LEAGUES</button>
+  </nav>
+  <div class="wallet">
+    <span id="luckPill" class="luck" style="display:none">🍀 LUCKY 24h</span>
+    <span class="pill"><span class="coin"></span><b id="coins">0</b></span>
+  </div>
+</header>
+
+<main>
+  <!-- STORE -->
+  <section id="v-store" class="view on">
+    <div class="kick">TRANSFER MARKET</div>
+    <h1>OPEN PACKS</h1>
+    <div class="sub">Rarities by OVR: 1–999 <b class="rq ruby">RUBY</b> · 1k–2k <b class="rq gold">GOLD</b> · 2k–3k <b class="rq diamond">DIAMOND</b> · 3k–4k <b class="rq amethyst">AMETHYST</b> · 4k–5k <b class="rq emerald">EMERALD</b> · 5k+ <b class="rq icon">ICON</b></div>
+    <div class="daily" id="dailyBox"></div>
+    <div class="joinbox">
+      <span class="ji">🎮</span>
+      <div><b>WANT YOUR CARD IN THE GAME?</b><small>Real players only — no invented cards. Join the Discord and send your <b>VR name + OVR</b> (in-game pic optional) to get your card added.</small></div>
+      <a class="btn sm" id="joinBtn" target="_blank" rel="noopener">Join the Discord ↗</a>
+    </div>
+    <div class="grid-packs" id="packList"></div>
+  </section>
+
+  <!-- MY CLUB -->
+  <section id="v-club" class="view">
+    <div class="kick">COLLECTION</div>
+    <h1>MY CLUB</h1>
+    <div class="sub" id="clubStats"></div>
+    <div class="clubbar">
+      <input id="clubNameIn" class="fin wname" maxlength="20" placeholder="Your club name">
+      <button class="btn sm" onclick="saveClubName()">Save name</button>
+      <button class="btn sm" onclick="sellDupes()">💰 Sell all duplicates</button>
+      <button class="btn sm ghost" onclick="openSaveCode()">💾 Save code</button>
+      <button class="btn sm ghost" onclick="openImportSave()">📥 Import save</button>
+    </div>
+    <div class="grid-club" id="clubGrid"></div>
+  </section>
+
+  <!-- ENCOUNTERS -->
+  <section id="v-encounters" class="view">
+    <div class="kick">THE LOBBY</div>
+    <h1>ENCOUNTERS</h1>
+    <div class="sub">Tap a user to talk and claim their daily gift. Every dialog closes with ✕, outside click or ESC.</div>
+    <div class="floor" id="lobbyFloor"></div>
+  </section>
+
+  <!-- LEAGUES -->
+  <section id="v-league" class="view">
+    <div class="kick">COMMUNITY</div>
+    <h1>LEAGUES</h1>
+    <div class="sub">Create a league, share the code in the Discord, and after each match generate a result code for the other club. Standings update with every confirmed result.</div>
+    <div id="leagueBody"></div>
+  </section>
+</main>
+
+<footer>WAS Card Opener v5 — a fan project for We Are Soccer VR (Blue Duck Studios). Not affiliated. Everything (club, coins, leagues) is saved only on this device — move it anywhere with the 💾 Save code.</footer>
+
+<div id="modal"><div class="mbox" id="mBox"><button class="mclose" id="mClose" aria-label="Close">✕</button><div id="mBody"></div></div></div>
+<div id="toast"></div>
+<div id="cfx"></div>
+
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/save.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/packs.js"></script>
+<script src="js/encounters.js"></script>
+<script src="js/league.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
