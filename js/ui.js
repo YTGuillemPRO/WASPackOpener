@@ -1,13 +1,11 @@
-/* ============================================================
-   WAS PACK OPENER — UI (js/ui.js)
-   ============================================================ */
-
-// DISEÑO EXACTO DE LAS CARTAS (CRUZ.WAS)
 function cardHTML(p,big){
-  const t=tier(p);
+  let t = tier(p);
+  if(p.mod) t = 'mod';
+  if(p.booster) t = 'booster';
+  
   const isHuge = p.rating >= 1000;
   const displayOvr = isHuge ? (p.rating/1000).toFixed(1).replace('.0','') + 'K' : p.rating;
-  const imgHTML = p.image ? `<img src="${p.image}" class="wc-img" alt="${p.name}" onerror="this.style.display='none'">` : '';
+  const imgHTML = p.image ? `<img src="${p.image}" class="wc-img" onerror="this.style.display='none'">` : '';
   
   return `
   <div class="was-card ${t}">
@@ -33,40 +31,31 @@ const ovl=document.getElementById('ovl'),stage=document.getElementById('ovlStage
 function openOvl(okText){const ok=document.getElementById('ovlOk');ok.textContent=okText||'Awesome!';ok.style.display='';ovl.classList.add('on');}
 let toastT=null;
 function toast(m){const t=document.getElementById('toast');t.innerHTML=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800);}
-let _lastCoins=null;
-function renderCoins(){const el=document.getElementById('coins');el.textContent=fmt(S.coins);const w=el.closest('.wallet');if(_lastCoins!==null&&_lastCoins!==S.coins){w.classList.remove('bump');void w.offsetWidth;w.classList.add('bump');}_lastCoins=S.coins;}
-let cmResolve=null;
-function askConfirm(msg){document.getElementById('cmText').textContent=msg;document.getElementById('cmodal').classList.add('on');return new Promise(res=>{cmResolve=res;});}
-function closeConfirm(v){const m=document.getElementById('cmodal');if(!m.classList.contains('on'))return;m.classList.remove('on');if(cmResolve){cmResolve(!!v);cmResolve=null;}}
+function renderCoins(){document.getElementById('coins').textContent=fmt(S.coins);}
 
-// NAVEGACIÓN
-const VIEWS=['packs','club','lineup','lobby','match','league','api'];
+const VIEWS=['packs','club','lineup','lobby','match','league','studio'];
 function go(v){
   VIEWS.forEach(x=>document.getElementById('v-'+x).classList.toggle('on',x===v));
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  if(v==='api')fillApiForm();
   if(v==='club')renderClub();
-  if(v==='lineup')renderLineup();
   if(v==='lobby') setTimeout(()=>{ if(typeof init3DLobby==='function') init3DLobby(); }, 100);
-  if(v==='match')renderMatch();
-  if(v==='league')renderLeague();
 }
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v);});
 
-// PAQUETES
 function renderPacks(){
   document.getElementById('packList').innerHTML=Object.values(PACKS).map(pk=>
-    `<div class="pack" data-k="${pk.key}">
-      <div class="art ${pk.art}">
-        <span class="pack-title">${pk.title}</span>
-        <span class="pack-price"><span class="coin"></span>${fmt(pk.cost)}</span>
-      </div>
+    `<div class="pack ${pk.art}" data-k="${pk.key}">
+      <div class="pack-info"><h3>${pk.title}</h3><p>🪙 ${fmt(pk.cost)}</p></div>
     </div>`
   ).join('');
 }
 document.getElementById('packList').addEventListener('click',e=>{const pk=e.target.closest('.pack');if(pk)openPack(pk.dataset.k);});
 function roll(rolls){let r=Math.random()*100;for(const [t,w] of rolls){if(r<w)return t;r-=w;}return rolls[0][0];}
-function pickByTier(t){const pool=catalog().filter(p=>tier(p)===t);if(pool.length)return pool[Math.floor(Math.random()*pool.length)];const all=catalog();return all[Math.floor(Math.random()*all.length)];}
+function pickByTier(t){const pool=catalog().filter(p=>{
+  if(t==='mod') return p.mod;
+  if(t==='booster') return p.booster;
+  return tier(p)===t && !p.mod && !p.booster;
+});if(pool.length)return pool[Math.floor(Math.random()*pool.length)];const all=catalog();return all[Math.floor(Math.random()*all.length)];}
 
 function openPack(k){
   const pk=PACKS[k];
@@ -75,8 +64,8 @@ function openPack(k){
   const pulls=[];for(let i=0;i<pk.n;i++)pulls.push(pickByTier(roll(pk.rolls)));
   pulls.forEach(p=>S.club[p.id]=(S.club[p.id]||0)+1);save();
   
-  stage.innerHTML='<div class="packAnim '+pk.art+'">'+pk.title+'</div>';
-  hint.textContent='Tap the pack to open it…';
+  stage.innerHTML='<div style="font-size:40px; animation: bump 0.5s infinite alternate;">🎁</div>';
+  hint.textContent='Tap to open...';
   document.getElementById('ovlOk').style.display='none';
   ovl.classList.add('on');
   stage.onclick=()=>revealPulls(pulls);
@@ -93,40 +82,20 @@ function revealPulls(pulls){
 }
 document.getElementById('ovlOk').addEventListener('click',()=>{ovl.classList.remove('on');renderAll();});
 
-// CLUB
 function renderClub(){
   const g=document.getElementById('clubGrid');
   const q=(document.getElementById('q').value||'').toLowerCase();
+  const f=document.getElementById('fR').value;
   const cat={};catalog().forEach(p=>cat[p.id]=p);
   const owned=Object.keys(S.club).map(id=>cat[id]).filter(Boolean);
-  const list=owned.filter(p=>!q||p.name.toLowerCase().includes(q)).sort((a,b)=>b.rating-a.rating);
+  const list=owned.filter(p=>(!q||p.name.toLowerCase().includes(q))&&(!f||tier(p)===f||(f==='mod'&&p.mod)||(f==='booster'&&p.booster))).sort((a,b)=>b.rating-a.rating);
   document.getElementById('clubEmpty').style.display=list.length?'none':'block';
   g.innerHTML=list.map(p=>`<div class="own" data-id="${p.id}">${cardHTML(p)}<span class="cnt">x${S.club[p.id]}</span></div>`).join('');
 }
-document.getElementById('q').addEventListener('input',renderClub);
+document.getElementById('q').addEventListener('input',renderClub);document.getElementById('fR').addEventListener('change',renderClub);
 
-// MATCH
-let playing=false;
-function renderMatch(){document.getElementById('myRate').textContent='OVR '+(S.level*10);}
-document.getElementById('playMatch').addEventListener('click',()=>{
-  if(playing)return;
-  playing=true;
-  const feed=document.getElementById('mfeed');feed.innerHTML='';
-  const pb=document.getElementById('playMatch');pb.disabled=true;
-  const scEl=document.getElementById('score'),mnEl=document.getElementById('minute');
-  let min=0,gs=0,gc=0;
-  
-  const tick=setInterval(()=>{
-    min+=5;mnEl.textContent='MIN '+min;scEl.textContent=gs+' : '+gc;
-    if(Math.random()>0.7){gs++;feed.innerHTML+='⚽ GOL TUYO!<br>';}
-    if(Math.random()>0.8){gc++;feed.innerHTML+='😮 Gol rival<br>';}
-    feed.scrollTop=feed.scrollHeight;
-    if(min>=90){clearInterval(tick);mnEl.textContent='FULL-TIME';playing=false;pb.disabled=false;S.coins+=200;save();renderCoins();toast('+200 coins!');}
-  },100);
-});
-
-// LEVEL
 function renderLvl(){document.getElementById('lvlNum').textContent='LV '+S.level;document.getElementById('xpFill').style.width='50%';}
+function renderAll(){renderCoins();renderPacks();renderClub();renderLvl();}
 
 // AUTH
 (function initAuth(){
@@ -159,9 +128,3 @@ function renderLvl(){document.getElementById('lvlNum').textContent='LV '+S.level
     }
   });
 })();
-
-// RE-RENDER BASE
-function renderAll(){renderCoins();renderPacks();renderClub();renderLvl();}
-function fillApiForm(){}
-function renderLineup(){}
-function renderLeague(){}
