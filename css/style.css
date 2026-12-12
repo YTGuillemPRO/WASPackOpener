@@ -1,125 +1,113 @@
-/* ==========================================
-   DISEÑO EXACTO DE LAS CARTAS (CRUZ.WAS)
-   ========================================== */
-.was-card {
-  width: 240px;
-  background: linear-gradient(180deg, #e0e0e0 0%, #b0b0b0 50%, #888888 100%);
-  /* Forma de escudo */
-  clip-path: polygon(5% 0, 95% 0, 100% 10%, 100% 75%, 50% 100%, 0 75%, 0 10%);
-  position: relative;
-  padding: 15px 10px 40px 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-  transition: transform 0.2s;
-  font-family: var(--fd);
+:root{
+  --bg:#060a07; --acc:#c9ff4d; --acc2:#8fe01f; --purp:#a768f5; --gold:#f2c14e;
+  --txt:#edf3e8; --mut:#93a68f; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+  --fd:'Chakra Petch','Segoe UI',system-ui,sans-serif; --fb:'Space Grotesk','Segoe UI',system-ui,sans-serif;
 }
-.was-card:hover {
-  transform: translateY(-8px) scale(1.05);
-  z-index: 10;
-}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:var(--fb);min-height:100%}
+body{padding-bottom:44px;background:radial-gradient(1100px 700px at 85% -10%,rgba(167,104,245,.08),transparent 60%),radial-gradient(900px 620px at -8% 14%,rgba(201,255,77,.06),transparent 55%),var(--bg)}
+a{color:var(--acc)} :focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+header{position:sticky;top:0;z-index:50;background:rgba(6,10,7,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hbar{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-weight:700;letter-spacing:1.6px;font-size:16px;color:#f2fbdc;white-space:nowrap}
+.lg-ic{width:27px;height:27px;border-radius:8px;background:linear-gradient(160deg,#d9ff70,#8fe01f);display:flex;align-items:center;justify-content:center}
+.lg-ic svg{width:17px;height:17px}
+nav{display:flex;gap:2px;overflow-x:auto;min-width:0} nav::-webkit-scrollbar{display:none}
+nav button{background:none;border:1px solid transparent;color:var(--mut);font-family:var(--fd);font-weight:600;font-size:12px;padding:9px 13px;border-radius:10px;cursor:pointer;transition:.15s;white-space:nowrap}
+nav button:hover{color:var(--txt);background:rgba(255,255,255,.05)}
+nav button.on{color:#0c1403;background:linear-gradient(180deg,#d9ff70,#9ee31e)}
+.chiprow{margin-left:auto;display:flex;gap:8px;align-items:center;flex:0 0 auto}
+.wallet{display:flex;align-items:center;gap:8px;background:rgba(242,193,78,.08);border:1px solid rgba(242,193,78,.35);border-radius:18px;padding:6px 14px;font-family:var(--fd);font-weight:700;color:var(--gold);font-size:14px}
+.coin{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a1,#d4a437 70%,#a57b1e);border:1px solid #8a6a1c;display:inline-block;}
+.lvl{display:flex;align-items:center;gap:8px;background:rgba(201,255,77,.06);border:1px solid rgba(201,255,77,.3);border-radius:18px;padding:6px 13px;font-family:var(--fd);color:#cfe9a0;font-size:12.5px}
+.lvl .xpbar{width:60px;height:5px;border-radius:3px;background:#1c2618;overflow:hidden}
+.lvl .xpbar span{display:block;height:100%;width:0;background:#8fe01f}
+main{max-width:1180px;margin:0 auto;padding:26px 16px}
+.view{display:none} @keyframes fadein{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.view.on{display:block;animation:fadein .28s ease}
+h1{font-family:var(--fd);font-size:clamp(28px,4.5vw,42px);background:linear-gradient(92deg,#f4fbdf 10%,#c9ff4d 60%,#8fe01f);-webkit-background-clip:text;color:transparent;margin-bottom:10px}
+.sub{color:var(--mut);font-size:13.5px;margin-top:7px;line-height:1.6;margin-bottom:15px}
+.panel{background:#0b110b;border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:18px}
 
-/* Colores según rareza */
+/* ================= DISEÑO DE CARTAS (CRUZ.WAS) ================= */
+.grid-club { display: flex; gap: 20px; flex-wrap: wrap; }
+.own { position: relative; }
+.cnt { position: absolute; top: 10px; right: 15px; background: #fff; color: #000; padding: 2px 8px; border-radius: 10px; font-weight: bold; font-family: var(--fd); z-index: 10;}
+
+.was-card { 
+  width: 220px; 
+  background: linear-gradient(180deg, #e0e0e0 0%, #b0b0b0 50%, #888888 100%); 
+  clip-path: polygon(5% 0, 95% 0, 100% 10%, 100% 75%, 50% 100%, 0 75%, 0 10%); 
+  position: relative; 
+  padding: 15px 10px 40px 10px; 
+  display: flex; 
+  flex-direction: column; 
+  align-items: center; 
+  box-shadow: 0 10px 30px rgba(0,0,0,0.8); 
+  transition: transform 0.2s; 
+  font-family: var(--fd); 
+}
+.was-card:hover { transform: translateY(-8px) scale(1.05); z-index: 10; }
 .was-card.gold { background: linear-gradient(180deg, #ffeaa7 0%, #fdcb6e 50%, #e17055 100%); }
 .was-card.special { background: linear-gradient(180deg, #ff9ff3 0%, #f368e0 50%, #8e44ad 100%); }
 
-/* Header (OVR y Diamante) */
-.wc-top {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-  margin-bottom: 5px;
+.wc-top { width: 100%; display: flex; justify-content: center; align-items: center; position: relative; margin-bottom: 5px; }
+.wc-ovr { font-size: 32px; font-weight: 900; color: #111; letter-spacing: -1px; }
+.wc-gem { position: absolute; right: 25px; font-size: 28px; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.4)); }
+.wc-image-container { width: 100%; height: 140px; display: flex; align-items: center; justify-content: center; position: relative; }
+.wc-img { max-height: 100%; max-width: 100%; object-fit: contain; z-index: 2; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5)); }
+.wc-icon { position: absolute; left: 15px; bottom: 20px; width: 30px; height: 30px; background: #ccc; border: 2px solid #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; z-index: 3; }
+.wc-name { font-size: 18px; font-weight: bold; color: #111; text-transform: uppercase; border-bottom: 1px solid rgba(0,0,0,0.2); padding-bottom: 5px; margin-bottom: 10px; width: 80%; text-align: center; z-index: 2; }
+.wc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; width: 85%; z-index: 2; }
+.wc-stat { font-size: 14px; font-weight: bold; color: #333; display: flex; gap: 8px; }
+.wc-stat span { font-size: 16px; color: #111; }
+
+/* ================= DISEÑO DE PAQUETES 3D (FOIL) ================= */
+.grid-packs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 30px; margin-top: 30px; perspective: 1200px; }
+.pack { 
+  width: 100%; height: 340px; 
+  background: #111; 
+  border-radius: 12px; 
+  cursor: pointer; 
+  position: relative; 
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+  transform-style: preserve-3d;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+  /* Efecto de borde de bolsa de foil */
+  clip-path: polygon(0 2%, 100% 0, 100% 98%, 0 100%);
 }
-.wc-ovr {
-  font-size: 32px;
-  font-weight: 900;
-  color: #111;
-  letter-spacing: -1px;
-}
-.wc-gem {
-  position: absolute;
-  right: 25px;
-  font-size: 28px;
-  filter: drop-shadow(0 2px 2px rgba(0,0,0,0.4));
+.pack:hover { transform: rotateY(15deg) rotateX(10deg) scale(1.05); box-shadow: -15px 25px 40px rgba(0,0,0,0.8); z-index: 10; }
+
+/* Brillo interior */
+.pack::after {
+  content: ""; position: absolute; inset: 0; border-radius: 12px;
+  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.4) 50%, transparent 70%);
+  background-size: 200% 200%; animation: sweep 3s infinite linear; z-index: 5; pointer-events: none;
 }
 
-/* Imagen del jugador */
-.wc-image-container {
-  width: 100%;
-  height: 160px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
+.pack .art { 
+  width: 100%; height: 100%; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; 
+  font-family: var(--fd); text-align: center; border: 2px solid rgba(255,255,255,0.2);
 }
-.wc-img {
-  max-height: 100%;
-  max-width: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5));
-  z-index: 2;
-}
-.wc-icon {
-  position: absolute;
-  left: 15px;
-  bottom: 20px;
-  width: 30px;
-  height: 30px;
-  background: #ccc;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-size: 16px;
-  z-index: 3;
-}
+.art.bronze { background: linear-gradient(160deg,#a86e3b,#5c3211); color: #ffd7b5; }
+.art.silver { background: linear-gradient(160deg,#9faab3,#4f5961); color: #fff; }
+.art.gold { background: linear-gradient(160deg,#e6b13a,#8f6115); color: #ffeec2; }
+.art.special { background: linear-gradient(160deg,#a452f5,#4b109b); color: #fff; }
 
-/* Nombre */
-.wc-name {
-  font-size: 18px;
-  font-weight: bold;
-  color: #111;
-  text-transform: uppercase;
-  border-bottom: 1px solid rgba(0,0,0,0.2);
-  padding-bottom: 5px;
-  margin-bottom: 10px;
-  width: 80%;
-  text-align: center;
-  z-index: 2;
-}
+.pack-title { font-size: 24px; font-weight: 900; text-shadow: 0 2px 5px rgba(0,0,0,0.8); margin-bottom: 15px; letter-spacing: 1px;}
+.pack-price { background: rgba(0,0,0,0.6); padding: 8px 16px; border-radius: 20px; font-size: 18px; font-weight: bold; color: #fff; display: flex; align-items: center; gap: 8px; border: 1px solid rgba(255,255,255,0.3);}
 
-/* Estadísticas (FIN, PAS, SHO, DEF) */
-.wc-stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px 20px;
-  width: 85%;
-  z-index: 2;
-}
-.wc-stat {
-  font-size: 14px;
-  font-weight: bold;
-  color: #333;
-  display: flex;
-  justify-content: flex-start;
-  gap: 8px;
-}
-.wc-stat span {
-  font-size: 16px;
-  color: #111;
-}
+@keyframes sweep { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
-/* Si la carta está en el once o el club, un poco más pequeña */
-.slot .was-card { width: 110px; padding: 8px 5px 20px 5px; }
-.slot .wc-ovr { font-size: 20px; }
-.slot .wc-image-container { height: 70px; }
-.slot .wc-name { font-size: 10px; margin-bottom: 4px; }
-.slot .wc-stats { gap: 2px 5px; }
-.slot .wc-stat { font-size: 8px; gap: 3px; }
-.slot .wc-stat span { font-size: 9px; }
-.slot .wc-icon, .slot .wc-gem { display: none; }
+/* ================= MODALES Y OTROS ================= */
+#authModal{position:fixed;inset:0;background:rgba(3,6,3,.75);backdrop-filter:blur(8px);z-index:160;display:none;align-items:center;justify-content:center}
+#authModal.on{display:flex}
+.am-panel{background:#0e150e;border:1px solid var(--line2);border-radius:18px;padding:24px;max-width:380px;width:100%}
+#ovl{position:fixed;inset:0;background:rgba(4,7,4,.88);backdrop-filter:blur(12px);z-index:100;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:20px}
+#ovl.on{display:flex}
+#ovl .stage{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:center;max-height:70vh;overflow-y:auto;padding:10px}
+#ovl .hint{color:#cfe4c2;font-size:13.5px;font-family:var(--fd);text-align:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#15230f;border:1px solid rgba(201,255,77,.6);color:#e2f6c4;padding:12px 22px;border-radius:13px;font-size:13.5px;z-index:200;opacity:0;transition:.3s;pointer-events:none;text-align:center;}
+.toast.on{opacity:1}
+.btn{background:linear-gradient(180deg,#d9ff70,#9ee31e);color:#0c1403;font-family:var(--fd);font-weight:700;border:0;border-radius:12px;padding:11px 20px;font-size:14px;cursor:pointer}
+.btn.ghost{background:rgba(255,255,255,.04);border:1px solid var(--line2);color:var(--txt)}
