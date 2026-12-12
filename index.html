@@ -20,7 +20,7 @@
       <button data-v="packs" class="on">PACKS</button>
       <button data-v="club">CLUB</button>
       <button data-v="lineup">LINEUP</button>
-      <button data-v="lobby">LOBBY</button>
+      <button data-v="lobby">LOBBY 3D</button>
       <button data-v="match">PLAY</button>
       <button data-v="league">LEAGUE</button>
       <button data-v="studio">STUDIO</button>
@@ -79,17 +79,17 @@
     <div style="text-align:center;margin-top:14px"><button class="btn ghost sm" id="autoFill">Auto-fill</button> <button class="btn ghost sm" id="clearLine">Clear</button></div>
   </section>
 
-  <!-- LOBBY -->
+  <!-- LOBBY 3D -->
   <section id="v-lobby" class="view">
     <div class="kick">SOCIAL HUB</div>
-    <h1>LOBBY</h1>
-    <div class="sub">Walk around as CRUZ and meet the community. NOVO is in here somewhere…</div>
+    <h1>LOBBY 3D</h1>
+    <div class="sub">Walk around as CRUZ (Use WASD or Arrow keys).</div>
     <div class="lobby-wrap">
       <div>
-        <div class="floor" id="floor"></div>
+        <!-- Aquí se inyecta el canvas 3D -->
+        <div class="floor" id="floor" style="cursor: default;"></div>
         <div class="hintbar">
-          <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span><span class="hb-lbl">or arrows / tap the floor to walk</span>
-          <span class="chip" id="lobObj">Objective: find NOVO and get his boots &amp; shirt 🥾👕</span>
+          <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span><span class="hb-lbl">or arrows to walk</span>
         </div>
       </div>
       <div class="panel">
@@ -136,7 +136,7 @@
             <div><label class="f">Position</label><select class="t" id="stPos"></select></div>
             <div><label class="f">Overall</label><input class="t" id="stRat" type="number" min="1" max="999999" value="85"></div>
           </div>
-          <p class="note" style="margin-top:10px">The six stats (PAC/SHO/PAS/DRI/DEF/PHY) stay on the classic 1–99 scale and are generated from the overall. Overalls can be any size — community players reach 15k and beyond — and card tiers adapt automatically.</p>
+          <p class="note" style="margin-top:10px">The six stats stay on the classic 1–99 scale and are generated from the overall.</p>
           <p style="margin-top:14px"><button class="btn" id="stSave">Save to my club</button></p>
         </div>
         <div id="stPrev"></div>
@@ -151,8 +151,7 @@
     <div class="sub">Connect a data source and the cards update themselves</div>
     <div class="panel">
       <h2>How it works</h2>
-      <p class="note">The game <b>We Are Soccer VR</b> (Blue Duck Studios) does not publish an official stats API yet. Meanwhile this opener can be fed by two sources that work today, and as soon as the devs share their API you connect it by pasting the URL here.</p>
-      <p class="note" style="margin-top:8px">Pick the mode, paste the URL and enable syncing: every <b>N seconds</b> the player list is re-read and your club/lineup always use the freshest data (overall, stats and rarity are recalculated on the fly). Overalls can be any size — 15k and beyond.</p>
+      <p class="note">Pick the mode, paste the URL and enable syncing.</p>
       <label class="f">Data mode</label>
       <select class="t" id="apiMode">
         <option value="demo">Demo (sample data, no connection)</option>
@@ -160,31 +159,18 @@
         <option value="json">JSON API (direct URL)</option>
       </select>
       <label class="f">Source URL</label>
-      <input class="t" id="apiUrl" placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?output=csv  ·  or  https://your-api.com/players.json">
-      <div id="jsonMapBox">
-        <label class="f">JSON field mapping (optional — auto-detects English/Spanish field names)</label>
-        <div class="row">
-          <div><label class="f">Player list</label><input class="t" id="mapList" placeholder="players / data / jugadores"></div>
-          <div><label class="f">Name</label><input class="t" id="mapName" placeholder="name"></div>
-          <div><label class="f">Overall</label><input class="t" id="mapRating" placeholder="rating"></div>
-          <div><label class="f">Position</label><input class="t" id="mapPos" placeholder="position"></div>
-        </div>
-        <p class="note" style="margin-top:6px">Leave blank to auto-detect: <code class="k">name/nombre/jugador/gamertag</code>, <code class="k">rating/overall/media/ovr</code>, <code class="k">position/posicion</code>, <code class="k">pac/pace</code>, <code class="k">sho/shooting</code>, <code class="k">pas/passing</code>, <code class="k">dri/dribbling</code>, <code class="k">def/defending</code>, <code class="k">phy/physical</code>.</p>
-      </div>
+      <input class="t" id="apiUrl" placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?output=csv">
       <div class="row">
         <div><label class="f">Auto-refresh interval</label><select class="t" id="apiInt"><option value="15">15 s</option><option value="30" selected>30 s</option><option value="60">1 min</option><option value="300">5 min</option><option value="0">Manual (no auto)</option></select></div>
         <div style="display:flex;align-items:flex-end;gap:8px"><button class="btn" id="apiSave">Save &amp; test</button><button class="btn ghost" id="apiSync">Sync now</button></div>
       </div>
-      <div class="status" id="apiStatus">Demo mode active with the players from the screenshot.</div>
-      <p class="note" style="margin-top:14px"><b>Google Sheet columns</b> (first row = headers): <code class="k">nombre</code>, <code class="k">posicion</code>, <code class="k">media</code>, <code class="k">pac</code>, <code class="k">sho</code>, <code class="k">pas</code>, <code class="k">dri</code>, <code class="k">def</code>, <code class="k">phy</code>, <code class="k">especial</code> (yes/no, optional). Publish the sheet: <b>File → Share → Publish to web → CSV</b> and paste that URL. Ready-made template in <code class="k">was-jugadores-plantilla.csv</code>.</p>
-      <p class="note" style="margin-top:8px"><b>Does your API block CORS?</b> Run the included proxy: <code class="k">python was-api-proxy.py https://your-api.com/players 8080</code> and use <code class="k">http://localhost:8080/api/players.json</code> as the URL.</p>
-      <p class="note" style="margin-top:8px"><b>To get the official API:</b> ask on the game's Discord (<a href="https://discord.gg/QywYhzYndb" target="_blank" rel="noopener">discord.gg/QywYhzYndb</a>, the dev is <b>TheBlueDuck</b>). Once they have it, the «JSON API» mode connects in a minute.</p>
+      <div class="status" id="apiStatus">Demo mode active.</div>
     </div>
   </section>
 
 </main>
 
-<footer>WAS Card Opener — a fan project for We Are Soccer VR (Blue Duck Studios). Not affiliated. Your data (club, coins, level, matches, lobby items, league, lineup and data source) is stored in this browser.</footer>
+<footer>WAS Card Opener — a fan project for We Are Soccer VR. Your data is stored in this browser.</footer>
 
 <!-- reveal / dialog overlay -->
 <div id="ovl">
@@ -231,13 +217,19 @@
 
 <div class="toast" id="toast"></div>
 
-<!-- Firebase SDK (compat) + app -->
+<!-- 1. Three.js Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<!-- 2. Firebase SDK (compat) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
+
+<!-- 3. Game Scripts -->
 <script src="js/firebase.js"></script>
 <script src="js/data.js"></script>
 <script src="js/state.js"></script>
+<script src="js/lobby3d.js"></script> <!-- NUEVO MOTOR 3D -->
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>
 </body>
