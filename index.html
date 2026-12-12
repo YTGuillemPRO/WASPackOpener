@@ -4,229 +4,126 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WAS Pack Opener — We Are Soccer VR</title>
-<meta name="description" content="FUT-style card opener for We Are Soccer VR: open packs, build your ultimate XI, walk the lobby, meet NOVO, create leagues and collect cards of real community players.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071207'/%3E%3Ccircle cx='32' cy='32' r='17' fill='%23b8f13c'/%3E%3Cpath d='M32 24l8 6-3 9h-10l-3-9z' fill='%23071207'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<!-- AQUÍ ESTÁ EL CAMBIO: Ahora busca style.css en la raíz -->
-<link rel="stylesheet" href="css/style.css">
+
+<!-- ESTO ES EL CSS METIDO A LA FUERZA -->
+<style>
+:root{
+  --bg:#060a07; --acc:#c9ff4d; --acc2:#8fe01f; --purp:#a768f5; --gold:#f2c14e;
+  --txt:#edf3e8; --mut:#93a68f; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+  --fd:'Chakra Petch','Segoe UI',system-ui,sans-serif; --fb:'Space Grotesk','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:var(--fb);min-height:100%}
+body{padding-bottom:44px;background:radial-gradient(1100px 700px at 85% -10%,rgba(167,104,245,.08),transparent 60%),radial-gradient(900px 620px at -8% 14%,rgba(201,255,77,.06),transparent 55%),var(--bg)}
+a{color:var(--acc)} :focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+header{position:sticky;top:0;z-index:50;background:rgba(6,10,7,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hbar{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-weight:700;letter-spacing:1.6px;font-size:16px;color:#f2fbdc;white-space:nowrap}
+.lg-ic{width:27px;height:27px;border-radius:8px;background:linear-gradient(160deg,#d9ff70,#8fe01f);display:flex;align-items:center;justify-content:center}
+.lg-ic svg{width:17px;height:17px}
+nav{display:flex;gap:2px;overflow-x:auto;min-width:0} nav::-webkit-scrollbar{display:none}
+nav button{background:none;border:1px solid transparent;color:var(--mut);font-family:var(--fd);font-weight:600;font-size:12px;padding:9px 13px;border-radius:10px;cursor:pointer;transition:.15s;white-space:nowrap}
+nav button:hover{color:var(--txt);background:rgba(255,255,255,.05)}
+nav button.on{color:#0c1403;background:linear-gradient(180deg,#d9ff70,#9ee31e)}
+.chiprow{margin-left:auto;display:flex;gap:8px;align-items:center;flex:0 0 auto}
+.wallet{display:flex;align-items:center;gap:8px;background:rgba(242,193,78,.08);border:1px solid rgba(242,193,78,.35);border-radius:18px;padding:6px 14px;font-family:var(--fd);font-weight:700;color:var(--gold);font-size:14px}
+.coin{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a1,#d4a437 70%,#a57b1e);border:1px solid #8a6a1c}
+.lvl{display:flex;align-items:center;gap:8px;background:rgba(201,255,77,.06);border:1px solid rgba(201,255,77,.3);border-radius:18px;padding:6px 13px;font-family:var(--fd);color:#cfe9a0;font-size:12.5px}
+.lvl .xpbar{width:60px;height:5px;border-radius:3px;background:#1c2618;overflow:hidden}
+.lvl .xpbar span{display:block;height:100%;width:0;background:#8fe01f}
+main{max-width:1180px;margin:0 auto;padding:26px 16px}
+.view{display:none} @keyframes fadein{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.view.on{display:block;animation:fadein .28s ease}
+h1{font-family:var(--fd);font-size:clamp(28px,4.5vw,42px);background:linear-gradient(92deg,#f4fbdf 10%,#c9ff4d 60%,#8fe01f);-webkit-background-clip:text;color:transparent}
+.sub{color:var(--mut);font-size:13.5px;margin-top:7px;line-height:1.6}
+.panel{background:#0b110b;border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:18px}
+input.t,select.t,textarea.t{width:100%;background:rgba(255,255,255,.035);border:1px solid var(--line2);color:var(--txt);border-radius:11px;padding:10px;font-size:13.5px;margin-bottom:10px}
+.btn{background:linear-gradient(180deg,#d9ff70,#9ee31e);color:#0c1403;font-family:var(--fd);font-weight:700;border:0;border-radius:12px;padding:11px 20px;font-size:14px;cursor:pointer}
+.btn.ghost{background:rgba(255,255,255,.04);border:1px solid var(--line2);color:var(--txt)}
+#authModal{position:fixed;inset:0;background:rgba(3,6,3,.75);z-index:160;display:none;align-items:center;justify-content:center}
+#authModal.on{display:flex}
+.am-panel{background:#0e150e;border:1px solid var(--line2);border-radius:18px;padding:24px;max-width:380px;width:100%}
+#cmodal{position:fixed;inset:0;background:rgba(3,6,3,.7);z-index:150;display:none;align-items:center;justify-content:center}
+#cmodal.on{display:flex}
+.cm-panel{background:#0e150e;border:1px solid var(--line2);border-radius:18px;padding:24px;max-width:380px;width:100%}
+
+/* DISEÑO DE CARTAS (CRUZ.WAS) */
+.was-card { width: 240px; background: linear-gradient(180deg, #e0e0e0 0%, #b0b0b0 50%, #888888 100%); clip-path: polygon(5% 0, 95% 0, 100% 10%, 100% 75%, 50% 100%, 0 75%, 0 10%); position: relative; padding: 15px 10px 40px 10px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 10px 30px rgba(0,0,0,0.8); transition: transform 0.2s; font-family: var(--fd); }
+.was-card:hover { transform: translateY(-8px) scale(1.05); z-index: 10; }
+.was-card.gold { background: linear-gradient(180deg, #ffeaa7 0%, #fdcb6e 50%, #e17055 100%); }
+.was-card.special { background: linear-gradient(180deg, #ff9ff3 0%, #f368e0 50%, #8e44ad 100%); }
+.wc-top { width: 100%; display: flex; justify-content: center; align-items: center; position: relative; margin-bottom: 5px; }
+.wc-ovr { font-size: 32px; font-weight: 900; color: #111; letter-spacing: -1px; }
+.wc-gem { position: absolute; right: 25px; font-size: 28px; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.4)); }
+.wc-image-container { width: 100%; height: 160px; display: flex; align-items: center; justify-content: center; position: relative; }
+.wc-img { max-height: 100%; max-width: 100%; object-fit: contain; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5)); z-index: 2; }
+.wc-icon { position: absolute; left: 15px; bottom: 20px; width: 30px; height: 30px; background: #ccc; border: 2px solid #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; z-index: 3; }
+.wc-name { font-size: 18px; font-weight: bold; color: #111; text-transform: uppercase; border-bottom: 1px solid rgba(0,0,0,0.2); padding-bottom: 5px; margin-bottom: 10px; width: 80%; text-align: center; z-index: 2; }
+.wc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; width: 85%; z-index: 2; }
+.wc-stat { font-size: 14px; font-weight: bold; color: #333; display: flex; justify-content: flex-start; gap: 8px; }
+.wc-stat span { font-size: 16px; color: #111; }
+</style>
 </head>
 <body>
 
 <header>
   <div class="hbar">
-    <div class="logo"><span class="lg-ic"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" stroke="#0c1403" stroke-width="2"/><path d="M12 7.6l4 3-1.5 4.6h-5L8 10.6z" fill="#0c1403"/><path d="M12 2.5v5.1M21.5 12h-5.5M17.9 20.4l-3.4-5.2M6.1 20.4l3.4-5.2M2.5 12h5.5" stroke="#0c1403" stroke-width="1.6"/></svg></span>WAS <b>PACK OPENER</b></div>
+    <div class="logo"><span class="lg-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" stroke="#0c1403" stroke-width="2"/><path d="M12 7.6l4 3-1.5 4.6h-5L8 10.6z" fill="#0c1403"/></svg></span>WAS <b>PACK OPENER</b></div>
     <nav id="nav">
       <button data-v="packs" class="on">PACKS</button>
       <button data-v="club">CLUB</button>
       <button data-v="lineup">LINEUP</button>
       <button data-v="lobby">LOBBY 3D</button>
-      <button data-v="match">PLAY</button>
-      <button data-v="league">LEAGUE</button>
-      <button data-v="studio">STUDIO</button>
-      <button data-v="api">LIVE DATA</button>
     </nav>
     <div class="chiprow">
       <div class="wallet"><span class="coin"></span><span id="coins">0</span></div>
       <div class="lvl"><span id="lvlNum">LV 1</span><span class="xpbar"><span id="xpFill"></span></span></div>
       <div id="authBox" class="auth-box">
         <button id="signInBtn" class="btn ghost sm" type="button">Sign in</button>
-        <div id="userProfile" class="user-profile" style="display:none">
-          <img id="userAvatar" alt="" width="26" height="26">
-          <span id="userName"></span>
-          <button id="signOutBtn" class="btn ghost sm" type="button">Sign out</button>
-        </div>
       </div>
     </div>
   </div>
 </header>
 
 <main>
-
-  <!-- PACKS -->
   <section id="v-packs" class="view on">
-    <div class="kick">TRANSFER MARKET</div>
     <h1>OPEN PACKS</h1>
-    <div class="sub">Earn coins by selling duplicates, claiming the daily gift and winning matches. Purple special cards get the shine.</div>
-    <div class="daily" id="dailyBox"></div>
-    <div class="grid-packs" id="packList"></div>
+    <div class="sub">Abre paquetes y consigue cartas.</div>
+    <div class="grid-packs" id="packList" style="display:flex; gap:16px; flex-wrap:wrap; margin-top:20px;"></div>
   </section>
 
-  <!-- CLUB -->
   <section id="v-club" class="view">
-    <div class="kick">COLLECTION</div>
     <h1>MY CLUB</h1>
-    <div class="sub" id="clubStats"></div>
-    <div class="toolbar">
-      <input id="q" class="t" style="max-width:220px" placeholder="Search player…">
-      <select id="fR"><option value="">All rarities</option><option value="special">Special (purple)</option><option value="gold">Gold</option><option value="silver">Silver</option><option value="bronze">Bronze</option></select>
-      <button class="btn ghost sm" id="redeemBtn">🎁 Redeem gift</button>
-      <button class="btn ghost sm" id="sellDup">Sell duplicates</button>
-    </div>
-    <div class="grid-club" id="clubGrid"></div>
-    <div class="empty" id="clubEmpty">No cards yet. Open a pack!</div>
+    <div class="grid-club" id="clubGrid" style="display:flex; gap:16px; flex-wrap:wrap; margin-top:20px;"></div>
   </section>
 
-  <!-- LINEUP -->
   <section id="v-lineup" class="view">
-    <div class="kick">SQUAD</div>
     <h1>STARTING XI</h1>
-    <div class="sub">4-3-3 · tap a slot to pick a player from your club</div>
-    <div class="pitch-wrap"><div class="pitch" id="pitch">
-      <div class="mid"></div><div class="cir"></div>
-      <div class="team-rate"><small>OVR</small><span id="teamRate">—</span></div>
-    </div></div>
-    <div style="text-align:center;margin-top:14px"><button class="btn ghost sm" id="autoFill">Auto-fill</button> <button class="btn ghost sm" id="clearLine">Clear</button></div>
+    <div class="pitch-wrap" style="margin-top:20px;"><div class="pitch" id="pitch" style="height:400px;background:#143d22;position:relative;"></div></div>
   </section>
 
-  <!-- LOBBY 3D -->
   <section id="v-lobby" class="view">
-    <div class="kick">SOCIAL HUB</div>
     <h1>LOBBY 3D</h1>
-    <div class="sub">Walk around as CRUZ (Use WASD or Arrow keys).</div>
-    <div class="lobby-wrap">
-      <div>
-        <!-- Aquí se inyecta el canvas 3D -->
-        <div class="floor" id="floor" style="cursor: default;"></div>
-        <div class="hintbar">
-          <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span><span class="hb-lbl">or arrows to walk</span>
-        </div>
-      </div>
-      <div class="panel">
-        <h2>CRUZ'S LOCKER</h2>
-        <div id="itemsBox"></div>
-        <p class="note" style="margin-top:10px">Items you earn in encounters stay here forever. NOVO's boots give your Starting XI <b>+2 OVR</b> and his shirt gives <b>+10% coins</b> in matches.</p>
-      </div>
-    </div>
+    <div class="sub">Usa WASD para moverte.</div>
+    <div class="floor" id="floor" style="width:100%;height:400px;margin-top:20px;background:#000;"></div>
   </section>
-
-  <!-- MATCH -->
-  <section id="v-match" class="view">
-    <div class="kick">MATCHDAY</div>
-    <h1>MATCH</h1>
-    <div class="sub">Play with your Starting XI against a community rival · earn coins, XP and levels</div>
-    <div class="scoreboard">
-      <div class="side"><small>YOUR XI</small><div class="tn">WAS XI</div><div class="tr" id="myRate">OVR —</div></div>
-      <div class="mid-s"><div class="score" id="score">0 : 0</div><div class="min" id="minute">READY</div></div>
-      <div class="side"><small>OPPONENT</small><div class="tn" id="cpuName">FC RIVAL</div><div class="tr" id="cpuRate">OVR —</div></div>
-    </div>
-    <div class="mfeed" id="mfeed"><div class="ev sys">Press «Play match» to start. Your XI rating decides the result — complete your LINEUP to play better.</div></div>
-    <div class="mres" id="mres"><div class="big" id="mresTxt"></div><div class="rw" id="mresRw"></div><div id="lgRes" style="display:none;margin-top:12px;text-align:left"><label class="f">League result code — post it in your league tab or Discord</label><textarea class="t" id="lgResTa" readonly style="height:80px"></textarea><p style="margin-top:8px"><button class="btn ghost sm" id="lgResCopy">Copy</button></p></div></div>
-    <div class="mcenter"><button class="btn" id="playMatch">⚽ PLAY MATCH</button> <button class="btn ghost sm" id="goLineup">Adjust lineup</button></div>
-  </section>
-
-  <!-- LEAGUE -->
-  <section id="v-league" class="view">
-    <div class="kick">COMPETE</div>
-    <h1>LEAGUE</h1>
-    <div class="sub">Create a league, share the code with your friends and track standings with match result codes — put your Discord link in it too</div>
-    <div id="leagueBody"></div>
-  </section>
-
-  <!-- CARD STUDIO -->
-  <section id="v-studio" class="view">
-    <div class="kick">CREATOR</div>
-    <h1>CARD STUDIO</h1>
-    <div class="sub">Design your own card and store it in your club</div>
-    <div class="panel">
-      <div class="preview-wrap">
-        <div style="flex:1;min-width:260px">
-          <label class="f">Name</label><input class="t" id="stName" maxlength="18" placeholder="YOUR_NAME">
-          <div class="row">
-            <div><label class="f">Position</label><select class="t" id="stPos"></select></div>
-            <div><label class="f">Overall</label><input class="t" id="stRat" type="number" min="1" max="999999" value="85"></div>
-          </div>
-          <p class="note" style="margin-top:10px">The six stats stay on the classic 1–99 scale and are generated from the overall.</p>
-          <p style="margin-top:14px"><button class="btn" id="stSave">Save to my club</button></p>
-        </div>
-        <div id="stPrev"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- LIVE DATA -->
-  <section id="v-api" class="view">
-    <div class="kick">CONNECT</div>
-    <h1>LIVE DATA</h1>
-    <div class="sub">Connect a data source and the cards update themselves</div>
-    <div class="panel">
-      <h2>How it works</h2>
-      <p class="note">Pick the mode, paste the URL and enable syncing.</p>
-      <label class="f">Data mode</label>
-      <select class="t" id="apiMode">
-        <option value="demo">Demo (sample data, no connection)</option>
-        <option value="sheet">Published Google Sheet (recommended)</option>
-        <option value="json">JSON API (direct URL)</option>
-      </select>
-      <label class="f">Source URL</label>
-      <input class="t" id="apiUrl" placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?output=csv">
-      <div class="row">
-        <div><label class="f">Auto-refresh interval</label><select class="t" id="apiInt"><option value="15">15 s</option><option value="30" selected>30 s</option><option value="60">1 min</option><option value="300">5 min</option><option value="0">Manual (no auto)</option></select></div>
-        <div style="display:flex;align-items:flex-end;gap:8px"><button class="btn" id="apiSave">Save &amp; test</button><button class="btn ghost" id="apiSync">Sync now</button></div>
-      </div>
-      <div class="status" id="apiStatus">Demo mode active.</div>
-    </div>
-  </section>
-
 </main>
 
-<footer>WAS Card Opener — a fan project for We Are Soccer VR. Your data is stored in this browser.</footer>
-
-<!-- reveal / dialog overlay -->
-<div id="ovl">
-  <div id="ovlStage" class="stage"></div>
-  <div class="hint" id="ovlHint"></div>
-  <div class="btns"><button class="btn" id="ovlOk">Awesome!</button></div>
-</div>
-
-<!-- clean confirm modal -->
-<div id="cmodal">
-  <div class="cm-panel">
-    <p id="cmText">Are you sure?</p>
-    <div class="cm-btns"><button class="btn ghost" id="cmCancel">Cancel</button><button class="btn" id="cmOk">Confirm</button></div>
-  </div>
-</div>
-
-<!-- auth modal -->
 <div id="authModal">
   <div class="am-panel">
-    <h2 id="authTitle">Sign in</h2>
-    <button class="btn google-btn" id="googleAuthBtn" type="button">
-      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-        <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
-        <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
-        <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
-        <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.2 4.3-4.1 5.7l6.2 5.2C41 35.5 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/>
-      </svg>
-      Continue with Google
-    </button>
-    <div class="am-div"><span>or use email</span></div>
-    <label class="f">Email</label>
-    <input class="t" id="authEmail" type="email" autocomplete="email" placeholder="you@email.com">
-    <label class="f">Password</label>
-    <input class="t" id="authPass" type="password" autocomplete="current-password" placeholder="••••••••">
-    <p class="am-err" id="authErr"></p>
-    <div class="am-btns">
-      <button class="btn ghost" id="authClose" type="button">Cancel</button>
-      <button class="btn" id="authSubmit" type="button">Sign in</button>
-    </div>
-    <p class="am-switch"><span id="authSwitchText">No account?</span> <a href="#" id="authSwitch">Create one</a></p>
-    <p class="am-switch"><a href="#" id="authForgot">Forgot your password?</a></p>
+    <h2>Sign in</h2>
+    <button class="btn" id="googleAuthBtn" style="background:#fff;color:#000;width:100%;margin-bottom:10px;">Continue with Google</button>
+    <button class="btn ghost" id="authClose" style="width:100%;">Cancel</button>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
-
-<!-- 1. Three.js Library -->
+<!-- LIBRERÍAS -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-
-<!-- 2. Firebase SDK (compat) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
 
-<!-- 3. Game Scripts -->
+<!-- TUS SCRIPTS -->
 <script src="js/firebase.js"></script>
 <script src="js/data.js"></script>
 <script src="js/state.js"></script>
