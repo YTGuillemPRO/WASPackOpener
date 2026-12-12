@@ -4,35 +4,150 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WAS Pack Opener — We Are Soccer VR</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071207'/%3E%3Ccircle cx='32' cy='32' r='17' fill='%23b8f13c'/%3E%3Cpath d='M32 24l8 6-3 9h-10l-3-9z' fill='%23071207'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<style>
+/* ================= ESTILOS GENERALES ================= */
+:root{
+  --bg:#060a07; --acc:#c9ff4d; --acc2:#8fe01f; --purp:#a768f5; --gold:#f2c14e;
+  --txt:#edf3e8; --mut:#93a68f; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+  --fd:'Chakra Petch','Segoe UI',system-ui,sans-serif; --fb:'Space Grotesk','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:var(--fb);min-height:100%}
+body{padding-bottom:44px;background:radial-gradient(1100px 700px at 85% -10%,rgba(167,104,245,.08),transparent 60%),radial-gradient(900px 620px at -8% 14%,rgba(201,255,77,.06),transparent 55%),var(--bg)}
+a{color:var(--acc)} 
+header{position:sticky;top:0;z-index:50;background:rgba(6,10,7,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hbar{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-weight:700;letter-spacing:1.6px;font-size:16px;color:#f2fbdc;white-space:nowrap}
+.logo b{color:var(--acc)}
+.lg-ic{width:27px;height:27px;border-radius:8px;background:linear-gradient(160deg,#d9ff70,#8fe01f);display:flex;align-items:center;justify-content:center}
+.lg-ic svg{width:17px;height:17px}
+nav{display:flex;gap:2px;overflow-x:auto;min-width:0} nav::-webkit-scrollbar{display:none}
+nav button{background:none;border:1px solid transparent;color:var(--mut);font-family:var(--fd);font-weight:600;font-size:12px;padding:9px 13px;border-radius:10px;cursor:pointer;transition:.15s;white-space:nowrap}
+nav button:hover{color:var(--txt);background:rgba(255,255,255,.05)}
+nav button.on{color:#0c1403;background:linear-gradient(180deg,#d9ff70,#9ee31e)}
+.chiprow{margin-left:auto;display:flex;gap:8px;align-items:center;flex:0 0 auto}
+.wallet{display:flex;align-items:center;gap:8px;background:rgba(242,193,78,.08);border:1px solid rgba(242,193,78,.35);border-radius:18px;padding:6px 14px;font-family:var(--fd);font-weight:700;color:var(--gold);font-size:14px}
+.coin{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a1,#d4a437 70%,#a57b1e);border:1px solid #8a6a1c}
+.lvl{display:flex;align-items:center;gap:8px;background:rgba(201,255,77,.06);border:1px solid rgba(201,255,77,.3);border-radius:18px;padding:6px 13px;font-family:var(--fd);color:#cfe9a0;font-size:12.5px}
+.lvl .xpbar{width:60px;height:5px;border-radius:3px;background:#1c2618;overflow:hidden}
+.lvl .xpbar span{display:block;height:100%;width:0;background:#8fe01f}
+main{max-width:1180px;margin:0 auto;padding:26px 16px}
+.view{display:none} @keyframes fadein{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.view.on{display:block;animation:fadein .28s ease}
+h1{font-family:var(--fd);font-size:clamp(28px,4.5vw,42px);background:linear-gradient(92deg,#f4fbdf 10%,#c9ff4d 60%,#8fe01f);-webkit-background-clip:text;color:transparent;margin-bottom:10px}
+.sub{color:var(--mut);font-size:13.5px;margin-top:7px;line-height:1.6;margin-bottom:15px}
+.btn{background:linear-gradient(180deg,#d9ff70,#9ee31e);color:#0c1403;font-family:var(--fd);font-weight:700;border:0;border-radius:12px;padding:11px 20px;font-size:14px;cursor:pointer;transition:0.2s;}
+.btn:hover{transform:translateY(-2px);}
+.btn.ghost{background:rgba(255,255,255,.04);border:1px solid var(--line2);color:var(--txt)}
+
+/* ================= DISEÑO DE PAQUETES 3D (COMO TU FOTO) ================= */
+.grid-packs { display: flex; gap: 40px; flex-wrap: wrap; margin-top: 30px; justify-content: center; perspective: 1200px; }
+.pack { 
+  width: 240px; height: 380px; 
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  border-radius: 12px; 
+  cursor: pointer; 
+  position: relative; 
+  transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.5s ease;
+  transform-style: preserve-3d;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.6), inset 0 0 20px rgba(255,215,0,0.2);
+  border: 2px solid #d4af37; /* Borde dorado */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pack:hover { 
+  transform: rotateY(15deg) rotateX(10deg) scale(1.05); 
+  box-shadow: -20px 30px 50px rgba(0,0,0,0.8), inset 0 0 40px rgba(255,215,0,0.5); 
+  z-index: 10; 
+}
+
+/* Brillo del paquete */
+.pack::after {
+  content: ""; position: absolute; inset: 0; border-radius: 10px;
+  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.4) 50%, transparent 70%);
+  background-size: 200% 200%; animation: sweep 3s infinite linear; z-index: 5; pointer-events: none;
+}
+
+.pack .art { 
+  width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; 
+  font-family: var(--fd); text-align: center;
+}
+.pack-title { font-size: 26px; font-weight: 900; color: #ffd700; text-shadow: 0 2px 10px rgba(255,215,0,0.5); margin-bottom: 5px; letter-spacing: 1px;}
+.pack-sub { font-size: 14px; color: #aaa; letter-spacing: 3px; margin-bottom: 20px; text-transform: uppercase;}
+.pack-price { background: rgba(0,0,0,0.6); padding: 8px 20px; border-radius: 20px; font-size: 18px; font-weight: bold; color: #fff; display: flex; align-items: center; gap: 8px; border: 1px solid #ffd700;}
+
+@keyframes sweep { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* ================= DISEÑO EXACTO DE LA CARTA ================= */
+.grid-club { display: flex; gap: 20px; flex-wrap: wrap; }
+.own { position: relative; }
+.cnt { position: absolute; top: 10px; right: 15px; background: #fff; color: #000; padding: 2px 8px; border-radius: 10px; font-weight: bold; font-family: var(--fd); z-index: 10;}
+
+.was-card { 
+  width: 240px; 
+  background: linear-gradient(180deg, #d4d4d4 0%, #a0a0a0 50%, #707070 100%); 
+  clip-path: polygon(10% 0, 90% 0, 100% 10%, 100% 80%, 50% 100%, 0 80%, 0 10%); 
+  position: relative; 
+  padding: 15px 15px 50px 15px; 
+  display: flex; 
+  flex-direction: column; 
+  align-items: center; 
+  box-shadow: 0 10px 30px rgba(0,0,0,0.8); 
+  transition: transform 0.3s; 
+  font-family: var(--fd); 
+}
+.was-card:hover { transform: translateY(-10px) scale(1.05); z-index: 10; filter: drop-shadow(0 0 15px rgba(255,255,255,0.3)); }
+
+/* Colores según la rareza de la carta */
+.was-card.gold { background: linear-gradient(180deg, #ffeaa7 0%, #fdcb6e 50%, #e17055 100%); }
+.was-card.special { background: linear-gradient(180deg, #ff9ff3 0%, #f368e0 50%, #8e44ad 100%); }
+
+.wc-top { width: 100%; display: flex; justify-content: center; align-items: center; position: relative; margin-bottom: 0px; }
+.wc-ovr { font-size: 36px; font-weight: 900; color: #111; letter-spacing: -1px; text-shadow: 1px 1px 0px rgba(255,255,255,0.5); }
+.wc-gem { position: absolute; right: 20px; font-size: 32px; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.5)); }
+
+.wc-image-container { width: 100%; height: 160px; display: flex; align-items: center; justify-content: center; position: relative; }
+.wc-img { max-height: 100%; max-width: 100%; object-fit: contain; z-index: 2; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5)); }
+.wc-icon { position: absolute; left: 10px; bottom: 20px; width: 35px; height: 35px; background: #ccc; border: 3px solid #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; z-index: 3; box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+
+.wc-name { font-size: 20px; font-weight: 900; color: #111; text-transform: uppercase; border-bottom: 1px solid rgba(0,0,0,0.2); padding-bottom: 5px; margin-bottom: 10px; width: 85%; text-align: center; z-index: 2; text-shadow: 1px 1px 0px rgba(255,255,255,0.4); }
+
+.wc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; width: 90%; z-index: 2; }
+.wc-stat { font-size: 15px; font-weight: bold; color: #222; display: flex; gap: 10px; align-items: center;}
+.wc-stat span { font-size: 20px; color: #000; font-weight: 900;}
+
+/* ================= MODALES (OCULTOS POR DEFECTO) ================= */
+#authModal, #cmodal, #ovl { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 999; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+#authModal.on, #cmodal.on, #ovl.on { display: flex; }
+.am-panel, .cm-panel { background: #111; border: 1px solid var(--line); border-radius: 18px; padding: 30px; max-width: 400px; width: 100%; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
+#ovl .stage { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; align-items: center; max-height: 80vh; overflow-y: auto; }
+#ovl .hint { color: #fff; font-family: var(--fd); font-size: 18px; margin: 15px 0; text-align: center;}
+
+/* LOBBY 3D */
+#floor { width: 100%; height: 500px; background: #000; border-radius: 18px; overflow: hidden; margin-top: 20px; border: 1px solid var(--line); }
+</style>
 </head>
 <body>
 
 <header>
   <div class="hbar">
-    <div class="logo"><span class="lg-ic"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" stroke="#0c1403" stroke-width="2"/><path d="M12 7.6l4 3-1.5 4.6h-5L8 10.6z" fill="#0c1403"/><path d="M12 2.5v5.1M21.5 12h-5.5M17.9 20.4l-3.4-5.2M6.1 20.4l3.4-5.2M2.5 12h5.5" stroke="#0c1403" stroke-width="1.6"/></svg></span>WAS <b>PACK OPENER</b></div>
+    <div class="logo"><span class="lg-ic"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" stroke="#0c1403" stroke-width="2"/><path d="M12 7.6l4 3-1.5 4.6h-5L8 10.6z" fill="#0c1403"/></svg></span>WAS <b>PACK OPENER</b></div>
     <nav id="nav">
       <button data-v="packs" class="on">PACKS</button>
       <button data-v="club">CLUB</button>
-      <button data-v="lineup">LINEUP</button>
       <button data-v="lobby">LOBBY 3D</button>
-      <button data-v="match">PLAY</button>
-      <button data-v="league">LEAGUE</button>
-      <button data-v="api">LIVE DATA</button>
     </nav>
     <div class="chiprow">
       <div class="wallet"><span class="coin"></span><span id="coins">0</span></div>
       <div class="lvl"><span id="lvlNum">LV 1</span><span class="xpbar"><span id="xpFill"></span></span></div>
-      <div id="authBox" class="auth-box">
-        <button id="signInBtn" class="btn ghost sm" type="button">Sign in</button>
-        <div id="userProfile" class="user-profile" style="display:none; align-items:center; gap:8px;">
-          <img id="userAvatar" width="26" height="26" style="border-radius:50%;">
-          <span id="userName" style="font-size:12px; color:#cfe9a0;"></span>
-          <button id="signOutBtn" class="btn ghost sm" type="button">Sign out</button>
+      <div id="authBox">
+        <button id="signInBtn" class="btn ghost" type="button">Sign in</button>
+        <div id="userProfile" style="display:none; align-items:center; gap:8px;">
+          <img id="userAvatar" width="30" height="30" style="border-radius:50%; border:2px solid #fff;">
+          <span id="userName" style="font-size:14px; color:#fff; font-family:var(--fd);"></span>
+          <button id="signOutBtn" class="btn ghost" style="padding:5px 10px; font-size:12px;" type="button">Sign out</button>
         </div>
       </div>
     </div>
@@ -42,119 +157,264 @@
 <main>
   <!-- PACKS -->
   <section id="v-packs" class="view on">
-    <div class="kick">TRANSFER MARKET</div>
     <h1>OPEN PACKS</h1>
-    <div class="sub">Earn coins by selling duplicates, claiming the daily gift and winning matches.</div>
-    <div class="daily" id="dailyBox"></div>
+    <div class="sub">Consigue a los mejores jugadores de la comunidad.</div>
     <div class="grid-packs" id="packList"></div>
   </section>
 
   <!-- CLUB -->
   <section id="v-club" class="view">
-    <div class="kick">COLLECTION</div>
     <h1>MY CLUB</h1>
-    <div class="sub" id="clubStats"></div>
-    <div class="toolbar">
-      <input id="q" class="t" style="max-width:220px" placeholder="Search player…">
-      <select id="fR"><option value="">All rarities</option><option value="special">Special</option></select>
-      <button class="btn ghost sm" id="redeemBtn">🎁 Redeem gift</button>
-      <button class="btn ghost sm" id="sellDup">Sell duplicates</button>
-    </div>
+    <div class="sub">Tus cartas coleccionables.</div>
     <div class="grid-club" id="clubGrid"></div>
-    <div class="empty" id="clubEmpty">No cards yet. Open a pack!</div>
-  </section>
-
-  <!-- LINEUP -->
-  <section id="v-lineup" class="view">
-    <div class="kick">SQUAD</div>
-    <h1>STARTING XI</h1>
-    <div class="sub">4-3-3 · tap a slot to pick a player from your club</div>
-    <div class="pitch-wrap"><div class="pitch" id="pitch">
-      <div class="mid"></div><div class="cir"></div>
-      <div class="team-rate"><small>OVR</small><span id="teamRate">—</span></div>
-    </div></div>
-    <div style="text-align:center;margin-top:14px"><button class="btn ghost sm" id="autoFill">Auto-fill</button> <button class="btn ghost sm" id="clearLine">Clear</button></div>
   </section>
 
   <!-- LOBBY -->
   <section id="v-lobby" class="view">
-    <div class="kick">SOCIAL HUB</div>
     <h1>LOBBY 3D</h1>
-    <div class="sub">Walk around as CRUZ (WASD / Arrows)</div>
-    <div class="lobby-wrap">
-      <div>
-        <div class="floor" id="floor"></div>
-      </div>
-      <div class="panel">
-        <h2>CRUZ'S LOCKER</h2>
-        <div id="itemsBox"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- MATCH -->
-  <section id="v-match" class="view">
-    <div class="kick">MATCHDAY</div>
-    <h1>MATCH</h1>
-    <div class="sub">Play with your Starting XI against a community rival</div>
-    <div class="scoreboard">
-      <div class="side"><small>YOUR XI</small><div class="tn">WAS XI</div><div class="tr" id="myRate">OVR —</div></div>
-      <div class="mid-s"><div class="score" id="score">0 : 0</div><div class="min" id="minute">READY</div></div>
-      <div class="side"><small>OPPONENT</small><div class="tn" id="cpuName">FC RIVAL</div><div class="tr" id="cpuRate">OVR —</div></div>
-    </div>
-    <div class="mfeed" id="mfeed"><div class="ev sys">Press «Play match» to start.</div></div>
-    <div class="mres" id="mres"><div class="big" id="mresTxt"></div><div class="rw" id="mresRw"></div></div>
-    <div class="mcenter"><button class="btn" id="playMatch">⚽ PLAY MATCH</button></div>
-  </section>
-
-  <!-- LEAGUE -->
-  <section id="v-league" class="view">
-    <div class="kick">COMPETE</div>
-    <h1>LEAGUE</h1>
-    <div class="sub">Create a league and track standings</div>
-    <div id="leagueBody"></div>
+    <div class="sub">Usa WASD o las flechas para mover al personaje.</div>
+    <div id="floor"></div>
   </section>
 </main>
 
-<footer>WAS Card Opener — a fan project for We Are Soccer VR (Blue Duck Studios).</footer>
-
 <div id="ovl">
-  <div id="ovlStage" class="stage"></div>
   <div class="hint" id="ovlHint"></div>
-  <div class="btns"><button class="btn" id="ovlOk">Awesome!</button></div>
+  <div class="stage" id="ovlStage"></div>
+  <button class="btn" id="ovlOk" style="margin-top:20px;">Awesome!</button>
 </div>
 
 <div id="cmodal">
   <div class="cm-panel">
-    <p id="cmText">Are you sure?</p>
-    <div class="cm-btns"><button class="btn ghost" id="cmCancel">Cancel</button><button class="btn" id="cmOk">Confirm</button></div>
+    <p id="cmText" style="margin-bottom:20px;">Are you sure?</p>
+    <button class="btn ghost" id="cmCancel">Cancel</button> <button class="btn" id="cmOk">Confirm</button>
   </div>
 </div>
 
 <div id="authModal">
   <div class="am-panel">
-    <h2 style="margin-bottom:15px;color:#e7f5cf;">Sign in</h2>
-    <button class="btn" id="googleAuthBtn" style="background:#fff;color:#000;width:100%;margin-bottom:10px;display:flex;justify-content:center;align-items:center;gap:8px;">
-      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.2 4.3-4.1 5.7l6.2 5.2C41 35.5 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+    <h2 style="margin-bottom:20px;">Sign in</h2>
+    <button class="btn" id="googleAuthBtn" style="background:#fff;color:#000;width:100%;margin-bottom:15px;display:flex;justify-content:center;align-items:center;gap:10px;">
+      <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.2 4.3-4.1 5.7l6.2 5.2C41 35.5 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
       Continue with Google
     </button>
     <button class="btn ghost" id="authClose" style="width:100%;">Cancel</button>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
-
-<!-- LIBRERÍAS -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
-<!-- SCRIPTS DEL JUEGO -->
-<script src="js/firebase.js"></script>
-<script src="js/data.js"></script>
-<script src="js/state.js"></script>
-<script src="js/lobby3d.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/main.js"></script>
+<script>
+// ================= DATOS DEL JUEGO =================
+const PACKS = {
+  bronze: { title: 'BRONZE PACK', sub: 'BASIC', cost: 200, art: 'bronze' },
+  gold: { title: 'GOLD PACK', sub: 'PREMIUM', cost: 500, art: 'gold' },
+  special: { title: 'DIAMOND PACK', sub: 'ELITE', cost: 1000, art: 'special' }
+};
+
+const PLAYERS = [
+  { id: 'p1', name: 'XAVARO', ovr: '5.5K', pac: 99, pas: 99, sho: 99, def: 99, tier: 'special', img: 'images/xavaro.png' },
+  { id: 'p2', name: 'SPYZO', ovr: '2.4K', pac: 95, pas: 95, sho: 95, def: 80, tier: 'special', img: 'images/spyzo.png' },
+  { id: 'p3', name: 'JACKPOTT2012', ovr: '3K', pac: 96, pas: 96, sho: 96, def: 85, tier: 'gold', img: 'images/jackpot.png' },
+  { id: 'p4', name: 'LIL NEYNEY', ovr: '17.5K', pac: 99, pas: 99, sho: 99, def: 99, tier: 'special', img: 'images/neyney.png' },
+  { id: 'p5', name: 'CRUZ.WAS', ovr: '500', pac: 494, pas: 245, sho: 478, def: 784, tier: 'silver', img: 'images/cruz.png' }
+];
+
+let S = { coins: 5000, club: [] }; // Simulando estado guardado
+
+// ================= LOGICA DE LA UI =================
+function renderPacks() {
+  document.getElementById('packList').innerHTML = Object.values(PACKS).map(pk => `
+    <div class="pack" onclick="openPack('${pk.art}')">
+      <div class="art">
+        <div class="pack-sub">${pk.sub}</div>
+        <div class="pack-title">${pk.title}</div>
+        <div class="pack-price"><span class="coin"></span> ${pk.cost}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function cardHTML(p) {
+  return `
+    <div class="was-card ${p.tier}">
+      <div class="wc-top">
+        <div class="wc-ovr">${p.ovr}</div>
+        <div class="wc-gem">💎</div>
+      </div>
+      <div class="wc-image-container">
+        <img src="${p.img}" class="wc-img" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'100\\' height=\\'100\\'><text x=\\'50%\\' y=\\'50%\\' dominant-baseline=\\'middle\\' text-anchor=\\'middle\\' fill=\\'white\\'>Sin Foto</text></svg>'">
+        <div class="wc-icon">◈</div>
+      </div>
+      <div class="wc-name">${p.name}</div>
+      <div class="wc-stats">
+        <div class="wc-stat"><span>${p.pac}</span> FIN</div>
+        <div class="wc-stat"><span>${p.pas}</span> PAS</div>
+        <div class="wc-stat"><span>${p.sho}</span> SHO</div>
+        <div class="wc-stat"><span>${p.def}</span> DEF</div>
+      </div>
+    </div>
+  `;
+}
+
+function openPack(type) {
+  const ovl = document.getElementById('ovl');
+  const stage = document.getElementById('ovlStage');
+  const hint = document.getElementById('ovlHint');
+  
+  stage.innerHTML = ''; // Limpiar
+  hint.textContent = 'Abriendo paquete...';
+  ovl.classList.add('on');
+  
+  setTimeout(() => {
+    hint.textContent = '¡Has conseguido cartas nuevas!';
+    // Simulamos sacar 3 cartas aleatorias
+    const pulls = PLAYERS.sort(() => 0.5 - Math.random()).slice(0, 3);
+    stage.innerHTML = pulls.map(p => cardHTML(p)).join('');
+  }, 800);
+}
+
+function renderClub() {
+  const g = document.getElementById('clubGrid');
+  g.innerHTML = PLAYERS.map(p => cardHTML(p)).join('');
+}
+
+// NAVEGACION
+document.getElementById('nav').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+  document.querySelectorAll('#nav button').forEach(x => x.classList.remove('on'));
+  
+  document.getElementById('v-' + b.dataset.v).classList.add('on');
+  b.classList.add('on');
+
+  if (b.dataset.v === 'club') renderClub();
+  if (b.dataset.v === 'lobby') init3DLobby();
+});
+
+// INICIALIZACIÓN
+renderPacks();
+document.getElementById('ovlOk').onclick = () => document.getElementById('ovl').classList.remove('on');
+
+// ================= 3D LOBBY (THREE.JS) =================
+let scene, camera, renderer, player, keys = {};
+function init3DLobby() {
+  const container = document.getElementById('floor');
+  if (container.children.length > 0) return; // Ya iniciado
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x87CEEB);
+  camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 1000);
+  camera.position.set(0, 5, 10);
+
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.shadowMap.enabled = true;
+  container.appendChild(renderer.domElement);
+
+  const light = new THREE.DirectionalLight(0xffffff, 1);
+  light.position.set(10, 20, 10); light.castShadow = true; scene.add(light);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+
+  // Suelo Verde
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), new THREE.MeshStandardMaterial({ color: 0x4CAF50 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+  // Personaje (WAS Style)
+  player = new THREE.Group();
+  
+  // Cuerpo (Azul)
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1, 1.2, 0.6), new THREE.MeshStandardMaterial({ color: 0x00BFFF }));
+  body.position.y = 1.1; body.castShadow = true; player.add(body);
+  
+  // Cabeza
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), new THREE.MeshStandardMaterial({ color: 0xffbb99 }));
+  head.position.y = 2.1; head.castShadow = true; player.add(head);
+  
+  // Pelo Azul
+  const hair = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.3, 0.85), new THREE.MeshStandardMaterial({ color: 0x0055ff }));
+  hair.position.y = 2.6; player.add(hair);
+  
+  // Nariz Roja
+  const nose = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.15), new THREE.MeshStandardMaterial({ color: 0xff3333 }));
+  nose.position.set(0, 2.1, 0.45); player.add(nose);
+
+  // Botas Doradas
+  const bootL = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.3, 0.6), new THREE.MeshStandardMaterial({ color: 0xFFD700, metalness: 0.5 }));
+  bootL.position.set(-0.3, 0.15, 0.1); player.add(bootL);
+  const bootR = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.3, 0.6), new THREE.MeshStandardMaterial({ color: 0xFFD700, metalness: 0.5 }));
+  bootR.position.set(0.3, 0.15, 0.1); player.add(bootR);
+
+  scene.add(player);
+
+  window.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
+  window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+
+  animate3D();
+}
+
+function animate3D() {
+  requestAnimationFrame(animate3D);
+  if (!player) return;
+  
+  const speed = 0.15;
+  let moving = false;
+  if (keys['w'] || keys['arrowup']) { player.position.z -= speed; moving = true; }
+  if (keys['s'] || keys['arrowdown']) { player.position.z += speed; moving = true; }
+  if (keys['a'] || keys['arrowleft']) { player.position.x -= speed; moving = true; }
+  if (keys['d'] || keys['arrowright']) { player.position.x += speed; moving = true; }
+
+  if (moving) player.position.y = Math.abs(Math.sin(Date.now() / 100)) * 0.2;
+  else player.position.y = 0;
+
+  camera.position.x = player.position.x;
+  camera.position.z = player.position.z + 8;
+  camera.lookAt(player.position.x, player.position.y + 1, player.position.z);
+
+  renderer.render(scene, camera);
+}
+
+// ================= FIREBASE AUTH =================
+const firebaseConfig = {
+  apiKey: "AIzaSyDQ_Uw527gob6oFN1AFzH9eP__vVYMiQuI",
+  authDomain: "was-pack-opener.firebaseapp.com",
+  projectId: "was-pack-opener",
+  storageBucket: "was-pack-opener.firebasestorage.app",
+  messagingSenderId: "191072337974",
+  appId: "1:191072337974:web:f762fe3be134ed47c01897"
+};
+try { firebase.initializeApp(firebaseConfig); } catch(e) {}
+
+const auth = firebase.auth();
+document.getElementById('signInBtn').onclick = () => document.getElementById('authModal').classList.add('on');
+document.getElementById('authClose').onclick = () => document.getElementById('authModal').classList.remove('on');
+
+document.getElementById('googleAuthBtn').onclick = async () => {
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    await auth.signInWithPopup(provider);
+    document.getElementById('authModal').classList.remove('on');
+  } catch (error) {
+    alert("Error al iniciar sesión: " + error.message);
+  }
+};
+
+document.getElementById('signOutBtn').onclick = () => auth.signOut();
+
+auth.onAuthStateChanged(user => {
+  if (user) {
+    document.getElementById('signInBtn').style.display = 'none';
+    document.getElementById('userProfile').style.display = 'flex';
+    document.getElementById('userAvatar').src = user.photoURL || '';
+    document.getElementById('userName').textContent = user.displayName || 'Player';
+  } else {
+    document.getElementById('signInBtn').style.display = 'block';
+    document.getElementById('userProfile').style.display = 'none';
+  }
+});
+</script>
 </body>
 </html>
