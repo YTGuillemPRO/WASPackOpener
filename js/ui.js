@@ -2,7 +2,6 @@
    WAS PACK OPENER — UI (js/ui.js)
    ============================================================ */
 
-// 1. DISEÑO DE LAS CARTAS DE DIAMANTE
 function cardHTML(p,big){
   const t=tier(p);
   const isHuge = p.rating >= 1000;
@@ -15,10 +14,7 @@ function cardHTML(p,big){
       <div class="wc-ovr">${displayOvr}</div>
       <div class="wc-gem">💎</div>
     </div>
-    <div class="wc-image-container">
-      ${imgHTML}
-      <div class="wc-icon">◈</div>
-    </div>
+    <div class="wc-image-container">${imgHTML}</div>
     <div class="wc-name">${esc(p.name)}</div>
     <div class="wc-stats">
       <div class="wc-stat"><span>${p.pac}</span> FIN</div>
@@ -33,17 +29,20 @@ const ovl=document.getElementById('ovl'),stage=document.getElementById('ovlStage
 function openOvl(okText){const ok=document.getElementById('ovlOk');ok.textContent=okText||'Awesome!';ok.style.display='';ovl.classList.add('on');}
 let toastT=null;
 function toast(m){const t=document.getElementById('toast');t.innerHTML=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800);}
-let _lastCoins=null;
-function renderCoins(){const el=document.getElementById('coins');el.textContent=fmt(S.coins);const w=el.closest('.wallet');if(_lastCoins!==null&&_lastCoins!==S.coins){w.classList.remove('bump');void w.offsetWidth;w.classList.add('bump');}_lastCoins=S.coins;}
+function renderCoins(){document.getElementById('coins').textContent=fmt(S.coins);}
 
 // NAVEGACIÓN
-const VIEWS=['packs','club','lineup','lobby','match','league','studio'];
+const VIEWS=['packs','club','lobby','match','league','studio'];
 function go(v){
-  VIEWS.forEach(x=>{const el=document.getElementById('v-'+x); if(el) el.classList.toggle('on',x===v);});
+  VIEWS.forEach(x=>{
+    const el=document.getElementById('v-'+x); 
+    if(el) el.classList.toggle('on',x===v);
+  });
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  if(v==='club')renderClub();
-  if(v==='lineup')renderLineup();
-  if(v==='lobby' && typeof init3DLobby==='function') init3DLobby();
+  
+  if(v==='club') renderClub();
+  if(v==='lobby') setTimeout(()=>{ if(typeof init3DLobby==='function') init3DLobby(); }, 100);
+  if(v==='match') renderMatch();
 }
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v);});
 
@@ -61,17 +60,19 @@ function pickByTier(t){const pool=catalog().filter(p=>tier(p)===t);if(pool.lengt
 
 function openPack(k){
   const pk=PACKS[k];
-  if(S.coins<pk.cost){toast('Not enough coins');return;}
+  if(S.coins<pk.cost){toast('No tienes suficientes monedas');return;}
   S.coins-=pk.cost;save();renderCoins();
+  
   const pulls=[];for(let i=0;i<pk.n;i++)pulls.push(pickByTier(roll(pk.rolls)));
   pulls.forEach(p=>S.club[p.id]=(S.club[p.id]||0)+1);save();
   
   stage.innerHTML='<div style="font-size:40px; animation: bump 0.5s infinite alternate;">🎁</div>';
-  hint.textContent='Tap to open...';
+  hint.textContent='Haz clic para abrir...';
   document.getElementById('ovlOk').style.display='none';
   ovl.classList.add('on');
   stage.onclick=()=>revealPulls(pulls);
 }
+
 function revealPulls(pulls){
   stage.onclick=null;stage.innerHTML='';hint.textContent='';openOvl('Awesome!');
   pulls.forEach((p,i)=>{
@@ -86,41 +87,61 @@ document.getElementById('ovlOk').addEventListener('click',()=>{ovl.classList.rem
 
 // CLUB
 function renderClub(){
-  const g=document.getElementById('clubGrid');
-  if(!g) return;
+  const g=document.getElementById('clubGrid'); if(!g) return;
   const cat={};catalog().forEach(p=>cat[p.id]=p);
   const owned=Object.keys(S.club).map(id=>cat[id]).filter(Boolean).sort((a,b)=>b.rating-a.rating);
-  g.innerHTML=owned.map(p=>`<div class="own" data-id="${p.id}">${cardHTML(p)}<span class="cnt" style="position:absolute;top:0;right:0;background:#fff;color:#000;padding:2px 6px;border-radius:10px;font-weight:bold;">x${S.club[p.id]}</span></div>`).join('');
+  g.innerHTML=owned.map(p=>`<div class="own">${cardHTML(p)}<span class="cnt" style="position:absolute;top:10px;right:10px;background:#fff;color:#000;padding:2px 8px;border-radius:10px;font-weight:bold;">x${S.club[p.id]}</span></div>`).join('');
 }
 
-// LINEUP (Básico para que no rompa)
-function buildPitch(){
-  const pitch=document.getElementById('pitch');
-  if(pitch) pitch.innerHTML='<div style="color:#fff;text-align:center;padding-top:150px;">Cancha cargada. (Juega un partido o usa el Club).</div>';
-}
-function renderLineup(){}
+// MATCH
+let playing = false;
+function renderMatch(){ document.getElementById('myRate').textContent = 'OVR ' + (S.level * 10); }
 
-// AUTH (Firebase)
+document.getElementById('playMatch').addEventListener('click',()=>{
+  if(playing) return;
+  playing = true;
+  const feed = document.getElementById('mfeed');
+  feed.innerHTML = 'Comienza el partido...<br>';
+  let gs = 0, gc = 0, min = 0;
+  document.getElementById('score').textContent = '0 : 0';
+  
+  const int = setInterval(()=>{
+    min += 5;
+    document.getElementById('minute').textContent = 'MIN ' + min;
+    
+    if(Math.random() > 0.7) { gs++; feed.innerHTML += `⚽ <b>GOL TUYO</b> (Min ${min})<br>`; }
+    if(Math.random() > 0.8) { gc++; feed.innerHTML += `😮 Gol del rival (Min ${min})<br>`; }
+    
+    document.getElementById('score').textContent = gs + ' : ' + gc;
+    feed.scrollTop = feed.scrollHeight;
+    
+    if(min >= 90) {
+      clearInterval(int);
+      playing = false;
+      feed.innerHTML += `--- FIN DEL PARTIDO (${gs}-${gc}) ---<br>`;
+      const rw = gs > gc ? 500 : (gs === gc ? 200 : 50);
+      S.coins += rw;
+      save(); renderCoins();
+      toast(`+${rw} monedas`);
+    }
+  }, 300);
+});
+
+// AUTH
 (function initAuth(){
-  const box=document.getElementById('authBox'); if(!box) return;
-  const api=window.firebaseAuth;
+  const api=window.firebaseAuth; if(!api) return;
   const signInBtn=document.getElementById('signInBtn');
   const profile=document.getElementById('userProfile');
-  const signOutBtn=document.getElementById('signOutBtn');
   const modal=document.getElementById('authModal');
-  const googleBtn=document.getElementById('googleAuthBtn');
-  const closeBtn=document.getElementById('authClose');
-
-  if(!api) return;
-
-  signInBtn.addEventListener('click',()=>modal.classList.add('on'));
-  closeBtn.addEventListener('click',()=>modal.classList.remove('on'));
   
-  googleBtn.addEventListener('click',async()=>{
+  signInBtn.addEventListener('click',()=>modal.classList.add('on'));
+  document.getElementById('authClose').addEventListener('click',()=>modal.classList.remove('on'));
+  
+  document.getElementById('googleAuthBtn').addEventListener('click',async()=>{
     try{ await api.signInGoogle(); modal.classList.remove('on'); toast('Signed in!'); }
     catch(err){ toast(api.errorText(err)); }
   });
-  signOutBtn.addEventListener('click',async()=>{
+  document.getElementById('signOutBtn').addEventListener('click',async()=>{
     try{ await api.signOutUser(); toast('Signed out'); }
     catch(err){ toast(api.errorText(err)); }
   });
@@ -139,15 +160,14 @@ function renderLineup(){}
 })();
 
 // STUDIO
-document.getElementById('stSave')?.addEventListener('click',()=>{
+document.getElementById('stSave').addEventListener('click',()=>{
   const name=document.getElementById('stName').value || 'PLAYER';
   const rat=+document.getElementById('stRat').value || 85;
-  const p={id:'c'+Date.now(), name:name, pos:'ST', rating:rat, special:1};
+  const p={id:'c'+Date.now(), name:name, pos:'ST', rating:rat, special:1, pac:99, sho:99, pas:99, def:99};
   S.custom.push(p);
   S.club[p.id]=(S.club[p.id]||0)+1;
-  save(); refreshTiers(); toast('Card saved!'); go('club'); renderAll();
+  save(); refreshTiers(); toast('Carta guardada!'); go('club'); renderAll();
 });
 
 function renderAll(){renderCoins();renderPacks();renderClub();renderLvl();}
 function renderLvl(){document.getElementById('lvlNum').textContent='LV '+(S.level||1);}
-function cruzIntro(){}
