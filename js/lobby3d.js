@@ -7,10 +7,16 @@ let npcs = [];
 function init3DLobby() {
   if (isLobbyInitialized) return; 
   const container = document.getElementById('floor');
-  if (!container || container.children.length > 0) return;
-  
+  if (container.children.length > 0) return;
+
+  // Arreglo para que no salga negro (espera a tener tamaño)
+  if (container.clientWidth === 0) {
+    setTimeout(init3DLobby, 100);
+    return;
+  }
+
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x87CEEB); // Blue Sky
+  scene.background = new THREE.Color(0x87CEEB);
   scene.fog = new THREE.Fog(0x87CEEB, 30, 100);
 
   camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 1000);
@@ -28,7 +34,6 @@ function init3DLobby() {
   dirLight.castShadow = true;
   scene.add(dirLight);
 
-  // Green Grass Floor
   const floorGeo = new THREE.PlaneGeometry(200, 200);
   const floorMat = new THREE.MeshStandardMaterial({ color: 0x2E8B57 });
   const floor = new THREE.Mesh(floorGeo, floorMat);
@@ -36,19 +41,15 @@ function init3DLobby() {
   floor.receiveShadow = true;
   scene.add(floor);
 
-  // Add Trees in the background
-  for(let i=0; i<40; i++) {
-    createTree((Math.random() - 0.5) * 80, -20 - (Math.random() * 30));
+  for(let i=0; i<50; i++) {
+    createTree((Math.random() - 0.5) * 100, -20 - (Math.random() * 40));
   }
 
-  // Create Player (LIGHT.WAS style)
-  player = createAvatar(0x00BFFF, 0, 0, 'LIGHT.WAS'); // Blue shirt
+  player = createAvatar(0x00BFFF, 0, 0, 'LIGHT.WAS');
   scene.add(player.group);
 
-  // Create NPCs
   npcs.push(createAvatar(0xff4d4d, 5, -5, 'JACKPOTT'));
   npcs.push(createAvatar(0xff4dfa, -5, -8, 'LIL NEYNEY'));
-  npcs.push(createAvatar(0xffd700, 8, 2, 'NOVO'));
   npcs.forEach(n => scene.add(n.group));
 
   window.addEventListener('keydown', (e) => { keys[e.key.toLowerCase()] = true; });
@@ -63,7 +64,6 @@ function createTree(x, z) {
   trunk.position.set(x, 2, z);
   trunk.castShadow = true;
   
-  // Pine tree shape (Orange/Brown like the image)
   const leaves = new THREE.Mesh(new THREE.ConeGeometry(3, 8, 8), new THREE.MeshStandardMaterial({color: 0xCD853F}));
   leaves.position.set(x, 6, z);
   leaves.castShadow = true;
@@ -75,38 +75,22 @@ function createTree(x, z) {
 function createAvatar(color, x, z, name) {
   const group = new THREE.Group();
   
-  // Legs (Shorts)
   const legGeo = new THREE.BoxGeometry(0.4, 0.8, 0.4);
-  const legMat = new THREE.MeshStandardMaterial({ color: 0x00BFFF }); // Blue shorts
+  const legMat = new THREE.MeshStandardMaterial({ color: 0x00BFFF });
   const legL = new THREE.Mesh(legGeo, legMat); legL.position.set(-0.3, 0.4, 0); legL.castShadow = true; group.add(legL);
   const legR = new THREE.Mesh(legGeo, legMat); legR.position.set(0.3, 0.4, 0); legR.castShadow = true; group.add(legR);
 
-  // Shoes
-  const bootGeo = new THREE.BoxGeometry(0.45, 0.2, 0.7);
-  const bootMat = new THREE.MeshStandardMaterial({ color: 0x222222 });
-  const bootL = new THREE.Mesh(bootGeo, bootMat); bootL.position.set(-0.3, 0.1, 0.1); group.add(bootL);
-  const bootR = new THREE.Mesh(bootGeo, bootMat); bootR.position.set(0.3, 0.1, 0.1); group.add(bootR);
-
-  // Body (Shirt)
-  const bodyGeo = new THREE.BoxGeometry(1.2, 1.2, 0.6);
-  const body = new THREE.Mesh(bodyGeo, new THREE.MeshStandardMaterial({ color: color }));
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 0.6), new THREE.MeshStandardMaterial({ color: color }));
   body.position.y = 1.4; body.castShadow = true; group.add(body);
 
-  // Head
   const head = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), new THREE.MeshStandardMaterial({ color: 0xffcc99 }));
   head.position.y = 2.4; head.castShadow = true; group.add(head);
 
-  // Hair
   const hair = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.3, 0.85), new THREE.MeshStandardMaterial({ color: 0x333333 }));
   hair.position.y = 2.8; hair.castShadow = true; group.add(hair);
 
-  // Sunglasses
-  const glasses = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.2, 0.1), new THREE.MeshStandardMaterial({ color: 0x000000 }));
-  glasses.position.set(0, 2.45, 0.42); group.add(glasses);
-
   group.position.set(x, 0, z);
 
-  // Name Tag
   const div = document.createElement('div');
   div.textContent = name;
   div.className = 'npc-label';
@@ -134,7 +118,6 @@ function animate3D() {
   camera.position.z = player.group.position.z + 10;
   camera.lookAt(player.group.position.x, player.group.position.y + 1.5, player.group.position.z);
 
-  // Update floating names
   [player, ...npcs].forEach(ent => {
     if(!ent || !ent.group) return;
     const vector = new THREE.Vector3();
@@ -142,7 +125,6 @@ function animate3D() {
     vector.y += 3.5;
     vector.project(camera);
     
-    // Check if behind camera
     if(vector.z > 1) { ent.label.style.display = 'none'; return; }
     
     ent.label.style.display = 'block';
@@ -151,86 +133,4 @@ function animate3D() {
   });
 
   renderer.render(scene, camera);
-}
-
-// ==========================================
-// 3D PACK OPENER (Three.js Scene)
-// ==========================================
-let packScene, packCamera, packRenderer, packMesh, packReqId;
-let isDragging = false;
-let previousMousePosition = { x: 0, y: 0 };
-
-function init3DPackScene(imgSrc) {
-  const canvas = document.getElementById('pack3dCanvas');
-  
-  if(!packScene) {
-    packScene = new THREE.Scene();
-    packCamera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-    packCamera.position.z = 5;
-    
-    packRenderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
-    packRenderer.setSize(window.innerWidth, window.innerHeight * 0.7);
-    
-    const light = new THREE.AmbientLight(0xffffff, 1);
-    packScene.add(light);
-    const dirLight = new THREE.DirectionalLight(0xffffff, 2);
-    dirLight.position.set(5, 5, 5);
-    packScene.add(dirLight);
-  }
-
-  // Remove old mesh
-  if(packMesh) packScene.remove(packMesh);
-
-  // Create a 3D Box for the pack
-  const geometry = new THREE.BoxGeometry(2.5, 3.5, 0.1);
-  
-  // Load image texture
-  const textureLoader = new THREE.TextureLoader();
-  textureLoader.load(imgSrc, (texture) => {
-    const material = new THREE.MeshStandardMaterial({ map: texture, transparent: true });
-    
-    // Side material (Gold edge)
-    const sideMat = new THREE.MeshStandardMaterial({ color: 0xd4af37 });
-    const materials = [
-      sideMat, sideMat, // right, left
-      sideMat, sideMat, // top, bottom
-      material, sideMat // front, back
-    ];
-
-    packMesh = new THREE.Mesh(geometry, materials);
-    packScene.add(packMesh);
-  });
-
-  // Setup Mouse Events
-  canvas.onmousedown = (e) => { isDragging = true; previousMousePosition = { x: e.offsetX, y: e.offsetY }; };
-  canvas.onmousemove = (e) => {
-    if (!isDragging || !packMesh) return;
-    const deltaMove = { x: e.offsetX - previousMousePosition.x, y: e.offsetY - previousMousePosition.y };
-    packMesh.rotation.y += deltaMove.x * 0.01;
-    packMesh.rotation.x += deltaMove.y * 0.01;
-    previousMousePosition = { x: e.offsetX, y: e.offsetY };
-  };
-  canvas.onmouseup = () => isDragging = false;
-  canvas.onmouseleave = () => isDragging = false;
-
-  // Click to Open
-  canvas.onclick = (e) => {
-    // Prevent click if it was a drag
-    if (Math.abs(e.offsetX - previousMousePosition.x) > 5) return;
-    if (packMesh) {
-      // Animation to open (scale down and fade)
-      packMesh.rotation.y += Math.PI / 2;
-      setTimeout(() => revealCards(), 300);
-    }
-  };
-
-  // Render Loop
-  function animatePack() {
-    packReqId = requestAnimationFrame(animatePack);
-    if (packMesh) {
-      packMesh.rotation.y += 0.005; // Idle spinning
-    }
-    packRenderer.render(packScene, packCamera);
-  }
-  animatePack();
 }
