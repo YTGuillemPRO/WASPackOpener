@@ -4,11 +4,15 @@ const firebaseConfig = {
   projectId: "was-pack-opener",
   storageBucket: "was-pack-opener.firebasestorage.app",
   messagingSenderId: "191072337974",
-  appId: "1:191072337974:web:f762fe3be134ed47c01897"
+  appId: "1:191072337974:web:f762fe3be134ed47c01897",
+  databaseURL: "https://was-pack-opener-default-rtdb.firebaseio.com"
 };
 
-try { firebase.initializeApp(firebaseConfig); } catch(e) {}
+try { firebase.initializeApp(firebaseConfig); } catch(e) { console.log("Firebase init error:", e); }
 const auth = firebase.auth();
+const db = firebase.database();
+
+let currentUser = null;
 
 document.getElementById('signInBtn').onclick = () => {
   const provider = new firebase.auth.GoogleAuthProvider();
@@ -22,6 +26,7 @@ auth.onAuthStateChanged(user => {
   const profile = document.getElementById('userProfile');
   
   if (user) {
+    currentUser = user;
     btn.style.display = 'none';
     profile.style.display = 'flex';
     document.getElementById('userAvatar').src = user.photoURL || '';
@@ -29,6 +34,7 @@ auth.onAuthStateChanged(user => {
     S.loggedIn = true;
     S.userName = user.displayName;
   } else {
+    currentUser = null;
     btn.style.display = 'block';
     profile.style.display = 'none';
     S.loggedIn = false;
