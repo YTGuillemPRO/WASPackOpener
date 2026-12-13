@@ -121,7 +121,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
   </section>
 </main>
 
-<!-- 3D PACK MODAL (Orientation fix) -->
+<!-- 3D PACK MODAL (Volteado para que no salga de cabeza) -->
 <div id="packModal">
   <h2 id="packTitle" style="color:#fff; font-family:var(--fd); margin-bottom:20px;">Opening Pack...</h2>
   <model-viewer id="packViewer" camera-controls auto-rotate rotation-per-second="30deg" shadow-intensity="0" environment-image="neutral" interaction-prompt="none" orientation="0deg 0deg 180deg" style="width: 100%; height: 60vh; background: transparent;"></model-viewer>
@@ -140,7 +140,6 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 
 <div class="toast" id="toast"></div>
 
-<!-- SCRIPTS -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
