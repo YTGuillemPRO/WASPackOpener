@@ -5,16 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WAS Pack Opener — We Are Soccer VR</title>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Model Viewer para los sobres GLB -->
+<script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
 <style>
-/* Inline CSS para asegurar que nada se rompa */
 :root{
-  --bg:#060a07; --acc:#c9ff4d; --gold:#f2c14e; --mod:#ff4d4d; --booster:#ff4dfa;
-  --txt:#edf3e8; --mut:#93a68f; --line:rgba(255,255,255,.08);
+  --bg:#060a07; --acc:#c9ff4d; --gold:#f2c14e;
+  --txt:#edf3e8; --mut:#93a68f; --line:rgba(255,255,255,.1);
   --fd:'Chakra Petch',sans-serif; --fb:'Space Grotesk',sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--txt);font-family:var(--fb);min-height:100%}
-body{padding-bottom:44px;background:radial-gradient(1100px 700px at 85% -10%,rgba(167,104,245,.08),transparent 60%),var(--bg)}
+body{background:radial-gradient(1100px 700px at 85% -10%,rgba(167,104,245,.08),transparent 60%),var(--bg)}
 header{position:sticky;top:0;z-index:50;background:rgba(6,10,7,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .hbar{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .logo{font-family:var(--fd);font-weight:800;letter-spacing:1.6px;font-size:18px;color:#f2fbdc;display:flex;align-items:center;gap:8px;}
@@ -25,6 +26,7 @@ nav button:hover{color:#fff;background:rgba(255,255,255,.05)}
 nav button.on{color:#0c1403;background:var(--acc);}
 .chiprow{margin-left:auto;display:flex;gap:8px;align-items:center;}
 .wallet{display:flex;align-items:center;gap:8px;background:rgba(242,193,78,.1);border:1px solid rgba(242,193,78,.4);border-radius:18px;padding:6px 16px;font-family:var(--fd);font-weight:800;color:var(--gold);font-size:16px;}
+.coin{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a1,#d4a437 70%,#a57b1e);display:inline-block;}
 main{max-width:1180px;margin:0 auto;padding:30px 16px;}
 .view{display:none; animation: fadein 0.3s ease;}
 .view.on{display:block;}
@@ -32,60 +34,71 @@ main{max-width:1180px;margin:0 auto;padding:30px 16px;}
 h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom:5px;}
 .sub{color:var(--mut);font-size:15px;margin-bottom:25px;}
 
-/* Packs CSS */
-.grid-packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:30px;perspective:1200px;}
-.pack-card{height:350px;border-radius:16px;cursor:pointer;position:relative;background:#111;border:2px solid var(--line);display:flex;flex-direction:column;justify-content:center;align-items:center;transition:0.3s;}
+/* Packs Grid */
+.grid-packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:30px;}
+.pack-card{height:350px;border-radius:16px;cursor:pointer;position:relative;background:#111;border:2px solid var(--line);display:flex;flex-direction:column;justify-content:center;align-items:center;transition:0.3s;overflow:hidden;}
 .pack-card:hover{transform:translateY(-10px);border-color:var(--acc);box-shadow:0 15px 30px rgba(201,255,77,0.2);}
-.pack-placeholder{width:150px;height:220px;background:linear-gradient(160deg,#1a2a40,#0a121c);border:2px solid #d4af37;border-radius:8px;display:flex;justify-content:center;align-items:center;font-family:var(--fd);font-weight:bold;color:#d4af37;text-align:center;margin-bottom:15px;box-shadow: inset 0 0 20px rgba(0,0,0,0.8);}
+.pack-cover{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;z-index:1;}
+.pack-overlay{position:absolute;bottom:0;left:0;right:0;padding:20px;background:linear-gradient(transparent, rgba(0,0,0,0.9));z-index:2;text-align:center;}
 .pack-title{font-family:var(--fd);font-size:20px;font-weight:800;color:#fff;}
 .pack-price{color:var(--gold);font-weight:bold;font-size:18px;margin-top:5px;}
 
-/* Cards CSS with TIERS */
-.grid-club { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
-.was-card { width: 240px; clip-path: polygon(10% 0, 90% 0, 100% 10%, 100% 80%, 50% 100%, 0 80%, 0 10%); position: relative; padding: 15px 15px 50px 15px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 15px 35px rgba(0,0,0,0.8); transition: transform 0.3s; font-family: var(--fd); }
-.was-card:hover { transform: translateY(-10px) scale(1.05); z-index: 10; filter: drop-shadow(0 0 15px rgba(255,255,255,0.3)); }
-
-.was-card.ruby { background: linear-gradient(180deg, #ff4d4d 0%, #800000 100%); color: #fff; }
-.was-card.gold { background: linear-gradient(180deg, #ffeaa7 0%, #d4af37 100%); color: #111; }
-.was-card.diamond { background: linear-gradient(180deg, #e0f7fa 0%, #4dd0e1 100%); color: #111; }
-.was-card.purple { background: linear-gradient(180deg, #e040fb 0%, #6a1b9a 100%); color: #fff; }
-.was-card.emerald { background: linear-gradient(180deg, #69f0ae 0%, #1b5e20 100%); color: #fff; }
-.was-card.special { background: linear-gradient(180deg, #ff9ff3 0%, #8e44ad 100%); color: #fff; }
-
-.wc-top { width: 100%; display: flex; justify-content: center; align-items: center; position: relative; margin-bottom: 0px; }
-.wc-ovr { font-size: 38px; font-weight: 800; letter-spacing: -1px; }
-.wc-gem { position: absolute; right: 20px; font-size: 32px; }
-.wc-image-container { width: 100%; height: 140px; display: flex; align-items: center; justify-content: center; position: relative; }
-.wc-img { max-height: 100%; max-width: 100%; object-fit: contain; z-index: 2; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5)); }
-.wc-name { font-size: 20px; font-weight: 800; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.3); padding-bottom: 5px; margin-bottom: 10px; width: 85%; text-align: center; z-index: 2; }
-.wc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; width: 90%; z-index: 2; font-size: 14px; font-weight: 700; }
-.wc-stat span { font-size: 20px; font-weight: 800; }
+/* Cards */
+.grid-club{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;}
+.was-card{width:240px;clip-path:polygon(10% 0, 90% 0, 100% 10%, 100% 80%, 50% 100%, 0 80%, 0 10%);position:relative;padding:15px 15px 50px 15px;display:flex;flex-direction:column;align-items:center;box-shadow:0 15px 35px rgba(0,0,0,0.8);transition:transform 0.3s;font-family:var(--fd);}
+.was-card:hover{transform:translateY(-10px) scale(1.05);z-index:10;filter:drop-shadow(0 0 15px rgba(255,255,255,0.3));}
+.was-card.ruby{background:linear-gradient(180deg,#ff4d4d 0%,#800000 100%);color:#fff;}
+.was-card.gold{background:linear-gradient(180deg,#ffeaa7 0%,#d4af37 100%);color:#111;}
+.was-card.diamond{background:linear-gradient(180deg,#e0f7fa 0%,#4dd0e1 100%);color:#111;}
+.was-card.purple{background:linear-gradient(180deg,#e040fb 0%,#6a1b9a 100%);color:#fff;}
+.was-card.emerald{background:linear-gradient(180deg,#69f0ae 0%,#1b5e20 100%);color:#fff;}
+.was-card.special{background:linear-gradient(180deg,#ff9ff3 0%,#8e44ad 100%);color:#fff;}
+.wc-top{width:100%;display:flex;justify-content:center;align-items:center;position:relative;margin-bottom:0px;}
+.wc-ovr{font-size:38px;font-weight:800;letter-spacing:-1px;}
+.wc-gem{position:absolute;right:20px;font-size:32px;}
+.wc-image-container{width:100%;height:140px;display:flex;align-items:center;justify-content:center;position:relative;}
+.wc-img{max-height:100%;max-width:100%;object-fit:contain;z-index:2;filter:drop-shadow(0 5px 10px rgba(0,0,0,0.5));}
+.wc-name{font-size:20px;font-weight:800;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,0.3);padding-bottom:5px;margin-bottom:10px;width:85%;text-align:center;z-index:2;}
+.wc-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;width:90%;z-index:2;font-size:14px;font-weight:700;}
+.wc-stat span{font-size:20px;font-weight:800;}
 
 /* Modals */
-#ovl, #pack3dModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 999; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(10px); }
-#ovl.on, #pack3dModal.on { display: flex; }
-#ovl .stage { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
-#ovl .hint { color: #fff; font-family: var(--fd); font-size: 24px; margin: 20px 0; }
-#pack3dCanvas { width: 100vw; height: 75vh; cursor: grab; outline: none; }
-#pack3dCanvas:active { cursor: grabbing; }
-.btn{background:linear-gradient(180deg,#d9ff70,#9ee31e);color:#0c1403;font-family:var(--fd);font-weight:800;border:0;border-radius:12px;padding:11px 20px;font-size:14px;cursor:pointer;}
+#packModal, #ovl {display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:999;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(10px);}
+#packModal.on, #ovl.on {display:flex;}
+#ovl .stage{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;}
+#ovl .hint{color:#fff;font-family:var(--fd);font-size:24px;margin:20px 0;}
+.btn{background:linear-gradient(180deg,#d9ff70,#9ee31e);color:#0c1403;font-family:var(--fd);font-weight:800;border:0;border-radius:12px;padding:11px 20px;font-size:14px;cursor:pointer;transition:0.2s;}
+.btn:hover{transform:scale(1.05);}
 .btn.ghost{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--txt);}
-#floor { width: 100%; height: 500px; background: #000; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); }
+.btn.sm{padding:6px 12px;font-size:12px;}
+
+/* Lobby */
+#floor{width:100%;height:500px;background:#000;border-radius:18px;overflow:hidden;border:1px solid var(--line);}
 .npc-label{position:absolute;color:#fff;font-family:var(--fd);font-size:14px;font-weight:bold;text-shadow:0 2px 4px #000;pointer-events:none;transform:translate(-50%, -50%);z-index:10;}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#15230f;border:1px solid var(--acc);color:#e2f6c4;padding:12px 22px;border-radius:13px;font-size:13.5px;z-index:2000;opacity:0;transition:.3s;pointer-events:none;}
+.toast.on{opacity:1;}
 </style>
 </head>
 <body>
 
 <header>
   <div class="hbar">
-    <div class="logo"><span>WAS</span> PACK OPENER</div>
+    <div class="logo"><span>⚽</span> WAS PACK OPENER</div>
     <nav id="nav">
       <button data-v="packs" class="on">PACKS</button>
       <button data-v="club">MY CLUB</button>
       <button data-v="lobby">LOBBY 3D</button>
     </nav>
     <div class="chiprow">
-      <div class="wallet"><span>🪙</span><span id="coins">10000</span></div>
+      <div class="wallet"><span class="coin"></span><span id="coins">0</span></div>
+      <div id="authBox">
+        <button id="signInBtn" class="btn ghost sm" type="button">Sign in</button>
+        <div id="userProfile" style="display:none; align-items:center; gap:8px;">
+          <img id="userAvatar" width="26" height="26" style="border-radius:50%;">
+          <span id="userName" style="font-size:12px; color:#cfe9a0;"></span>
+          <button id="signOutBtn" class="btn ghost sm" type="button">Sign out</button>
+        </div>
+      </div>
     </div>
   </div>
 </header>
@@ -93,40 +106,51 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <main>
   <section id="v-packs" class="view on">
     <h1>OPEN PACKS</h1>
-    <div class="sub">Click a pack to inspect it in 3D. Drag to rotate, click to open.</div>
+    <div class="sub">Buy a 3D pack. Drag to inspect, click to open.</div>
     <div class="grid-packs" id="packList"></div>
   </section>
 
   <section id="v-club" class="view">
     <h1>MY CLUB</h1>
-    <div class="sub">Your collection based on OVR Tiers.</div>
+    <div class="sub">Your saved collection.</div>
     <div class="grid-club" id="clubGrid"></div>
   </section>
 
   <section id="v-lobby" class="view">
     <h1>LOBBY 3D</h1>
-    <div class="sub">Move with WASD or Arrows.</div>
+    <div class="sub">Walk around as CRUZ (WASD / Arrows).</div>
     <div id="floor"></div>
   </section>
 </main>
 
-<!-- 3D PACK OPENER MODAL -->
-<div id="pack3dModal">
-  <div id="pack3dHint" style="color:#fff; font-family:var(--fd); font-size:22px; margin-bottom:10px; text-shadow:0 0 10px #fff;">Drag to rotate. Click to open!</div>
-  <canvas id="pack3dCanvas"></canvas>
-  <button class="btn ghost" id="close3dPack" style="margin-top:20px;">Cancel</button>
+<!-- 3D PACK MODAL -->
+<div id="packModal">
+  <h2 id="packTitle" style="color:#fff; font-family:var(--fd); margin-bottom:20px;">Opening Pack...</h2>
+  <model-viewer id="packViewer" camera-controls auto-rotate rotation-per-second="30deg" shadow-intensity="1.5" environment-image="neutral" interaction-prompt="none" style="width: 100%; height: 60vh; background: transparent;"></model-viewer>
+  <div style="display:flex; gap:15px; margin-top:20px;">
+    <button class="btn ghost" id="cancelPack">Cancel</button>
+    <button class="btn" id="openPackBtn">TEAR OPEN PACK</button>
+  </div>
 </div>
 
-<!-- CARD REVEAL MODAL -->
+<!-- REVEAL MODAL -->
 <div id="ovl">
-  <div class="hint" id="ovlHint"></div>
+  <div class="hint" id="ovlHint">You packed...</div>
   <div class="stage" id="ovlStage"></div>
   <button class="btn" id="ovlOk" style="margin-top:20px;">Awesome!</button>
 </div>
 
+<div class="toast" id="toast"></div>
+
+<!-- SCRIPTS -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<script src="js/firebase.js"></script>
 <script src="js/data.js"></script>
-<script src="js/ui.js"></script>
+<script src="js/state.js"></script>
 <script src="js/lobby3d.js"></script>
+<script src="js/ui.js"></script>
 </body>
 </html>
