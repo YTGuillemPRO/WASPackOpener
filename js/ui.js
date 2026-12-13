@@ -22,13 +22,21 @@ function cardHTML(p) {
 }
 
 function renderPacks() {
+  const packColors = {
+    ruby: '#ff4d4d', gold: '#d4af37', emerald: '#69f0ae', purple: '#e040fb', ice: '#4dd0e1'
+  };
+
   document.getElementById('packList').innerHTML = Object.keys(PACKS).map(key => {
     const pk = PACKS[key];
+    const bgColor = packColors[key] || '#333';
+    
+    const fallbackSvg = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='350'><rect width='200' height='350' fill='%23111'/><rect x='10' y='10' width='180' height='330' fill='none' stroke='${bgColor.replace('#','%23')}' stroke-width='4'/><text x='50%' y='45%' dominant-baseline='middle' text-anchor='middle' fill='${bgColor.replace('#','%23')}' font-size='24' font-family='sans-serif' font-weight='bold'>WAS</text><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' fill='${bgColor.replace('#','%23')}' font-size='16' font-family='sans-serif'>PACK</text></svg>`;
+
     return `
     <div class="pack-card" onclick="openPack3D('${key}')">
-      <img src="${pk.cover}" class="pack-cover" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'200\\' height=\\'350\\'><rect width=\\'200\\' height=\\'350\\' fill=\\'%23333\\'/><text x=\\'50%\\' y=\\'50%\\' dominant-baseline=\\'middle\\' text-anchor=\\'middle\\' fill=\\'white\\' font-size=\\'20\\'>3D PACK</text></svg>'">
+      <img src="${pk.cover}" class="pack-cover" onerror="this.src='${fallbackSvg}'">
       <div class="pack-overlay">
-        <div class="pack-title">${pk.title}</div>
+        <div class="pack-title" style="color:${bgColor}">${pk.title}</div>
         <div class="pack-price">🪙 ${pk.cost}</div>
       </div>
     </div>
