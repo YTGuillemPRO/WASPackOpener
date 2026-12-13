@@ -1,32 +1,28 @@
-const POSITIONS=['GK','LB','CB','RB','CDM','CM','CAM','LW','RW','ST'];
-
-const SEED=[
- {id:'p1', name:'XAVARO', pos:'ST', rating:5500, special:1, image:'images/xavaro.png', pac:99,sho:99,pas:99,dri:99,def:99,phy:99},
- {id:'p2', name:'SPYZO', pos:'CAM', rating:2400, special:1, image:'images/spyzo.png', pac:95,sho:95,pas:95,dri:95,def:80,phy:85},
- {id:'p3', name:'JACKPOTT2012', pos:'CM', rating:3000, mod:1, image:'images/jackpot.png', pac:96,sho:96,pas:96,dri:96,def:85,phy:88},
- {id:'p4', name:'LIL NEYNEY', pos:'LW', rating:17500, special:1, image:'images/neyney.png', pac:99,sho:99,pas:99,dri:99,def:99,phy:99},
- {id:'p5', name:'CRUZ.WAS', pos:'ST', rating:302, special:1, image:'images/cruz.png', pac:494,sho:478,pas:245,dri:600,def:784,phy:500},
- // Mods & Boosters
- {id:'m1', name:'MOD_WAS', pos:'CM', rating:2800, mod:1, image:'images/mod1.png', pac:90,sho:90,pas:90,dri:90,def:90,phy:90},
- {id:'b1', name:'BOOSTER', pos:'ST', rating:9900, booster:1, image:'images/booster1.png', pac:99,sho:99,pas:99,dri:99,def:99,phy:99}
+// ALL PLAYERS
+const PLAYERS = [
+  { id: 'p1', name: 'XAVARO', pos: 'ST', rating: 5500, image: 'images/xavaro.png', pac: 99, pas: 99, sho: 99, def: 99 },
+  { id: 'p2', name: 'SPYZO', pos: 'CAM', rating: 2400, image: 'images/spyzo.png', pac: 95, pas: 95, sho: 95, def: 80 },
+  { id: 'p3', name: 'JACKPOTT2012', pos: 'CM', rating: 3000, image: 'images/jackpot.png', pac: 96, pas: 96, sho: 96, def: 85 },
+  { id: 'p4', name: 'LIL NEYNEY', pos: 'LW', rating: 17500, image: 'images/neyney.png', pac: 99, pas: 99, sho: 99, def: 99 },
+  { id: 'p5', name: 'CRUZ.WAS', pos: 'ST', rating: 500, image: 'images/cruz.png', pac: 494, pas: 245, sho: 478, def: 784 },
+  { id: 'p6', name: 'LIGHT.WAS', pos: 'ST', rating: 7800, image: 'images/light.png', pac: 99, pas: 99, sho: 99, def: 99 },
+  { id: 'p7', name: 'RUBY_PLAYER', pos: 'GK', rating: 800, image: 'images/mod1.png', pac: 70, pas: 70, sho: 70, def: 90 },
+  { id: 'p8', name: 'GOLD_PLAYER', pos: 'CB', rating: 1500, image: 'images/mod1.png', pac: 80, pas: 80, sho: 80, def: 85 },
 ];
 
-const CRUZ = SEED[4];
-const FILLER=[];
-
-const PACKS={
- bronze:{key:'bronze',art:'bronze',title:'BRONZE PACK',desc:'4 cards',cost:200,rolls:[['bronze',78],['silver',20],['gold',2]],n:4},
- gold:{key:'gold',art:'gold',title:'GOLD PACK',desc:'5 cards',cost:500,rolls:[['silver',32],['gold',61],['special',7]],n:5},
- booster:{key:'booster',art:'booster',title:'BOOSTER PACK',desc:'Server Boosters',cost:3500,rolls:[['booster',100]],n:1}
+// Pack definitions
+const PACKS = {
+  bronze: { title: 'RUBY PACK', cost: 500, img: 'images/pack-bronze.png' },
+  gold: { title: 'GOLD PACK', cost: 1500, img: 'images/pack-gold.png' },
+  elite: { title: 'ELITE PACK', cost: 3000, img: 'images/pack-gold.png' }
 };
 
-const SELL={bronze:40,silver:80,gold:200,special:500, mod:1000, booster:2500};
-const CPU_NAMES=['FC COMUNITY','VR UNITED','SC OPENERS','INTER WAS'];
-const NPCS=[ {id:'novo',name:'NOVO',x:76,y:34,line:'"CRUZ! Here."'} ];
-const DISCORD_INVITE='';
-
-function fillStats(p){ 
-  if(!p.pac) p.pac=70; if(!p.sho) p.sho=70; if(!p.pas) p.pas=70; 
-  if(!p.dri) p.dri=70; if(!p.def) p.def=70; if(!p.phy) p.phy=70;
-  return p;
+// Function to determine card tier based on your rules
+function getTier(rating) {
+  if (rating < 1000) return 'ruby';
+  if (rating < 2000) return 'gold';
+  if (rating < 3000) return 'diamond';
+  if (rating < 4000) return 'purple';
+  if (rating < 5000) return 'emerald';
+  return 'special'; // 5k+
 }
