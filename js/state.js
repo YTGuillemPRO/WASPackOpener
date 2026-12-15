@@ -7,10 +7,15 @@ const defaultState = {
   userName: ''
 };
 
-let S = JSON.parse(localStorage.getItem(LS_KEY)) || defaultState;
+let S = defaultState;
+try {
+  const stored = JSON.parse(localStorage.getItem(LS_KEY));
+  if (Array.isArray(stored?.club) && Number.isFinite(stored.coins)) S = stored;
+} catch { showToast('Could not load saved progress'); }
 
 function save() {
-  localStorage.setItem(LS_KEY, JSON.stringify(S));
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); }
+  catch { showToast('Could not save on this device'); }
 }
 
 function renderCoins() {
