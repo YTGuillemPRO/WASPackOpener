@@ -1,3 +1,4 @@
+let db;
 const firebaseConfig = {
   apiKey: "AIzaSyDQ_Uw527gob6oFN1AFzH9eP__vVYMiQuI",
   authDomain: "was-pack-opener.firebaseapp.com",
@@ -8,12 +9,17 @@ const firebaseConfig = {
   databaseURL: "https://was-pack-opener-default-rtdb.firebaseio.com"
 };
 
+
+if (!window.firebase || !firebase.auth || !firebase.database) {
+  document.getElementById("authBox").hidden = true;
+} else {
 try { firebase.initializeApp(firebaseConfig); } catch(e) { console.log("Firebase init error:", e); }
 const auth = firebase.auth();
-const db = firebase.database();
+db = firebase.database();
 
-let currentUser = null;
 
+
+document.getElementById('signInBtn').disabled = false;
 document.getElementById('signInBtn').onclick = () => {
   const provider = new firebase.auth.GoogleAuthProvider();
   auth.signInWithPopup(provider).catch(err => showToast(err.message));
@@ -41,3 +47,4 @@ auth.onAuthStateChanged(user => {
   }
   save();
 });
+}

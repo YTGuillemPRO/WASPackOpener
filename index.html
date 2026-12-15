@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WAS Pack Opener — We Are Soccer VR</title>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+
+
 <style>
 :root{
   --bg:#060a07; --acc:#c9ff4d; --gold:#f2c14e;
@@ -76,21 +76,23 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#15230f;border:1px solid var(--acc);color:#e2f6c4;padding:12px 22px;border-radius:13px;font-size:13.5px;z-index:2000;opacity:0;transition:.3s;pointer-events:none;}
 .toast.on{opacity:1;}
 </style>
+<link rel="stylesheet" href="css/store.css">
 </head>
 <body>
 
 <header>
   <div class="hbar">
-    <div class="logo"><span>⚽</span> WAS PACK OPENER</div>
+    <div class="logo"><span>WAS</span> PACK OPENER</div>
     <nav id="nav">
       <button data-v="packs" class="on">PACKS</button>
       <button data-v="club">MY CLUB</button>
-      <button data-v="lobby">LOBBY 3D</button>
+      <button data-v="pass">PASS</button>
+      <button data-v="lobby">ARCADE</button>
     </nav>
     <div class="chiprow">
       <div class="wallet"><span class="coin"></span><span id="coins">0</span></div>
       <div id="authBox">
-        <button id="signInBtn" class="btn ghost sm" type="button">Sign in</button>
+        <button id="signInBtn" disabled class="btn ghost sm" type="button">Sign in</button>
         <div id="userProfile" style="display:none; align-items:center; gap:8px;">
           <img id="userAvatar" width="26" height="26" style="border-radius:50%;">
           <span id="userName" style="font-size:12px; color:#cfe9a0;"></span>
@@ -102,32 +104,44 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 </header>
 
 <main>
+  <button id="progress" onclick="document.querySelector('[data-v=pass]').click()"></button>
   <section id="v-packs" class="view on">
-    <h1>OPEN PACKS</h1>
-    <div class="sub">Buy a 3D pack. Drag to inspect, click to open.</div>
+    <h1>Pack <em>store</em></h1>
+    <div class="sub">3 players per pack · Choose a pack to preview it.</div>
     <div class="grid-packs" id="packList"></div>
   </section>
 
   <section id="v-club" class="view">
     <h1>MY CLUB</h1>
-    <div class="sub">Your saved collection.</div>
-    <div class="grid-club" id="clubGrid"></div>
+    <div class="sub">Saved on this device. Star a player to protect their cards from recycling.</div>
+    <button class="btn ghost" id="favorites" aria-pressed="false">★ Favorites</button>
+    <div class="grid-club" id="clubGrid"></div><button class="btn ghost" id="more" hidden>Show more</button>
   </section>
 
+  <section id="v-pass" class="view">
+    <h1>Neon <em>Pass</em></h1>
+    <p class="sub">100 XP per level · Open packs (+20 XP) or hit the arcade target (+15 XP). Rewards are automatic.</p>
+    <h2>Daily missions · reset at midnight UTC</h2><div id="missions"></div>
+    <h2>Season 01 · 50 levels</h2><div id="track"></div>
+  </section>
   <section id="v-lobby" class="view">
-    <h1>LOBBY 3D (MULTIPLAYER)</h1>
-    <div class="sub">Walk around (WASD). Other real players will appear here.</div>
+    <h1>Neon <em>Arcade</em></h1>
+    <p class="sub">Move with WASD. Walk up to a machine and press E, or use the buttons below.</p>
     <div id="floor"></div>
+    <button class="btn" onclick="playPulse()">Play Pulse</button>
+    <button class="btn ghost" onclick="openLocker()">Jersey shop</button>
   </section>
 </main>
+<dialog id="machine"><button class="btn ghost" onclick="this.parentElement.close()">Close</button><div id="screen"></div></dialog>
 
 <!-- 3D PACK MODAL (Volteado para que no salga de cabeza) -->
 <div id="packModal">
   <h2 id="packTitle" style="color:#fff; font-family:var(--fd); margin-bottom:20px;">Opening Pack...</h2>
-  <model-viewer id="packViewer" camera-controls auto-rotate rotation-per-second="30deg" shadow-intensity="0" environment-image="neutral" interaction-prompt="none" orientation="0deg 0deg 180deg" style="width: 100%; height: 60vh; background: transparent;"></model-viewer>
+  <div id="preview"></div>
+  <button class="btn ghost" id="inspect">View in 3D</button>
   <div style="display:flex; gap:15px; margin-top:20px;">
     <button class="btn ghost" id="cancelPack">Cancel</button>
-    <button class="btn" id="openPackBtn">TEAR OPEN PACK</button>
+    <button class="btn" id="openPackBtn">OPEN PACK</button>
   </div>
 </div>
 
@@ -135,20 +149,21 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <div id="ovl">
   <div class="hint" id="ovlHint">You packed...</div>
   <div class="stage" id="ovlStage"></div>
-  <button class="btn" id="ovlOk" style="margin-top:20px;">Awesome!</button>
+  <button class="btn" id="ovlOk" style="margin-top:20px;">Continue</button>
 </div>
 
 <div class="toast" id="toast"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
-<script src="js/firebase.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script defer src="js/firebase.js"></script>
 <script src="js/data.js"></script>
 <script src="js/state.js"></script>
 <script src="js/lobby3d.js"></script>
+<script src="js/pass.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>

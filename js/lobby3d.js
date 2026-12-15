@@ -1,23 +1,24 @@
+let currentUser = null;
 let scene, camera, renderer, player;
 let keys = {};
 let isLobbyInitialized = false;
-let clock = new THREE.Clock();
 let otherPlayers = {}; 
 let lastNetUpdate = 0;
 
 function init3DLobby() {
+  if (!window.THREE) return showToast("3D unavailable");
   if (isLobbyInitialized) return; 
   const container = document.getElementById('floor');
   if (!container || container.children.length > 0) return;
 
   if (container.clientWidth === 0) {
-    setTimeout(init3DLobby, 100);
+
     return;
   }
 
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x87CEEB);
-  scene.fog = new THREE.Fog(0x87CEEB, 30, 100);
+  scene.background = new THREE.Color(0x100d2c);
+  scene.fog = new THREE.Fog(0x100d2c, 30, 100);
 
   camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 1000);
   camera.position.set(0, 5, 12);
@@ -26,7 +27,7 @@ function init3DLobby() {
   renderer = new THREE.WebGLRenderer({ antialias: false }); 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1)); 
   renderer.setSize(container.clientWidth, container.clientHeight);
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = false;
   renderer.shadowMap.type = THREE.BasicShadowMap; 
   container.appendChild(renderer.domElement);
 
@@ -40,21 +41,20 @@ function init3DLobby() {
   dirLight.shadow.mapSize.height = 512;
   scene.add(dirLight);
 
-  // Suelo de césped (Lambert es más rápido que Standard)
-  const floorGeo = new THREE.PlaneGeometry(200, 200);
-  const floorMat = new THREE.MeshLambertMaterial({ color: 0x228B22 }); 
-  const floor = new THREE.Mesh(floorGeo, floorMat);
-  floor.rotation.x = -Math.PI / 2;
-  floor.receiveShadow = true;
-  scene.add(floor);
-
-  // Árboles
-  for(let i=0; i<15; i++) { // Reducidos a 15
-    createTree((Math.random() - 0.5) * 80, -20 - (Math.random() * 30));
-  }
-
-  // Crear a TU jugador
-  player = createAvatar(0x00BFFF, currentUser ? currentUser.displayName : 'Tú');
+  buildArcade();
+  player = createAvatar(kits[pass.kit][1], currentUser ? currentUser.displayName : 'You');
+  new ResizeObserver(() => {
+    if (!container.clientWidth) return;
+    camera.aspect = container.clientWidth / container.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(container.clientWidth, container.clientHeight);
+  }).observe(container);
+  window.addEventListener('keydown', e => {
+    if (e.repeat || machine.open || !container.offsetWidth || e.key.toLowerCase() !== 'e') return;
+    const {x,z} = player.group.position;
+    if (z > -3 || Math.abs(Math.abs(x)-5)>3) return showToast('Move closer to a machine');
+    if (x < 0) playPulse(); else openLocker();
+  });
   scene.add(player.group);
 
   window.addEventListener('keydown', (e) => { keys[e.key.toLowerCase()] = true; });
@@ -68,25 +68,42 @@ function init3DLobby() {
   }
 
   isLobbyInitialized = true;
-  animate3D();
+  requestAnimationFrame(animate3D);
 }
 
-function createTree(x, z) {
-  // Usamos MeshLambertMaterial para que vaya fluido
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.5, 3), new THREE.MeshLambertMaterial({color: 0x5D4037}));
-  trunk.position.set(x, 1.5, z);
-  trunk.castShadow = true;
-  
-  const leafMat = new THREE.MeshLambertMaterial({color: 0x2E7D32});
-  const cone1 = new THREE.Mesh(new THREE.ConeGeometry(2.5, 4, 6), leafMat); // 6 lados en vez de 8
-  cone1.position.set(x, 4, z); cone1.castShadow = true;
-  
-  const cone2 = new THREE.Mesh(new THREE.ConeGeometry(2, 3, 6), leafMat);
-  cone2.position.set(x, 6, z); cone2.castShadow = true;
-
-  scene.add(trunk);
-  scene.add(cone1);
-  scene.add(cone2);
+function buildArcade() {
+  const cube = new THREE.BoxGeometry();
+  function block(x,y,z,w,h,d,color) {
+    const mesh = new THREE.Mesh(cube,new THREE.MeshBasicMaterial({color}));
+    mesh.scale.set(w,h,d); mesh.position.set(x,y,z); scene.add(mesh);
+    return mesh;
+  }
+  block(0,-.11,0,30,.2,42,0x17132c);
+  const grid = new THREE.GridHelper(40,20,0x54348a,0x54348a);
+  scene.add(grid);
+  block(0,5,-12,30,10,.4,0x211946);
+  for (const side of [-1,1]) {
+    const tone = side < 0 ? '#44ffdf' : '#ff55c9';
+    block(side*14,5,0,.3,10,40,0x151430);
+    for (const y of [.3,7,7.5]) {
+      block(side*13.8,y,0,.1,.09,40,tone);
+      block(side*7,y,-11.7,14,.09,.1,tone);
+    }
+    const x = side*5;
+    block(x,2.5,-9,4,5,2,0x342653);
+    block(x,1.2,-7.9,4,2.4,1,0x11132a);
+    block(x,2.45,-7.9,4,.1,1,tone);
+    block(x,4,-7.95,3.8,2.6,.2,tone);
+    const canvas = document.createElement('canvas');
+    canvas.width=512; canvas.height=320;
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#0d1028';ctx.fillRect(0,0,512,320);
+    ctx.fillStyle=tone;ctx.textAlign='center';ctx.font='bold 78px sans-serif';
+    ctx.fillText(side<0?'PULSE':'JERSEYS',256,144);
+    ctx.font='bold 34px sans-serif';ctx.fillText(side<0?'[ E ]  PLAY':'[ E ]  SHOP',256,222);
+    block(x,4,-7.8,3.6,2.4,.1,0xffffff).material.map=new THREE.CanvasTexture(canvas);
+    for (let i=0;i<5;i++) block(side*(9+i*.85),2,-10,.45,3+Math.sin(i)*2,.5,tone);
+  }
 }
 
 function createAvatar(color, name) {
@@ -121,7 +138,7 @@ function createAvatar(color, name) {
   div.className = 'npc-label';
   document.getElementById('floor').appendChild(div);
 
-  return { group, label: div, name: name };
+  return { group, body, label: div, name: name };
 }
 
 // ==========================================
@@ -136,7 +153,7 @@ function initMultiplayer(user) {
   playerRef.set({ 
     name: user.displayName || 'Player', 
     x: 0, z: 0, 
-    color: 0x00BFFF 
+    color: kits[pass.kit][1]
   });
 
   db.ref('lobby').on('value', (snapshot) => {
@@ -150,6 +167,7 @@ function initMultiplayer(user) {
         scene.add(otherPlayers[uid].group);
       }
       
+      otherPlayers[uid].body.material.color.set(players[uid].color);
       otherPlayers[uid].group.position.x = players[uid].x;
       otherPlayers[uid].group.position.z = players[uid].z;
     }
@@ -164,11 +182,15 @@ function initMultiplayer(user) {
   });
 }
 
-function animate3D() {
+let lastFrame = 0;
+function animate3D(now) {
   requestAnimationFrame(animate3D);
-  if (!player) return;
+  if (machine.open || !player || !renderer.domElement.offsetWidth) return;
   
-  const speed = 0.15;
+  const elapsed = now - lastFrame;
+  if (elapsed < 32) return;
+  lastFrame = now;
+  const speed = Math.min(elapsed, 60) * 0.009;
   let isMoving = false;
 
   if (keys['w'] || keys['arrowup']) { player.group.position.z -= speed; isMoving = true; }
@@ -176,6 +198,9 @@ function animate3D() {
   if (keys['a'] || keys['arrowleft']) { player.group.position.x -= speed; isMoving = true; }
   if (keys['d'] || keys['arrowright']) { player.group.position.x += speed; isMoving = true; }
 
+  const pos = player.group.position;
+  pos.z = THREE.MathUtils.clamp(pos.z,-6,6);
+  pos.x = THREE.MathUtils.clamp(pos.x,-10,10);
   if (isMoving) player.group.position.y = Math.abs(Math.sin(Date.now() / 150)) * 0.15;
   else player.group.position.y = 0;
 
@@ -200,6 +225,7 @@ function animate3D() {
 
   if (currentUser && Date.now() - lastNetUpdate > 100) {
     db.ref('lobby/' + currentUser.uid).update({ 
+      color: kits[pass.kit][1],
       x: player.group.position.x, 
       z: player.group.position.z 
     });
