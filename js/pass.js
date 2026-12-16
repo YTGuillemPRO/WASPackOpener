@@ -2,7 +2,7 @@ const kits = [
   ['Sky', '#00bfff', 0], ['Cherry', '#ff306d', 600], ['Mint', '#23ffc5', 900],
   ['Plasma', '#a448ff', 1400], ['Sunburst', '#ffad18', 2200], ['Champion', '#fff583', null]
 ];
-const goals = [ ['login','Check in',1,30], ['pack','Open packs',3,60], ['star','Favorite a player',1,30], ['hit','Hit Pulse targets',3,80] ];
+const goals = [ ['match','Play a match',1,70], ['rush','Win Target Rush',1,60], ['login','Check in',1,30], ['pack','Open packs',3,60], ['star','Favorite a player',1,30], ['hit','Hit Pulse targets',3,80] ];
 const pass = S.pass ??= {xp:0, kit:0, owned:[0]};
 const machine = document.getElementById('machine');
 const screenBox = document.getElementById('screen');
@@ -40,7 +40,7 @@ function earn(action, xp = 0) {
 function updatePass() {
   resetDaily();
   const done = goals.filter(([key,,target]) => pass.daily[key] === target).length;
-  document.getElementById('progress').innerHTML = `<b>◆ NEON PASS · LV ${level()}/50</b><progress max="100" value="${level() === 50 ? 100 : pass.xp%100}"></progress>${level() === 50 ? 'MAX' : pass.xp%100+'/100 XP'} <span>Daily missions ${done}/4 →</span>`;
+  document.getElementById('progress').innerHTML = `<b>◆ NEON PASS · LV ${level()}/50</b><progress max="100" value="${level() === 50 ? 100 : pass.xp%100}"></progress>${level() === 50 ? 'MAX' : pass.xp%100+'/100 XP'} <span>Daily missions ${done}/${goals.length} →</span>`;
   if (!document.querySelector('#v-pass.on')) return;
   document.getElementById('missions').innerHTML = goals.map(([id,title,total,xp]) => `<div class="${pass.daily[id] === total ? 'done':''}">${title}<b>${pass.daily[id] || 0}/${total} · +${xp} XP</b></div>`).join('');
   document.getElementById('track').innerHTML = Array.from({length:50},(_,i)=>`<div class="${i<level()?'done':''}">LV ${i+1} ${i<level()?'✓':''}<b>● ${prize(i+1)}</b>${i===49?'Champion jersey':''}</div>`).join('');
@@ -76,3 +76,49 @@ function playPulse() {
   };
 }
 updatePass();
+
+let rushTimer;
+machine.addEventListener('close', () => clearInterval(rushTimer));
+function playRush() {
+  clearInterval(rushTimer);
+  screenBox.innerHTML = `<h2>Target Rush</h2><p>Tap the glowing ball. 15 seconds. 5 hits to win.</p>
+    <p id="rushScore">Personal best: ${pass.best || 0}</p>
+    <div id="targets">${'<button disabled></button>'.repeat(9)}</div>
+    <button class="btn" id="startRush">Start round</button>`;
+  if (!machine.open) machine.showModal();
+  const start = document.getElementById('startRush');
+  const score = document.getElementById('rushScore');
+  const pads = [...screenBox.querySelectorAll('#targets button')];
+  start.onclick = () => {
+    start.hidden = true;
+    const end = performance.now() + 15000;
+    let hits = 0, active = -1;
+    function next() {
+      if (active >= 0) pads[active].disabled = true;
+      active = (active + 1 + Math.floor(Math.random() * (active < 0 ? 9 : 8))) % 9;
+      pads[active].disabled = false;
+    }
+    function update() {
+      const left = Math.ceil((end - performance.now()) / 1000);
+      score.textContent = `${left}s · ${hits} hits · Best ${pass.best || 0}`;
+      if (left > 0) return;
+      clearInterval(rushTimer);
+      pads[active].disabled = true;
+      pass.best = Math.max(pass.best || 0, hits);
+      const coins = hits >= 5 ? Math.min(hits,25)*20 : 0;
+      if (coins) { S.coins += coins; earn('rush', 30); }
+      else save();
+      score.textContent = `${hits} hits · Best ${pass.best} · ${coins ? `+${coins} coins · +30 XP` : 'Try again!'}`;
+      start.hidden = false;
+      start.textContent = 'Play again';
+    }
+    pads.forEach(pad => {
+      pad.onclick = () => {
+        if (performance.now() >= end || pad.disabled) return;
+        hits++; next(); update();
+      };
+    });
+    next(); update();
+    rushTimer = setInterval(update, 150);
+  };
+}

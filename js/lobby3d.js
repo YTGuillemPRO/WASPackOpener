@@ -52,8 +52,8 @@ function init3DLobby() {
   window.addEventListener('keydown', e => {
     if (e.repeat || machine.open || !container.offsetWidth || e.key.toLowerCase() !== 'e') return;
     const {x,z} = player.group.position;
-    if (z > -3 || Math.abs(Math.abs(x)-5)>3) return showToast('Move closer to a machine');
-    if (x < 0) playPulse(); else openLocker();
+    if (z > -3 || Math.abs(x)>8) return showToast('Move closer to a machine');
+    if (Math.abs(x)<2.5) playRush(); else if (x < 0) playPulse(); else openLocker();
   });
   scene.add(player.group);
 
@@ -89,7 +89,16 @@ function buildArcade() {
       block(side*13.8,y,0,.1,.09,40,tone);
       block(side*7,y,-11.7,14,.09,.1,tone);
     }
+    for (let i=0;i<5;i++) block(side*(9+i*.85),2,-10,.45,3+Math.sin(i)*2,.5,tone);
+  }
+  for (const [side,tone,title] of [[-1,'#44ffdf','PULSE'],[0,'#ffc950','RUSH'],[1,'#ff55c9','JERSEYS']]) {
     const x = side*5;
+    for (const dx of [-1.92,1.92]) {
+      block(x+dx,1.15,-7.36,.07,2.3,.08,tone);
+      block(x+dx,.02,-5,.07,.04,4,tone);
+    }
+    block(x,.02,-3,3.9,.04,.08,tone);
+    for (const dx of [-.75,0,.75]) block(x+dx,2.56,-7.7,.36,.14,.28,tone);
     block(x,2.5,-9,4,5,2,0x342653);
     block(x,1.2,-7.9,4,2.4,1,0x11132a);
     block(x,2.45,-7.9,4,.1,1,tone);
@@ -99,10 +108,10 @@ function buildArcade() {
     const ctx=canvas.getContext('2d');
     ctx.fillStyle='#0d1028';ctx.fillRect(0,0,512,320);
     ctx.fillStyle=tone;ctx.textAlign='center';ctx.font='bold 78px sans-serif';
-    ctx.fillText(side<0?'PULSE':'JERSEYS',256,144);
-    ctx.font='bold 34px sans-serif';ctx.fillText(side<0?'[ E ]  PLAY':'[ E ]  SHOP',256,222);
+    ctx.fillText(title,256,144);
+    ctx.font='bold 34px sans-serif';ctx.fillText(side<=0?'[ E ]  PLAY':'[ E ]  SHOP',256,222);
     block(x,4,-7.8,3.6,2.4,.1,0xffffff).material.map=new THREE.CanvasTexture(canvas);
-    for (let i=0;i<5;i++) block(side*(9+i*.85),2,-10,.45,3+Math.sin(i)*2,.5,tone);
+
   }
 }
 

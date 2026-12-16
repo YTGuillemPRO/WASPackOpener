@@ -30,3 +30,27 @@ header{background:#090b1bef}main{padding-top:24px}.hbar{gap:16px}nav button{padd
 #floor{background:#100d2c;margin-bottom:16px;height:min(52vh,490px)}dialog{margin:auto;background:#14132d;color:white;border:1px solid #866cdd;border-radius:18px;padding:24px;width:min(94vw,500px);text-align:center}dialog::backdrop{background:#07051cbb}dialog h2,dialog p{margin:16px 0}.kit{width:45%;margin:4px;color:white;cursor:pointer}.kit i{display:block;width:50px;height:48px;margin:0 auto 8px;clip-path:polygon(30% 0,50% 10%,70% 0,100% 23%,86% 46%,78% 42%,78% 100%,22% 100%,22% 42%,14% 46%,0 23%)}
 #lane{height:36px;margin:24px 0;background:linear-gradient(to right,#35315c 39%,#26cca6 39% 61%,#35315c 61%)}#lane i{display:block;position:relative;height:100%;width:4px;background:white;animation:pulseMove .85s linear infinite alternate!important}@keyframes pulseMove{from{left:0}to{left:calc(100% - 4px)}}
 @media(max-width:500px){nav button{padding:9px 6px;font-size:12px}#progress{gap:8px;padding:10px}progress{width:85px}}
+#preview .wrapper[hidden]{display:none}
+#preview{isolation:isolate;overflow:hidden}
+#preview::before,#preview::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse 34% 70%,var(--glow),transparent);opacity:.42}
+#preview::after{background:repeating-conic-gradient(from 4deg,transparent 0 12deg,var(--glow) 14deg 15deg,transparent 18deg 27deg);mask-image:radial-gradient(ellipse 40% 65%,black,transparent);opacity:.25}
+#preview model-viewer{transition:opacity .22s}
+#preview:not(.burst)>*{animation:floatPack 3s ease-in-out infinite}
+#preview.burst>*{animation:rip .72s ease-in both;pointer-events:none}
+#preview.burst::after{animation:flare .72s both;z-index:2}
+@keyframes floatPack{50%{transform:translateY(-6px) rotate(1deg)}}
+@keyframes rip{20%,40%,60%{transform:rotate(4deg) scale(.93)}30%,50%{transform:rotate(-4deg)}75%{transform:scale(.86)}100%{transform:scale(1.55);opacity:0}}
+@keyframes flare{60%{opacity:.35;transform:scale(.7)}100%{opacity:1;transform:scale(3) rotate(22deg)}}
+#ovl .stage>div{animation:deal .52s backwards}#ovl .stage>div:nth-child(2){animation-delay:.18s}#ovl .stage>div:nth-child(3){animation-delay:.36s}
+@keyframes deal{from{opacity:0;transform:translateY(36px) rotateY(85deg)}}
+#targets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,38vh);margin:16px auto}
+#targets button{aspect-ratio:1;border:1px solid #594d94;border-radius:16px;background:#272049;font-size:min(7vh,10vw);touch-action:manipulation}
+#targets button:enabled{background:#ffbf35;box-shadow:0 0 18px #ffb53477;cursor:pointer}#targets button:enabled::after{content:'⚽'}
+#v-lobby>.btn{margin:4px}
+.wc-gem .edition{display:block;font:bold 14px Arial;background:#27113c;color:#ffdf80;padding:5px;border-radius:6px}
+.wc-stats{grid-template-columns:repeat(3,1fr);gap:5px;text-align:center}.wc-stat span{display:block}
+#teamPanel{max-width:800px;margin:auto}#teamPanel h2,#teamPanel p{margin:18px auto}#teamPanel .btn{margin:4px}
+.lineup,.bench{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px auto}
+.lineup{padding:24px 10px;border:1px solid #5ee9af77;border-radius:20px;background:radial-gradient(circle,transparent 52px,#ffffff35 53px,transparent 55px),linear-gradient(90deg,transparent 49.8%,#ffffff33 50%,transparent 50.2%),repeating-linear-gradient(90deg,#094044 0 10%,#0c494a 10% 20%);align-items:center;min-height:174px}
+.lineup button,.bench button{padding:12px 2px;border:1px solid #64599a;border-radius:12px;background:#151633;color:#eee;cursor:pointer;overflow-wrap:anywhere;min-width:0}.lineup button{border-color:#5ee9af}.bench button:hover,.lineup button:hover{background:#42346d}.bench img,.lineup img{width:100%;height:74px;object-fit:contain}.bench b,.lineup b{display:block;margin:6px;color:#ffdc86}.scoreboard strong{font-size:clamp(26px,5vw,54px)}.bench{display:flex;justify-content:center;flex-wrap:wrap}.bench button{width:140px}
+@media(max-width:600px){nav{justify-content:flex-start;gap:2px}nav button{white-space:nowrap;font-size:11px;padding:9px 5px}.lineup button{font-size:11px}.lineup{gap:4px}}
