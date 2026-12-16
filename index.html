@@ -104,6 +104,17 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
   </div>
 </header>
 
+<dialog id="loginDialog">
+  <form method="dialog"><button class="btn ghost sm">Close</button></form>
+  <h2>Sign in</h2>
+  <form id="emailLogin">
+    <label for="loginEmail">Email address</label>
+    <input id="loginEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+    <button id="emailSubmit" class="btn">Send sign-in link</button>
+  </form>
+  <p id="loginStatus" role="status">No password needed. Open the link in your inbox.</p>
+  <button id="googleLogin" class="btn ghost">Continue with Google</button>
+</dialog>
 <main>
   <button id="progress" onclick="document.querySelector('[data-v=pass]').click()"></button>
   <section id="v-packs" class="view on">

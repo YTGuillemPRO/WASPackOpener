@@ -33,6 +33,7 @@ function renderPacks() {
     return `<button class="pack-card" style="--tone:${bgColor}" onclick="openPack3D('${key}')">
       ${coverHTML(key)}
       <span class="pack-title">${pk.title}</span>
+      <small style="color:#cbd5ea">${pk.min.toLocaleString("en-US")} – ${pk.max.toLocaleString("en-US")} OVR</small>
       <span class="pack-price"><span class="coin"></span>${pk.cost.toLocaleString('en-US')}</span>
     </button>`;
   }).join('');
@@ -191,18 +192,11 @@ openButton.onclick = async () => {
   document.getElementById('packModal').classList.remove('on');
   document.getElementById('ovl').classList.add('on');
   
-  const rank = Object.keys(PACKS).indexOf(currentPackKey);
+  const pulls = drawPack(PACKS[currentPackKey]);
   S.coins -= PACKS[currentPackKey].cost;
   preview.replaceChildren();
   currentPackKey = '';
   renderCoins();
-  const pool = PLAYERS.filter(p => p.rating >= [0,1500,2400,3000,5500][rank]);
-  const pulls = [];
-  for(let i=0; i<3; i++) {
-    const choices = i === 0 ? pool : PLAYERS;
-    pulls.push(choices[Math.floor(Math.random() * choices.length)]);
-  }
-  
   S.club.push(...pulls);
   earn("pack", 20);
   save();
