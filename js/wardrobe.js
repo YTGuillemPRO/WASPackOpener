@@ -1,0 +1,146 @@
+// Stable item indexes are shared by local saves and arcade presence.
+const gear = {
+  Boots: [['Carbon','#202338',0],['Polar','#efffff',0],['Volt','#bdff10',450],['Hot pink','#ff2391',600],['24K','#ffbb26',1400]],
+  Socks: [['White','#f4f7ff',0],['Midnight','#16204a',0],['Ocean','#26cbff',200],['Candy','#fa4678',300],['Lime','#63ffb2',350]],
+  Hair: [['Classic','#291d20',0],['Copper curls','#a64d22',0],['Blonde spikes','#ffda68',400],['Ice fade','#cdefff',650],['Violet hawk','#a044ff',900]],
+  Hats: [['None','#595871',0],['Street cap','#fc3656',500],['Frost beanie','#32cdff',700],['Top hat','#251e52',1100],['Royal crown','#ffcb28',2200]],
+  Glasses: [['None','#595871',0],['Shades','#13142a',350],['Cyber visor','#00edff',750],['Sunset visor','#ff509a',850]]
+};
+const wardrobe=S.wardrobe ??= {owned:[],look:{}};
+function dressAvatar(a,look={}) {
+  const ids=Object.keys(gear).map(k=>Number.isInteger(look[k]) && gear[k][look[k]] ? look[k] : 0);
+  const key=ids.join(':');
+  if(a.outfit===key) return;
+  a.outfit=key;
+  for(const m of a.accessories || []){
+    m.parent.remove(m); m.geometry.dispose(); m.material.dispose();
+  }
+  a.accessories=[];
+  const [boots,socks,hair,hat,glasses]=ids;
+  const [bootColor,sockColor,hairColor,hatColor,lens]=Object.values(gear).map((items,i)=>items[ids[i]][1]);
+  function add(parent,shape,color,x,y,z){
+    const mesh=new THREE.Mesh(shape,new THREE.MeshLambertMaterial({color}));
+    mesh.position.set(x,y,z);parent.add(mesh);a.accessories.push(mesh);return mesh;
+  }
+  function block(parent,color,x,y,z,w,h,d){return add(parent,new THREE.BoxGeometry(w,h,d),color,x,y,z);}
+  const dark='#111633',white='#ffffff';
+  a.shoeL.material.color.set(bootColor);
+  a.legL.material.color.set(dark);
+  for(const leg of [a.legL,a.legR]){
+    block(leg,sockColor,0,-.04,0,.414,.39,.414);
+    block(leg,socks===1?white:dark,0,.09,0,.42,.045,.42);
+  }
+  for(const shoe of [a.shoeL,a.shoeR]){
+    block(shoe,boots===1?dark:white,0,-.065,0,.42,.045,.62);
+    block(shoe,boots===1?dark:white,0,.099,.13,.27,.018,.06);
+  }
+  a.hair.material.color.set(hairColor);
+  a.hair.scale.y=hair===3?.55:1;
+  const root=a.group;
+  for(const side of [-1,1]){
+    block(root,dark,side*.175,2.45,.403,.065,.094,.02);
+    if(hair===1 || hair===3) block(root,hairColor,side*.4,2.66,0,.09,.3,.76);
+  }
+  block(root,'#a65242',0,2.21,.405,.17,.033,.02);
+  if(!hat || hat===4){
+    if(hair===1) for(let j=-1;j<=1;j++) for(const z of [-.27,.27]) add(root,new THREE.IcosahedronGeometry(.245,0),hairColor,j*.29,2.9,z);
+    if(hair===2) for(let j=-2;j<=2;j++) add(root,new THREE.ConeGeometry(.175,.43,5),hairColor,j*.16,3,.14).rotation.z=-.32;
+    if(hair===4) block(root,hairColor,0,3,0,.25,.42,.89);
+  }
+  if(hat===1){
+    block(root,hatColor,0,2.99,0,.94,.32,.92);
+    block(root,hatColor,0,2.86,.51,.94,.08,.56);
+    block(root,white,0,3,.468,.16,.16,.02);
+  } else if(hat===2){
+    add(root,new THREE.SphereGeometry(.54,12,8),hatColor,0,2.88,0);
+    block(root,white,0,2.88,0,.97,.14,.97);
+    add(root,new THREE.IcosahedronGeometry(.14,1),white,0,3.45,0);
+  } else if(hat===3){
+    add(root,new THREE.CylinderGeometry(.48,.47,.68,12),hatColor,0,3.23,0);
+    add(root,new THREE.CylinderGeometry(.72,.72,.08,16),dark,0,2.94,0);
+    add(root,new THREE.CylinderGeometry(.49,.49,.12,12),'#ffcb28',0,3.06,0);
+  } else if(hat===4){
+    add(root,new THREE.CylinderGeometry(.58,.54,.21,10),hatColor,0,3.03,0);
+    for(let j=0;j<7;j++) add(root,new THREE.ConeGeometry(.19,.35,4),hatColor,Math.sin(j*6.283/7)*.49,3.28,Math.cos(j*6.283/7)*.49);
+    block(root,'#e30951',0,3.07,.57,.15,.15,.08).rotation.z=.78;
+  }
+  if(glasses){
+    block(root,dark,0,2.46,.43,.9,.07,.09);
+    if(glasses===1) for(const side of [-1,1]) block(root,lens,side*.207,2.44,.46,.34,.2,.08);
+    else block(root,lens,0,2.46,.46,.86,.17,.09);
+    block(root,white,-.22,2.49,.512,.14,.025,.015);
+  }
+}
+
+const locker=document.getElementById('wardrobe');
+const gearTabs=document.getElementById('gearTabs');
+const rack=document.getElementById('gearRack');
+const buyGear=document.getElementById('buyGear');
+let category='Boots', selectedGear=0, mannequin, fittingScene, fittingCamera, fittingRenderer;
+function renderFitting(){
+  if(!mannequin) return;
+  dressAvatar(mannequin,{...wardrobe.look,[category]:selectedGear});
+  fittingRenderer.render(fittingScene,fittingCamera);
+}
+function selectGear(i){
+  selectedGear=i;
+  const [name,,price]=gear[category][i];
+  const owned=!price || wardrobe.owned.includes(category+i);
+  const active=(wardrobe.look[category]||0)===i;
+  document.getElementById('gearPrice').textContent=`${name} · Balance: ${S.coins.toLocaleString('en-US')}`;
+  buyGear.disabled=active || (!owned && price>S.coins);
+  buyGear.textContent=active?'Equipped':owned?'Equip':price>S.coins?`Need ${price-S.coins} coins`:`Buy & equip · ${price}`;
+  Array.from(rack.children).forEach((btn,j)=>btn.setAttribute('aria-pressed',i===j));
+  renderFitting();
+}
+function showGear(k){
+  category=k;
+  for(const b of gearTabs.children)b.setAttribute('aria-pressed',b.textContent===k);
+  rack.replaceChildren();
+  gear[k].forEach(([name,color,price],i)=>{
+    const b=document.createElement('button');b.className='btn ghost';
+    b.innerHTML=`<i style="background:${color}"></i>${name}<small>${!price || wardrobe.owned.includes(k+i)?'Owned':price+' coins'}</small>`;
+    b.onclick=()=>selectGear(i);rack.append(b);
+  });
+  selectGear(wardrobe.look[k]||0);
+}
+for(const k of Object.keys(gear)){
+  const btn=document.createElement('button');btn.className='btn ghost';btn.textContent=k;btn.onclick=()=>showGear(k);gearTabs.append(btn);
+}
+buyGear.onclick=()=>{
+  const key=category+selectedGear;
+  const [name,,price]=gear[category][selectedGear];
+  if(price && !wardrobe.owned.includes(key)){
+    if(S.coins<price || !confirm(`Buy ${name} for ${price} coins?`))return;
+    S.coins-=price;wardrobe.owned.push(key);
+  }
+  wardrobe.look[category]=selectedGear;
+  if(player) dressAvatar(player,wardrobe.look);
+  save();renderCoins();showGear(category);
+};
+document.getElementById('openWardrobe').onclick=async()=>{
+  locker.showModal();showGear(category);
+  const stage=document.getElementById('fitting');
+  try {
+    await loadThree();
+    if(!fittingRenderer){
+      fittingRenderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+      fittingRenderer.setSize(360,400,false);
+      fittingScene=new THREE.Scene();
+      fittingCamera=new THREE.OrthographicCamera(-1.8,1.8,2,-2,.1,20);
+      fittingCamera.position.set(0,2.4,7);fittingCamera.lookAt(0,1.8,0);
+      mannequin=createAvatar(kits[pass.kit][1],'',document.createDocumentFragment());
+      mannequin.group.rotation.y=-.32;
+      const light=new THREE.DirectionalLight(0xffffff,.65);light.position.set(4,6,6);
+      fittingScene.add(mannequin.group,light,new THREE.AmbientLight(0xffffff,.92));
+      stage.replaceChildren(fittingRenderer.domElement);
+      fittingRenderer.domElement.onpointerdown=e=>{
+        const x=e.clientX, angle=mannequin.group.rotation.y;
+        e.target.setPointerCapture(e.pointerId);
+        e.target.onpointermove=evt=>{mannequin.group.rotation.y=angle+(evt.clientX-x)*.025;renderFitting();};
+        e.target.onlostpointercapture=()=>{e.target.onpointermove=null;};
+      };
+    }
+    wearJersey(mannequin,kits[pass.kit][1]);renderFitting();
+  } catch {stage.textContent='3D preview unavailable';}
+};

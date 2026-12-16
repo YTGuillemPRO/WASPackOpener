@@ -76,7 +76,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#15230f;border:1px solid var(--acc);color:#e2f6c4;padding:12px 22px;border-radius:13px;font-size:13.5px;z-index:2000;opacity:0;transition:.3s;pointer-events:none;}
 .toast.on{opacity:1;}
 </style>
-<link rel="stylesheet" href="css/store.css?v=gifts3">
+<link rel="stylesheet" href="css/store.css?v=gear1">
 </head>
 <body>
 
@@ -170,11 +170,17 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
     <p id="presence" role="status">Sign in to join other players.</p>
     <div id="duelHub"><b>⚽ 1v1 · Penalty Duel</b><div id="challengers">Sign in and invite another player.</div></div>
     <dialog id="duelBox"><h2>Penalty Duel</h2><p id="duelOpponent"></p><div id="duelRound"></div><button class="btn ghost sm" id="exitDuel">Leave duel</button></dialog>
-    <div class="demoTools">
+    <div class="demoTools"><button id="openWardrobe" class="btn">✦ Avatar shop</button>
       <button class="btn" id="demoOpen">✦ Admin panel · Demo</button>
       <button hidden class="btn ghost" id="demoReset">Restore my jersey</button>
       <button hidden id="adminOpen" class="btn">Admin panel</button>
     </div>
+    <dialog id="wardrobe">
+      <button class="btn ghost sm" onclick="this.parentElement.close()">Close</button>
+      <h2>Avatar shop</h2><div class="strategy" id="gearTabs"></div>
+      <div id="fittingRoom"><div><div id="fitting">Loading…</div><small>Drag to rotate</small></div><div id="gearRack"></div></div>
+      <p id="gearPrice"></p><button class="btn" id="buyGear"></button>
+    </dialog>
     <dialog id="adminDialog" aria-labelledby="giftHeading">
       <small id="giftMode"></small><h2 id="giftHeading">Gift station</h2>
       <label>Recipient <select id="recipient"></select></label>
@@ -221,18 +227,19 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
-<script defer src="js/firebase.js?v=gifts3"></script>
-<script src="js/data.js?v=gifts3"></script>
-<script src="js/state.js?v=gifts3"></script>
-<script src="js/lobby3d.js?v=gifts3"></script>
-<script src="js/jerseys.js?v=gifts3"></script>
-<script src="js/quests.js?v=gifts3"></script>
-<script src="js/pass.js?v=gifts3"></script>
+<script defer src="js/firebase.js?v=gear1"></script>
+<script src="js/data.js?v=gear1"></script>
+<script src="js/state.js?v=gear1"></script>
+<script src="js/lobby3d.js?v=gear1"></script>
+<script src="js/wardrobe.js"></script>
+<script src="js/jerseys.js?v=gear1"></script>
+<script src="js/quests.js?v=gear1"></script>
+<script src="js/pass.js?v=gear1"></script>
 <script src="js/customs.js?v=orb5"></script>
-<script src="js/duels.js?v=gifts3"></script>
-<script src="js/arcade.js?v=gifts3"></script>
-<script src="js/team.js?v=gifts3"></script>
-<script src="js/simulation.js?v=gifts3"></script>
-<script src="js/ui.js?v=gifts3"></script>
+<script src="js/duels.js?v=gear1"></script>
+<script src="js/arcade.js?v=gear1"></script>
+<script src="js/team.js?v=gear1"></script>
+<script src="js/simulation.js?v=gear1"></script>
+<script src="js/ui.js?v=gear1"></script>
 </body>
 </html>

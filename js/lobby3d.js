@@ -50,13 +50,14 @@ function init3DLobby() {
     renderer.setSize(container.clientWidth, container.clientHeight);
   }).observe(container);
   window.addEventListener('keydown', e => {
-    if (e.repeat || adminDialog.open || duelBox.open || machine.open || !container.offsetWidth || e.key.toLowerCase() !== 'e') return;
+    if (e.repeat || locker.open || adminDialog.open || duelBox.open || machine.open || !container.offsetWidth || e.key.toLowerCase() !== 'e') return;
     const {x,z} = player.group.position;
     const near = cabinets.find(c => Math.abs(x-c.x)<2.1 && z<=-3);
     if (!near) return showToast('Move closer to a machine');
     near.play();
   });
   wearJersey(player,kits[pass.kit][1]);
+  dressAvatar(player,wardrobe.look);
   scene.add(player.group);
 
   window.addEventListener('keydown', (e) => { keys[e.key.toLowerCase()] = true; });
@@ -205,7 +206,7 @@ function statusLobby() {
 }
 function publishPlayer(session) {
   const {x,z} = player.group.position;
-  const info = {x,z,color:kits[pass.kit][1],name:player.label.textContent};
+  const info = {x,z,look:wardrobe.look,color:kits[pass.kit][1],name:player.label.textContent};
   if (session.duel) info.duel = session.duel;
   const key = JSON.stringify(info);
   if (key === session.last) return;
@@ -270,6 +271,7 @@ function syncLobby() {
       const avatar = otherPlayers[id];
       if (avatar.name !== name) { avatar.name=name; avatar.label.textContent=name; }
       wearJersey(avatar,kits.find(k=>k[1]===p.color)?.[1] || '#00bfff');
+      dressAvatar(avatar,p.look || {});
       avatar.group.position.set(p.x,0,p.z);
     }
     for (const id of Object.keys(otherPlayers)) if (!players[id]) removeAvatar(id);
@@ -283,7 +285,7 @@ function syncLobby() {
 let lastFrame = 0;
 function animate3D(now) {
   requestAnimationFrame(animate3D);
-  if (adminDialog.open || duelBox.open || machine.open || !player || !renderer.domElement.offsetWidth) return;
+  if (locker.open || adminDialog.open || duelBox.open || machine.open || !player || !renderer.domElement.offsetWidth) return;
   
   const elapsed = now - lastFrame;
   if (elapsed < 32) return;
@@ -314,7 +316,7 @@ function animate3D(now) {
     if(!ent || !ent.group) return;
     const vector = new THREE.Vector3();
     ent.group.getWorldPosition(vector);
-    vector.y += 3.5;
+    vector.y += 4.1;
     vector.project(camera);
     
     if(vector.z > 1) { ent.label.style.display = 'none'; return; }
