@@ -45,9 +45,10 @@ function coverHTML(key) {
 
 const favorites = new Set(S.favorites || []);
 const filter = document.getElementById('favorites');
-const more = document.getElementById('more');
+const order = document.getElementById('clubOrder');
+const extras = document.getElementById('extras');
 let onlyFavorites = false;
-let limit = 12;
+
 function star(p) {
   return `<button class="btn ghost star" data-player="${p.id}" aria-label="Favorite ${p.name}" aria-pressed="${favorites.has(p.id)}">★ ${favorites.has(p.id) ? 'Favorited' : 'Favorite'}</button>`;
 }
@@ -69,22 +70,49 @@ document.addEventListener('click', e => {
 filter.onclick = () => {
   onlyFavorites = !onlyFavorites;
   filter.setAttribute('aria-pressed', onlyFavorites);
-  limit = 12;
+
   renderClub();
 };
-more.onclick = () => { limit += 12; renderClub(); };
-function renderClub() {
-  const cards = [];
-  for (let i = S.club.length - 1; i >= 0; i--) {
-    const p = S.club[i];
-    const protectedCard = favorites.has(p.id);
-    if (onlyFavorites && !protectedCard) continue;
-    if (cards.length === limit) { cards.push(''); break; }
-    cards.push(`<div>${cardHTML(p)}${star(p)} <button class="btn ghost" ${protectedCard ? 'disabled' : ''} onclick="recycle(${i})">${protectedCard ? 'Protected' : 'Recycle · +200'}</button></div>`);
+order.onchange = renderClub;
+function collection() {
+  const groups = new Map();
+  for (let i=S.club.length-1;i>=0;i--) {
+    const p=S.club[i];
+    if (!groups.has(p.id)) groups.set(p.id,{player:PLAYERS.find(x=>x.id===p.id)||p,index:i,count:0});
+    groups.get(p.id).count++;
   }
-  more.hidden = cards.length <= limit;
-  document.getElementById('clubGrid').innerHTML = cards.join('') || (onlyFavorites ? 'No favorites yet.' : 'Open a pack to start your collection.');
+  return [...groups.values()].filter(row=>!onlyFavorites || favorites.has(row.player.id));
 }
+function renderClub() {
+  const rows=collection();
+  if (order.value==='best') rows.sort((a,b)=>b.player.rating-a.player.rating);
+  if (order.value==='copies') rows.sort((a,b)=>b.count-a.count);
+  const unique=roster().length;
+  document.getElementById('collectionStats').innerHTML=`<b>${unique} / ${PLAYERS.length} players</b> <progress max="${PLAYERS.length}" value="${unique}"></progress> ${S.club.length} cards`;
+  const count=rows.reduce((n,row)=>n+(favorites.has(row.player.id)?0:row.count-1),0);
+  extras.hidden=!count;
+  extras.textContent=`Recycle ${count} extra${count===1?'':'s'} · +${count*200}`;
+  const cards=rows.map(({player:p,index,count})=>{
+    const protectedCard=favorites.has(p.id) || (count===1 && S.team.includes(p.id));
+    return `<div><div class="copyTag">×${count} ${S.team.includes(p.id)?' · STARTER':''}</div>${cardHTML(p)}${star(p)} <button class="btn ghost" ${protectedCard?'disabled':''} onclick="recycle(${index})">${protectedCard?'Protected':'Recycle · +200'}</button></div>`;
+  });
+  document.getElementById('clubGrid').innerHTML=cards.join('') || (onlyFavorites?'No favorites yet.':'Open a pack to start your collection.');
+}
+extras.onclick=()=>{
+  if (onlyFavorites) return;
+  const seen=new Set();
+  const keep=S.club.filter(p=>{
+    if (favorites.has(p.id)) return true;
+    if (seen.has(p.id)) return false;
+    seen.add(p.id);
+    return true;
+  });
+  const count=S.club.length-keep.length;
+  if (!count || !confirm(`Recycle ${count} extra cards for ${count*200} coins? Keep one of each player and all favorites.`)) return;
+  S.club=keep;
+  S.coins+=count*200;
+  save(); renderCoins(); renderClub();
+};
 
 document.getElementById('nav').addEventListener('click', (e) => {
   const b = e.target.closest('button');
@@ -160,7 +188,8 @@ let currentPackKey = '';
 
 function openPack3D(key) {
   const pk = PACKS[key];
-  if (S.coins < pk.cost) { showToast('Not enough coins. Recycle cards in My Club.'); return; }
+  openButton.disabled = S.coins < pk.cost;
+  openButton.textContent = openButton.disabled ? `Need ${pk.cost-S.coins} more coins` : 'OPEN PACK';
   
   currentPackKey = key;
 
@@ -179,10 +208,16 @@ document.getElementById('cancelPack').onclick = () => {
   document.getElementById('packModal').classList.remove('on');
 };
 
+document.getElementById('oddsBtn').onclick=()=>{
+  const pool=packPool(PACKS[currentPackKey]).sort((a,b)=>b.rating-a.rating);
+  const chance=(100/pool.length).toFixed(1);
+  document.getElementById('oddsList').innerHTML=`<p>Each of the 3 draws is independent. Duplicates are possible.</p>`+pool.map(p=>`<div class="oddRow"><img src="${p.image}" alt=""><b>${p.name}<small>${p.rating.toLocaleString('en-US')} OVR · ${S.club.some(x=>x.id===p.id)?'Owned':'Missing'}</small></b><strong>${chance}%</strong></div>`).join('');
+  document.getElementById('odds').showModal();
+};
 const openButton = document.getElementById('openPackBtn');
 openButton.onclick = async () => {
   if (!currentPackKey || openButton.disabled) return;
-  const controls = [openButton, inspect, document.getElementById('cancelPack')];
+  const controls = [openButton, inspect, document.getElementById('oddsBtn'), document.getElementById('cancelPack')];
   controls.forEach(button => button.disabled = true);
   if (!reducedMotion.matches) {
     preview.classList.add('burst');
@@ -198,12 +233,18 @@ openButton.onclick = async () => {
   preview.replaceChildren();
   currentPackKey = '';
   renderCoins();
+  const seen=new Set(S.club.map(p=>p.id));
+  const results=pulls.map(p=>{
+    const fresh=!seen.has(p.id);
+    seen.add(p.id);
+    return `<div><div class="copyTag">${fresh?'★ NEW PLAYER':'DUPLICATE'}</div>${cardHTML(p)}${star(p)}</div>`;
+  });
   S.club.push(...pulls);
   earn("pack", 20);
   save();
   
-  document.getElementById('ovlStage').innerHTML = pulls.map(p => `<div>${cardHTML(p)}${star(p)}</div>`).join('');
-  document.getElementById('ovlHint').textContent = 'Your new players';
+  document.getElementById('ovlStage').innerHTML = results.join('');
+  document.getElementById('ovlHint').textContent = 'Pack results';
 };
 
 document.getElementById('ovlOk').onclick = () => {
@@ -215,7 +256,7 @@ renderCoins();
 
 function recycle(i) {
   if (S.club[i] && S.team.includes(S.club[i].id) && S.club.filter(p => p.id === S.club[i].id).length === 1) return showToast("Remove this player from My Team first.");
-  if (!S.club[i] || !confirm(`¿Reciclar a ${S.club[i].name} por 200 coins?`)) return;
+  if (!S.club[i] || favorites.has(S.club[i].id) || !confirm(`Recycle ${S.club[i].name} for 200 coins?`)) return;
   S.club.splice(i, 1);
   S.coins += 200;
   save();

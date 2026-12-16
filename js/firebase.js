@@ -69,6 +69,14 @@ form.onsubmit = event => {
 };
 document.getElementById('forgotPassword').onclick = () => emailLogin('forgotPassword');
 
+document.getElementById('copyUid').onclick = async () => {
+  if (!currentUser) return;
+  const uid = currentUser.uid;
+  try {
+    await navigator.clipboard.writeText(uid);
+    showToast('Your Firebase UID was copied.');
+  } catch { prompt('Copy your Firebase UID', uid); }
+};
 document.getElementById('editName').onclick = async () => {
   const user = currentUser;
   if (!user) return;
@@ -109,6 +117,7 @@ auth.onAuthStateChanged(user => {
     profile.style.display = 'none';
     S.loggedIn = false;
   }
+  bindCustoms(user);
   syncLobby();
   save();
 });

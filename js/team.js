@@ -79,7 +79,7 @@ function finishMatch(g) {
   record.recent.unshift({score:`${g.home}–${g.away}`,rival:g.rival,coins});
   record.recent.length = Math.min(record.recent.length,5);
   g.summary = `${result.toUpperCase()} · +${coins} coins · +${xp} XP`;
-  earn('match',xp);
+  earn('match',xp,{goals:g.home, wins:result==='win'?1:0});
 }
 
 const identity = S.identity ??= {name:'Neon FC', badge:'⚡', color:'#6245db', numbers:{}};
@@ -119,7 +119,7 @@ function editTeam() {
   document.getElementById('teamName').value = identity.name;
   document.getElementById('teamBadge').value = identity.badge;
   document.getElementById('teamColor').value = identity.color;
-  document.getElementById('teamKit').innerHTML = pass.owned.map(i=>`<option value="${i}" ${pass.kit===i?'selected':''}>${kits[i][0]}</option>`).join('');
+  document.getElementById('teamKit').innerHTML = availableKits().map(i=>`<option value="${i}" ${pass.kit===i?'selected':''}>${kits[i][0]}</option>`).join('');
   document.getElementById('shirtList').innerHTML = lineup().map(p=>`<div><label><input type="radio" name="captain" value="${p.id}" ${captain()===p.id?'checked':''}> ${p.name}</label><input aria-label="${p.name} number" type="number" min="1" max="99" required id="shirt-${p.id}" value="${identity.numbers[p.id]}"></div>`).join('') || 'Pick starters to assign numbers.';
   document.getElementById('teamError').textContent = '';
   paintBrand(document.getElementById('teamPreview'),identity);
@@ -136,7 +136,8 @@ teamForm.onsubmit = e => {
   Object.assign(identity,brand);
   identity.captain = teamForm.querySelector(':checked[type=radio]')?.value;
   S.team.forEach((id,i)=>identity.numbers[id]=numbers[i]);
-  pass.kit = Number(fieldValue('teamKit'));
+  const chosen = Number(fieldValue('teamKit'));
+  pass.kit = availableKits().includes(chosen) ? chosen : 0;
   wearJersey(player,kits[pass.kit][1]);
   save(); editor.close(); renderTeam(); showToast('Team saved!');
 };

@@ -1,22 +1,37 @@
 const kits = [
   ['Sky', '#00bfff', 0], ['Cherry', '#ff306d', 600], ['Mint', '#23ffc5', 900],
-  ['Plasma', '#a448ff', 1400], ['Sunburst', '#ffad18', 2200], ['Champion', '#fff583', null]
+  ['Plasma', '#a448ff', 1400], ['Sunburst', '#ffad18', 2200], ['Champion', '#fff583', null],
+  ['Azure Nova','#087bff',null], ['Ice Crown','#86faff',null],
+  ['Inferno','#ff5522',1700], ['Orca','#e7f3ff',1250], ['Sakura','#ff92c6',1900],
+  ['Venom','#adff26',2600], ['Orbit','#773aff',null], ['Supernova','#ffbf3c',null], ['Aurora','#47ffdf',null]
 ];
-const goals = [ ['arcade','Win new arcade rounds',2,65], ['match','Play a match',1,70], ['rush','Win Target Rush',1,60], ['login','Check in',1,30], ['pack','Open packs',3,60], ['star','Favorite a player',1,30], ['hit','Hit Pulse targets',3,80] ];
+const goals = [ ['duel','Finish a 1v1',1,75], ['arcade','Win new arcade rounds',2,65], ['match','Play a match',1,70], ['rush','Win Target Rush',1,60], ['login','Check in',1,30], ['pack','Open packs',3,60], ['star','Favorite a player',1,30], ['hit','Hit Pulse targets',3,80] ];
 const pass = S.pass ??= {xp:0, kit:0, owned:[0]};
 const machine = document.getElementById('machine');
 const screenBox = document.getElementById('screen');
 const level = () => Math.floor(pass.xp / 100);
+const kitLevels = {10:12, 30:13, 50:5};
+function unlockKits(){
+  for(const [required,id] of Object.entries(kitLevels)) {
+    if(level()>=Number(required) && !pass.owned.includes(id)) pass.owned.push(id);
+  }
+}
+unlockKits();
 const prize = n => n % 5 === 0 ? 1500 : 400;
 function resetDaily() {
   const day = new Date().toISOString().slice(0,10);
+  refreshQuests();
   if (pass.day === day) return;
   pass.day = day;
   pass.daily = {};
-  earn('login');
+  awardDaily('login',0);
 }
-function earn(action, xp = 0) {
+function earn(action, xp = 0, extra = {}) {
   resetDaily();
+  awardDaily(action, xp, extra);
+}
+function awardDaily(action, xp, extra = {}) {
+  xp += advanceQuests(action,extra);
   const [,title,target,bonus] = goals.find(g => g[0] === action);
   const count = pass.daily[action] || 0;
   if (count < target) {
@@ -26,12 +41,15 @@ function earn(action, xp = 0) {
       showToast(`${title} complete · +${bonus} XP`);
     }
   }
+  applyXP(xp);
+}
+function applyXP(xp) {
   const old = level();
   pass.xp = Math.min(5000, pass.xp + xp);
   for (let n = old + 1; n <= level(); n++) {
     S.coins += prize(n);
-    if (n === 50) pass.owned.push(5);
-    showToast(`Level ${n} · +${prize(n)} coins${n === 50 ? ' · Champion unlocked!' : ''}`);
+    unlockKits();
+    showToast(`Level ${n} · +${prize(n)} coins${kitLevels[n] ? ` · ${kits[kitLevels[n]][0]} unlocked!` : ''}`);
   }
   save();
   renderCoins();
@@ -40,19 +58,32 @@ function earn(action, xp = 0) {
 function updatePass() {
   resetDaily();
   const done = goals.filter(([key,,target]) => pass.daily[key] === target).length;
-  document.getElementById('progress').innerHTML = `<b>◆ NEON PASS · LV ${level()}/50</b><progress max="100" value="${level() === 50 ? 100 : pass.xp%100}"></progress>${level() === 50 ? 'MAX' : pass.xp%100+'/100 XP'} <span>Daily missions ${done}/${goals.length} →</span>`;
+  document.getElementById('progress').innerHTML = `<b>◆ RISING STARS PASS · LV ${level()}/50</b><progress max="100" value="${level() === 50 ? 100 : pass.xp%100}"></progress>${level() === 50 ? 'MAX' : pass.xp%100+'/100 XP'} <span>Daily missions ${done}/${goals.length} →</span>`;
   if (!document.querySelector('#v-pass.on')) return;
-  document.getElementById('missions').innerHTML = goals.map(([id,title,total,xp]) => `<div class="${pass.daily[id] === total ? 'done':''}">${title}<b>${pass.daily[id] || 0}/${total} · +${xp} XP</b></div>`).join('');
-  document.getElementById('track').innerHTML = Array.from({length:50},(_,i)=>`<div class="${i<level()?'done':''}">LV ${i+1} ${i<level()?'✓':''}<b>● ${prize(i+1)}</b>${i===49?'Champion jersey':''}</div>`).join('');
+  renderQuests();
+  document.getElementById('track').innerHTML = Array.from({length:50},(_,i)=>`<div class="${i<level()?'done':''}">LV ${i+1} ${i<level()?'✓':''}<b>● ${prize(i+1)}</b>${kitLevels[i+1]?kits[kitLevels[i+1]][0]+' jersey':''}</div>`).join('');
 }
-function openLocker() {
-  screenBox.innerHTML = '<h2>Jersey shop</h2>' + kits.map(([name,color,cost],i)=>`<button class="kit" onclick="equip(${i})" ${pass.kit===i || (!pass.owned.includes(i) && cost===null)?'disabled':''}>${name}<b>${pass.kit===i?'Equipped':pass.owned.includes(i)?'Equip':cost===null?'Level 50':cost+' coins'}</b></button>`).join('');
-  screenBox.querySelectorAll('.kit').forEach((button,i) => button.prepend(jerseyCanvas(kits[i][1])));
+function openLocker(selected=pass.kit) {
+  const owned=availableKits();
+  const [name,color,cost]=kits[selected];
+  const locked=cost===null && !owned.includes(selected);
+  screenBox.innerHTML=`<h2>Jersey shop</h2>
+    <div id="tryKit"><div><h3>${name}</h3><p>${owned.length}/${kits.length} owned · ${S.coins} coins</p>
+      <button id="wearKit" class="btn" ${locked || pass.kit===selected || (!owned.includes(selected) && S.coins<cost)?'disabled':''}>
+      ${pass.kit===selected?'Equipped':owned.includes(selected)?'Equip':locked?(selected===14?'Seasonal quests':Object.values(giftTypes).includes(selected)?'Custom gift':'Level '+Object.keys(kitLevels).find(n=>kitLevels[n]===selected)):`Buy · ${cost} coins`}</button></div></div>
+    <div id="kitRack">${kits.map(([title,,price],i)=>`<button class="kit" aria-pressed="${selected===i}">${title}<b>${owned.includes(i)?'Owned':price===null?'Exclusive':price+' coins'}</b></button>`).join('')}</div>`;
+  const preview=jerseyCanvas(color,identity.numbers[captain()] || 10);
+  document.getElementById('tryKit').prepend(preview);
+  document.getElementById('wearKit').onclick=()=>equip(selected);
+  screenBox.querySelectorAll('.kit').forEach((button,i)=>{
+    button.prepend(jerseyCanvas(kits[i][1]));
+    button.onclick=()=>openLocker(i);
+  });
   if (!machine.open) machine.showModal();
 }
 function equip(i) {
   const [name,color,cost] = kits[i];
-  if (!pass.owned.includes(i)) {
+  if (!availableKits().includes(i)) {
     if (cost === null || S.coins < cost) return alert('Not enough coins or level required.');
     if (!confirm(`Buy ${name} for ${cost} coins?`)) return;
     S.coins -= cost;
