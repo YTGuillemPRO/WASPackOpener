@@ -1,19 +1,19 @@
-function cardHTML(p) {
+function cardHTML(saved) {
+  const p = PLAYERS.find(player => player.id === saved.id) || saved;
   const t = getTier(p.rating);
   const isHuge = p.rating >= 1000;
   const displayOvr = isHuge ? (p.rating / 1000).toFixed(1).replace('.0', '') + 'K' : p.rating;
-  const portrait = PLAYERS.find(player => player.id === p.id)?.image;
+  const portrait = p.image;
   const imgHTML = `<img src="${portrait || 'images/avatar.svg'}" decoding="async" class="wc-img" alt="${p.name}">`;
   return `
   <div class="was-card ${t}">
     <div class="wc-top">
       <div class="wc-ovr">${displayOvr}</div>
-      <div class="wc-gem">💎</div>
+      <div class="wc-gem">${p.edition ? `<small class="edition">${p.edition}</small>` : '💎'}</div>
     </div>
     <div class="wc-image-container">${imgHTML}</div>
     <div class="wc-name">${p.name}</div>
     <div class="wc-stats">
-      <div class="wc-stat"><span>${p.pac}</span> PAC</div>
       <div class="wc-stat"><span>${p.pas}</span> PAS</div>
       <div class="wc-stat"><span>${p.sho}</span> SHO</div>
       <div class="wc-stat"><span>${p.def}</span> DEF</div>
@@ -95,6 +95,7 @@ document.getElementById('nav').addEventListener('click', (e) => {
   updatePass();
   
   if (b.dataset.v === 'club') renderClub();
+  if (b.dataset.v === "team") renderTeam();
   if (b.dataset.v === 'lobby') {
     if (window.THREE) return startLobby();
     const script = document.createElement('script');
@@ -110,25 +111,42 @@ function startLobby() {
 }
 const preview = document.getElementById('preview');
 const inspect = document.getElementById('inspect');
-inspect.onclick = async () => {
-  const key = currentPackKey;
-  inspect.disabled = true;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+async function showModel(key) {
+  const cover = preview.querySelector('.wrapper');
+  inspect.hidden = false;
   inspect.textContent = 'Loading 3D…';
   try {
-    await import('https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js');
-    if (key !== currentPackKey) return;
+    await import('../vendor/model-viewer.min.js');
+    if (!preview.contains(cover)) return;
     const viewer = document.createElement('model-viewer');
     viewer.setAttribute('camera-controls', '');
-    viewer.setAttribute('orientation', '0deg 0deg 0deg');
-    viewer.src = PACKS[key].model;
-    viewer.addEventListener("load", () => {
+    viewer.setAttribute('interaction-prompt', 'none');
+    viewer.setAttribute('camera-orbit', '-12deg 87deg auto');
+    viewer.setAttribute('alt', PACKS[key].title);
+    viewer.style.opacity = '0';
+    viewer.addEventListener('load', () => {
       if (!preview.contains(viewer)) return;
-      preview.querySelector('.wrapper')?.remove();
-      inspect.hidden = true;
+      cover.hidden = true;
+      viewer.style.opacity = '1';
+      inspect.textContent = 'Drag to rotate · Switch to 2D';
+      if (!reducedMotion.matches) viewer.cameraOrbit = '6deg 90deg auto';
     });
-    viewer.addEventListener('error', () => { viewer.remove(); inspect.textContent = '3D unavailable'; });
+    viewer.addEventListener('error', () => {
+      if (!preview.contains(viewer)) return;
+      cover.hidden = false;
+      viewer.remove();
+      inspect.textContent = 'Retry 3D';
+    });
+    viewer.src = PACKS[key].model;
     preview.append(viewer);
-  } catch { inspect.textContent = '3D unavailable'; }
+  } catch { if (preview.contains(cover)) inspect.textContent = 'Retry 3D'; }
+}
+inspect.onclick = () => {
+  if (preview.querySelector('model-viewer') || inspect.textContent === 'Loading 3D…') {
+    preview.innerHTML = coverHTML(currentPackKey);
+    inspect.textContent = 'View in 3D';
+  } else showModel(currentPackKey);
 };
 let currentPackKey = '';
 
@@ -141,7 +159,8 @@ function openPack3D(key) {
 
   preview.innerHTML = coverHTML(key);
   inspect.hidden = inspect.disabled = false;
-  inspect.textContent = 'View in 3D';
+  preview.style.setProperty('--glow', ['#ff416e','#ffcb51','#38ffc2','#c369ff','#65deff'][Object.keys(PACKS).indexOf(key)]);
+  showModel(key);
   document.getElementById('packTitle').textContent = pk.title + ' · ' + pk.cost + ' coins';
   document.getElementById('packModal').classList.add('on');
 }
@@ -152,7 +171,17 @@ document.getElementById('cancelPack').onclick = () => {
   document.getElementById('packModal').classList.remove('on');
 };
 
-document.getElementById('openPackBtn').onclick = () => {
+const openButton = document.getElementById('openPackBtn');
+openButton.onclick = async () => {
+  if (!currentPackKey || openButton.disabled) return;
+  const controls = [openButton, inspect, document.getElementById('cancelPack')];
+  controls.forEach(button => button.disabled = true);
+  if (!reducedMotion.matches) {
+    preview.classList.add('burst');
+    await new Promise(resolve => setTimeout(resolve, 720));
+    preview.classList.remove('burst');
+  }
+  controls.forEach(button => button.disabled = false);
   document.getElementById('packModal').classList.remove('on');
   document.getElementById('ovl').classList.add('on');
   
@@ -184,6 +213,7 @@ renderPacks();
 renderCoins();
 
 function recycle(i) {
+  if (S.club[i] && S.team.includes(S.club[i].id) && S.club.filter(p => p.id === S.club[i].id).length === 1) return showToast("Remove this player from My Team first.");
   if (!S.club[i] || !confirm(`¿Reciclar a ${S.club[i].name} por 200 coins?`)) return;
   S.club.splice(i, 1);
   S.coins += 200;

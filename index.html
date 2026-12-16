@@ -86,6 +86,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
     <nav id="nav">
       <button data-v="packs" class="on">PACKS</button>
       <button data-v="club">MY CLUB</button>
+      <button data-v="team">MY TEAM</button>
       <button data-v="pass">PASS</button>
       <button data-v="lobby">ARCADE</button>
     </nav>
@@ -111,6 +112,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
     <div class="grid-packs" id="packList"></div>
   </section>
 
+  <section id="v-team" class="view"><h1>My <em>Team</em></h1><div id="teamPanel"></div></section>
   <section id="v-club" class="view">
     <h1>MY CLUB</h1>
     <div class="sub">Saved on this device. Star a player to protect their cards from recycling.</div>
@@ -129,6 +131,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
     <p class="sub">Move with WASD. Walk up to a machine and press E, or use the buttons below.</p>
     <div id="floor"></div>
     <button class="btn" onclick="playPulse()">Play Pulse</button>
+    <button class="btn" onclick="playRush()">Target Rush</button>
     <button class="btn ghost" onclick="openLocker()">Jersey shop</button>
   </section>
 </main>
@@ -164,6 +167,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <script src="js/state.js"></script>
 <script src="js/lobby3d.js"></script>
 <script src="js/pass.js"></script>
+<script src="js/team.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>
