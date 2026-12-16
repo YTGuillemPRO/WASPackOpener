@@ -12,12 +12,12 @@ let unbindGifts = () => {};
 function availableKits() {
   return [...pass.owned.filter(i=>!Object.values(giftTypes).includes(i)), ...giftInventory];
 }
-// One points buffer and a floor ring per active gift, attached to the avatar.
+// Charge around the avatar first, then release the particles.
 const bursts = new Map();
 function clearBurst(avatar){
   const fx=bursts.get(avatar);
   if(!fx) return;
-  for(const mesh of [fx.points,fx.ring]) {
+  for(const mesh of [fx.points,fx.orb]) {
     avatar.group.remove(mesh);
     mesh.geometry.dispose(); mesh.material.dispose();
   }
@@ -39,21 +39,63 @@ function blueBurst(avatar){
   geometry.setAttribute('position',positions);geometry.setAttribute('color',colors);
   const points=new THREE.Points(geometry,new THREE.PointsMaterial({size:.2,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
   points.frustumCulled=false;
-  const ring=new THREE.Mesh(new THREE.RingGeometry(.88,1,48),new THREE.MeshBasicMaterial({color:0x26baff,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
-  ring.rotation.x=-Math.PI/2;ring.position.y=.08;
-  avatar.group.add(points,ring);
-  bursts.set(avatar,{points,ring,vectors,positions,start:null});
+  const orb = new THREE.Mesh(new THREE.SphereGeometry(1,32,20),new THREE.ShaderMaterial({
+    transparent:true, depthWrite:false,
+    uniforms:{charge:{value:0},opacity:{value:0},flare:{value:0}},
+    vertexShader:`
+      varying vec3 n;
+      void main(){
+        n=normalMatrix*normal;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
+      }`,
+    fragmentShader:`
+      varying vec3 n;
+      uniform float charge, opacity, flare;
+      void main(){
+        vec3 normalDir=normalize(n);
+        float rim=pow(1.0-clamp(normalDir.z,0.0,1.0),2.0);
+        float highlight=pow(max(0.0,dot(normalDir,normalize(vec3(-0.4,0.55,0.75)))),14.0);
+        vec3 base=mix(vec3(0.55,0.96,1.0),vec3(0.01,0.29,1.0),smoothstep(0.0,0.6,charge));
+        base=mix(base,vec3(0.015,0.025,0.22),smoothstep(0.55,1.0,charge));
+        base+=vec3(0.08,0.48,0.95)*rim+vec3(0.36,0.66,1.0)*highlight*0.65;
+        gl_FragColor=vec4(mix(base,vec3(0.64,0.93,1.0),flare),opacity);
+      }`
+  }));
+  orb.position.y=1.5;
+  points.visible=false;
+  avatar.group.add(points,orb);
+  bursts.set(avatar,{points,orb,vectors,positions,start:null});
 }
 function animateBursts(now){
   for(const [avatar,fx] of bursts){
     fx.start ??= now;
-    const t=(now-fx.start)/1450;
-    if(t>=1 || !avatar.group.parent){clearBurst(avatar);continue;}
-    const r=reducedMotion.matches ? .35 : 1-(1-t)**3;
-    fx.vectors.forEach(([x,y,z],i)=>fx.positions.setXYZ(i,x*r,1.4+y*r-1.6*t*t,z*r));
+    const elapsed=now-fx.start;
+    if(elapsed>=2200 || !avatar.group.parent){clearBurst(avatar);continue;}
+    const {orb,points}=fx;
+    const uniforms=orb.material.uniforms;
+    uniforms.charge.value=Math.min(1,elapsed/1200);
+    if(reducedMotion.matches){
+      orb.scale.setScalar(1.8);
+      uniforms.opacity.value=.6*Math.sin(Math.PI*elapsed/2200);
+      continue;
+    }
+    if(elapsed<1200){
+      const t=elapsed/1200;
+      orb.scale.setScalar(.75+1.25*(1-(1-t)**3)-.32*t**10);
+      uniforms.opacity.value=.35+.55*t;
+      continue;
+    }
+    const t=(elapsed-1200)/1000;
+    const r=1-(1-t)**3;
+    orb.visible=t<.25;
+    orb.scale.setScalar(1.68+2*r);
+    uniforms.flare.value=1;
+    uniforms.opacity.value=Math.max(0,.82-t*3.28);
+    points.visible=true;
+    fx.vectors.forEach(([x,y,z],i)=>fx.positions.setXYZ(i,x*r*1.35,1.5+y*r-1.6*t*t,z*r*1.35));
     fx.positions.needsUpdate=true;
-    fx.ring.scale.setScalar(.4+3*r);
-    fx.points.material.opacity=fx.ring.material.opacity=1-t*t;
+    points.material.opacity=1-t*t;
+    points.material.size=.26-.18*t;
   }
 }
 function bindCustoms(user) {
