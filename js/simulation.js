@@ -5,31 +5,50 @@ function possession(g) {
   const rating = strength(g.squad);
   const power = home ? (rating + g.squad[striker].rating) / 2 : rating;
   const edge = (power - g.rating) / (power + g.rating);
+  const risk = {Attack:.14, Balanced:0, Defend:-.14}[g.plan];
+  const chance = .45 + (home ? edge : -edge)*.34 + risk;
+  const roll = Math.random();
   return {
     home, striker, side: Math.random() < .5 ? -1 : 1,
-    goal: Math.random() < .52 + (home ? edge : -edge) * .34
+    goal:roll < chance, miss:roll > Math.max(.81,chance),
+    cross:Math.random() < .5, width:2+Math.random()*3, height:.4+Math.random()*1.2
   };
 }
 async function startSimulation(g) {
   panel.innerHTML = `<div class="matchBar"><b class="teamBrand"></b><strong id="score">0 : 0</strong><b>${g.rival}</b></div>
-    <div id="stadium"><span>Preparing pitch…</span></div>
+    <div class="pitchFrame"><div id="stadium"><span>Preparing pitch…</span></div><div id="matchFlash" hidden></div></div>
     <div class="matchBar"><b id="minute">0′</b><span id="commentary"></span><button class="btn ghost" data-action="speed">1× speed</button></div>
+    <div id="matchControls"><button class="btn ghost" data-action="pause">Pause</button><button class="btn ghost" data-action="camera">Wide view</button>
+      <div class="strategy">${['Defend','Balanced','Attack'].map(plan=>`<button class="btn ghost" data-plan="${plan}" aria-pressed="${plan===g.plan}">${plan}</button>`).join('')}</div>
+      <small>Next play: Attack creates chances for both teams. Defend reduces them.</small></div>
+    <div id="stats"></div>
     <div id="fullTime" aria-live="polite"></div><div id="events"></div>`;
   paintBrand(panel.querySelector('.teamBrand'), identity);
   const field = panel.querySelector('#stadium');
   const score = panel.querySelector('#score');
   const minute = panel.querySelector('#minute');
   const commentary = panel.querySelector('#commentary');
+  const flash = panel.querySelector('#matchFlash');
+  const stats = [[0,0],[0,0],[0,0]];
+  function updateStats() {
+    panel.querySelector('#stats').innerHTML = stats.map(([a,b],i)=>`<div><b>${a}</b>${['Shots','On target','Saves'][i]}<b>${b}</b></div>`).join('');
+  }
+  updateStats();
+  panel.querySelectorAll('[data-plan]').forEach(btn=>btn.onclick=()=>{
+    g.plan=btn.dataset.plan;
+    panel.querySelectorAll('[data-plan]').forEach(b=>b.setAttribute('aria-pressed',b===btn));
+  });
   let view;
   try {
     await loadThree();
     view = createPitch(field,g);
   } catch {
+    panel.querySelector('[data-action=camera]').hidden=true;
     field.textContent = '3D unavailable · Live commentary mode';
   }
   let play = possession(g), elapsed = 0, last = 0;
   function tick(now) {
-    if (!panel.offsetWidth || document.hidden) {
+    if (g.paused || !panel.offsetWidth || document.hidden) {
       last = 0;
       requestAnimationFrame(tick);
       return;
@@ -37,23 +56,39 @@ async function startSimulation(g) {
     if (now-last < 32) { requestAnimationFrame(tick); return; }
     elapsed += last ? Math.min(100,now-last)*g.speed : 0;
     last = now;
-    const t = Math.min(elapsed/6000,1);
+    if (g.turn === 3 && elapsed < 2400) {
+      flash.hidden=false;
+      flash.textContent='HALF TIME';
+      commentary.textContent='Second half coming up';
+      return requestAnimationFrame(tick);
+    }
+    const t = Math.min((elapsed-(g.turn===3?2400:0))/6000,1);
+    if (t<.84) flash.hidden=true;
     const name = play.home ? g.squad[play.striker].name : g.rival;
     minute.textContent = Math.floor((g.turn+t)*15)+'′';
     view?.draw(play,t);
     if (t < .84) {
-      commentary.textContent = t < .36 ? 'Building attack…' : t < .69 ? `${name} breaks through` : `${name} shoots!`;
+      commentary.textContent = t < .36 ? (play.cross?'High cross into space…':'Quick pass through midfield…') : t < .69 ? `${name} breaks through` : `${name} shoots!`;
     } else if (!play.logged) {
       play.logged = true;
       if (play.goal) g[play.home?'home':'away']++;
       score.textContent = `${g.home} : ${g.away}`;
-      commentary.textContent = play.goal ? `GOAL! ${name}` : `Saved! ${name} denied`;
+      const team = play.home ? 0 : 1;
+      stats[0][team]++;
+      if (!play.miss) stats[1][team]++;
+      if (!play.miss && !play.goal) stats[2][1-team]++;
+      updateStats();
+      commentary.textContent = play.goal ? `GOAL! ${name}` : play.miss ? `${name} shoots wide` : `Saved! ${name} denied`;
+      flash.hidden=false;
+      flash.textContent=play.goal?'GOAL!':play.miss?'WIDE':'SAVE!';
       g.log.unshift(`${minute.textContent} · ${commentary.textContent}`);
       panel.querySelector('#events').innerHTML = g.log.map(line=>`<p>${line}</p>`).join('');
     }
     if (t === 1) {
       if (++g.turn === 6) {
         finishMatch(g);
+        flash.textContent='FULL TIME';
+        panel.querySelector('#matchControls').hidden=true;
         view?.dispose();
         panel.querySelector('[data-action=speed]').hidden = true;
         commentary.textContent = 'Full time';
@@ -95,6 +130,11 @@ function createPitch(field,g) {
     box(0,0,8*s,26,.05,.1);
     box(13*s,0,0,.1,.05,16);
     box(9*s,0,0,.1,.05,9);
+    const net = box(14*s,1.2,0,.04,2.4,6,0xcbeaff);
+    net.material.transparent=true;
+    net.material.opacity=.24;
+    for(let j=-3;j<=3;j++) box(14*s,1.2,j,.03,2.4,.03);
+    for(let j=0;j<=3;j++) box(14*s,j*.8,0,.03,.03,6);
     box(13*s,2.4,0,.14,.14,6);
     for(const z of [-1,1]) {
       box(11*s,0,4.5*z,4,.05,.1);
@@ -135,26 +175,42 @@ function createPitch(field,g) {
   const point = new T.Vector3();
   let width = 0;
   const clamp = x => Math.max(0,Math.min(1,x));
-  function draw({home,striker,side,goal},t) {
+  function draw({home,striker,side,goal,miss,cross,width:spread,height},t) {
     if (width !== field.clientWidth) {
       width=field.clientWidth;
       engine.setSize(width,width*.625,false);
     }
     const dir = home?1:-1;
     const run=clamp(t/.69), shot=clamp((t-.69)/.15);
-    const origin=[-5+run*5,side*4];
-    const target=[-1+run*9,-side*3];
+    const origin=[-5+run*5,side*(cross?6:3)];
+    const target=[-1+run*9,-side*spread];
     const keeper=[11.9,side*(goal?-1.8:2)*shot];
     const spots=[target,origin,[-11,0], [5+run*4,side*3], [2+run*4,-side*5.7],keeper];
+    const passTime=clamp((t-.16)/.23);
+    const mix=T.MathUtils.lerp;
+    const x=mix(origin[0],target[0],passTime)+.65;
+    const z=mix(origin[1],target[1],passTime);
+    ball.position.set(dir*mix(x,miss?14.6:goal?13.7:11.3,shot),.35+Math.sin(Math.PI*passTime)*(cross?2.7:.2)+Math.sin(Math.PI*shot)*height,mix(z,side*(miss?4.1:2),shot));
+    const zoom = g.follow ? 1+.36*Math.sin(Math.PI*t) : 1;
+    cam.zoom=zoom;
+    cam.position.x=ball.position.x*(zoom-1)*1.6;
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld();
     actors.forEach((a,i)=>{
       const attacking = (i<3)===home;
       const role = attacking ? (i%3+3-striker)%3 : 3+i%3;
       const [x,z]=spots[role];
       const step = role!==2 && role!==5 && run<1 ? Math.sin(t*55):0;
       a.group.position.set(dir*x,.1*Math.abs(step),z);
+      const jump = goal && role===0 && t>.84 ? Math.sin((t-.84)*Math.PI/.16) : 0;
+      a.group.position.y+=jump*.8;
+      a.group.rotation.z=role===5 ? side*dir*shot*(goal?-1:1)*.85 : 0;
+      a.armL.rotation.z=-jump*2.4;
+      a.armR.rotation.z=jump*2.4;
       a.group.rotation.y=(attacking?dir:-dir)*.78;
       a.legL.rotation.x=a.armR.rotation.x=step*.65;
       a.legR.rotation.x=a.armL.rotation.x=-step*.65;
+      if (role===0 && t>.63 && t<.75) a.legR.rotation.x=-Math.sin((t-.63)*Math.PI/.12);
       a.shoeL.position.z=.1-step*.23;
       a.shoeR.position.z=.1+step*.23;
       a.shadow.position.set(dir*x,.03,z);
@@ -162,11 +218,6 @@ function createPitch(field,g) {
       a.label.style.left=`${50+point.x*50}%`;
       a.label.style.top=`${50-point.y*50}%`;
     });
-    const passTime=clamp((t-.16)/.23);
-    const mix=T.MathUtils.lerp;
-    const x=mix(origin[0],target[0],passTime)+.65;
-    const z=mix(origin[1],target[1],passTime);
-    ball.position.set(dir*mix(x,goal?13.7:11.3,shot),.35+Math.sin(Math.PI*shot)*1.25,mix(z,side*2,shot));
     engine.render(world,cam);
   }
   function dispose() {
