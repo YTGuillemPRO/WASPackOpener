@@ -11,16 +11,20 @@ function renderTeam() {
   if (game) return;
   const owned = roster();
   const squad = lineup();
+  const previous = [panel.querySelector('#plan')?.value,panel.querySelector('#opponent')?.value];
   panel.innerHTML = `<div class="teamBanner"><div class="teamBrand"></div><button class="btn ghost" data-action="edit">Edit team</button></div><p class="sub">Live 3D simulation · 3v3 vs CPU · Choose three different players. Select a starter to remove them.</p>
     <p>${record.win} W · ${record.draw} D · ${record.loss} L &nbsp; | &nbsp; 🔥 ${record.streak || 0} win streak</p>
     <div class="lineup">${[0,1,2].map(i => squad[i] ? playerTile(squad[i]) : '<span>+<br>Empty slot</span>').join('')}</div>
     <h2>${squad.length}/3 · ${squad.length ? strength(squad).toLocaleString('en-US') : 0} OVR</h2>
+    <div class="strategy"><label>Game plan <select id="plan"><option>Balanced</option><option>Attack</option><option>Defend</option></select></label>
+    <label>Opponent <select id="opponent"><option value="random">Random</option>${rivals.map((name,i)=>`<option value="${i}">${name} · ${[2000,4500,7000][i]} OVR</option>`).join('')}</select></label></div>
     <button class="btn ghost" data-action="best" ${owned.length?'':'disabled'}>Auto pick</button>
     <button class="btn" data-action="play" ${squad.length===3?'':'disabled'}>Play 3D match</button>
     <h2>Available players</h2><div class="bench">${owned.filter(p => !S.team.includes(p.id)).map(playerTile).join('') || 'Open packs to recruit more players.'}</div>
     <h2>Trophy cabinet</h2><div class="trophies">${trophyHTML()}</div>
     <h2>Recent results</h2>${record.recent.map(r=>`<p>${r.score} vs ${r.rival} · +${r.coins} coins</p>`).join('') || 'No matches yet.'}`;
   paintBrand(panel.querySelector('.teamBrand'),identity);
+  if (previous[1]) { panel.querySelector('#plan').value=previous[0]; panel.querySelector('#opponent').value=previous[1]; }
 }
 function playerTile(p) {
   const starter = S.team.includes(p.id);
@@ -32,8 +36,16 @@ panel.onclick = e => {
   if (!button || button.disabled) return;
   const {action, pick} = button.dataset;
   if (game) {
+    if (action === 'pause') {
+      game.paused = !game.paused;
+      button.textContent = game.paused ? 'Resume' : 'Pause';
+    }
+    if (action === 'camera') {
+      game.follow = !game.follow;
+      button.textContent = game.follow ? 'Wide view' : 'Follow ball';
+    }
     if (action === 'speed') {
-      game.speed = game.speed === 1 ? 3 : 1;
+      game.speed = game.speed === 1 ? 2 : game.speed === 2 ? 3 : 1;
       button.textContent = game.speed + '× speed';
     }
     if (action !== 'back' || !game.summary) return;
@@ -47,8 +59,9 @@ panel.onclick = e => {
   } else if (action === 'best') {
     S.team = roster().sort((a,b)=>b.rating-a.rating).slice(0,3).map(p=>p.id);
   } else if (action === 'play' && S.team.length === 3) {
-    const tier = Math.floor(Math.random()*3);
-    game = {turn:0, home:0, away:0, rival:rivals[tier], rating:[2000,4500,7000][tier], log:[], speed:1, squad:lineup(), kit:kits[pass.kit][1]};
+    const choice = fieldValue('opponent');
+    const tier = choice === 'random' ? Math.floor(Math.random()*3) : Number(choice);
+    game = {plan:fieldValue("plan"), follow:true, turn:0, home:0, away:0, rival:rivals[tier], rating:[2000,4500,7000][tier], log:[], speed:1, squad:lineup(), kit:kits[pass.kit][1]};
     return startSimulation(game);
   }
   syncNumbers();
