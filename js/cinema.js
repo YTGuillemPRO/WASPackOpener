@@ -1,5 +1,11 @@
 // Walkout styling belongs to the card, never to the collector's saved outfit.
 function cardActor(p) {
+  if(p.series){
+    const avatar=createAvatar(p.shirt,p.name,document.createDocumentFragment());
+    dressAvatar(avatar,p.look);
+    wearJersey(avatar,p.shirt,Number(p.id.slice(1)));
+    return avatar;
+  }
   const light=p.id==='p6', ney=p.id==='p4';
   const shirt=light?'#08d6ed':ney?'#b51031':'#132b41';
   const trim=light?'#ff80d0':'#ffcb50';

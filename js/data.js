@@ -6,7 +6,22 @@ const PLAYERS = [
   { id: 'p5', name: 'CRUZ.WAS', pos: 'ST', rating: 500, image: 'images/cards/cruz.webp', fin: 494, pas: 245, sho: 478, def: 784 },
   { id: 'p6', name: 'LIGHT.WAS', edition: 'JCC', pos: 'CM', rating: 7900, image: 'images/cards/light.webp', fin: 7600, pas: 3400, sho: 7000, def: 13500 },
   { id: 'p7', name: 'RUBY_PLAYER', pos: 'GK', rating: 800, image: 'images/avatar.svg', fin: 70, pas: 70, sho: 70, def: 90 },
-  { id: 'p8', name: 'GOLD_PLAYER', pos: 'CB', rating: 1500, image: 'images/avatar.svg', fin: 80, pas: 80, sho: 80, def: 85 }
+  { id: 'p8', name: 'GOLD_PLAYER', pos: 'CB', rating: 1500, image: 'images/avatar.svg', fin: 80, pas: 80, sho: 80, def: 85 },
+  ...[
+    // Name, position, OVR, pack, shirt, hat, hair, skin, glasses, PAS, SHO, DEF
+    ['FLURRY','GK',1200,'holly','#197c53',2,1,1,0,74,62,94],
+    ['GINGER','RW',2100,'holly','#d73b21',1,1,0,1,88,93,77],
+    ['JINGLE','CM',3400,'holly','#7c141f',3,3,2,0,97,89,90],
+    ['NOEL','ST',4800,'holly','#ff2959',4,2,0,2,94,99,89],
+    ['FROST','CB',8800,'ice','#277ad3',2,3,2,2,96,89,99],
+    ['BLIZZARD','LW',12500,'ice','#31bed2',6,3,1,1,99,99,94],
+    ['LUMEN','GK',9500,'aurora','#5a32ba',1,2,2,3,99,94,99],
+    ['SOLSTICE','CM',13500,'aurora','#198677',5,1,1,0,99,98,98],
+    ['POLARIS','ST',19900,'aurora','#832add',4,4,0,2,99,99,99]
+  ].map(([name,pos,rating,series,shirt,Hats,Hair,Skin,Glasses,pas,sho,def],i)=>({
+    id:`p${i+9}`,name,pos,rating,series,shirt,pas,sho,def,
+    look:{Hats,Hair,Skin,Glasses,Boots:4,Socks:0},image:`images/cards/${name.toLowerCase()}.webp`
+  }))
 ];
 
 // TUS 5 MODELOS EXACTOS
@@ -15,7 +30,9 @@ const PACKS = {
   gold: { min: 800, max: 2400, title: 'GOLD PACK', cost: 1500, cover: 'images/pack_cover_gold.webp', model: 'models/lite/we_are_soccer_gold.glb' },
   emerald: { min: 1500, max: 5500, title: 'EMERALD PACK', cost: 3000, cover: 'images/pack_cover_emerald.webp', model: 'models/lite/we_are_soccer_emerald.glb' },
   purple: { min: 3000, max: 7900, title: 'PURPLE PACK', cost: 4000, cover: 'images/pack_cover_purple.webp', model: 'models/lite/we_are_soccer_purple.glb' },
-  ice: { min: 5500, max: 17500, title: 'ICE PACK', cost: 5000, cover: 'images/pack_cover_ice.webp', model: 'models/lite/we_are_soccer_ice.glb' }
+  ice: { series:'ice', tone:'#95ecff', min: 5500, max: 17500, title: 'ICE PACK', cost: 5000, cover: 'images/pack_cover_ice.webp?v=classic1', model: 'models/lite/we_are_soccer_ice.glb?v=classic1' },
+  holly:{series:'holly',tone:'#ffb689',min:1200,max:4800,title:'HOLLY PACK',cost:1800,cover:'images/pack_cover_holly.webp?v=classic1',model:'models/lite/we_are_soccer_holly.glb?v=classic1'},
+  aurora:{series:'aurora',tone:'#86ffcf',min:9500,max:19900,title:'AURORA PACK',cost:8500,cover:'images/pack_cover_aurora.webp?v=classic1',model:'models/lite/we_are_soccer_aurora.glb?v=classic1'}
 };
 
 function getTier(rating) {
@@ -27,8 +44,8 @@ function getTier(rating) {
   return 'special';
 }
 
-function packPool({min, max}) {
-  return PLAYERS.filter(p => p.rating >= min && p.rating <= max);
+function packPool({min, max, series}) {
+  return PLAYERS.filter(p => p.series ? p.series===series : (!series || series==='ice') && p.rating>=min && p.rating<=max);
 }
 function drawPack(pack) {
   const pool = packPool(pack);

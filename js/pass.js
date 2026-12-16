@@ -28,6 +28,8 @@ function resetDaily() {
 }
 function earn(action, xp = 0, extra = {}) {
   resetDaily();
+  if(['match','duel'].includes(action))winterProgress(2);
+  if(['arcade','rush','hit'].includes(action))winterProgress(1);
   awardDaily(action, eventIndex()===2 ? xp*2 : xp, extra);
 }
 function awardDaily(action, xp, extra = {}) {

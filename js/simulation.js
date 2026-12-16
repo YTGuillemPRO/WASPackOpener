@@ -15,7 +15,7 @@ function possession(g) {
   };
 }
 async function startSimulation(g) {
-  panel.innerHTML = `<div class="matchBar"><b class="teamBrand"></b><strong id="score">0 : 0</strong><b>${g.rival}</b></div>
+  panel.innerHTML = `${g.cup?`<p>🏆 Legends Cup · ${g.stage}</p>`:""}<div class="matchBar"><b class="teamBrand"></b><strong id="score">0 : 0</strong><b>${g.rival}</b></div>
     <div class="pitchFrame"><div id="stadium"><span>Preparing pitch…</span></div><div id="matchFlash" hidden></div></div>
     <div class="matchBar"><b id="minute">0′</b><span id="commentary"></span><button class="btn ghost" data-action="speed">1× speed</button></div>
     <div id="matchControls"><button class="btn ghost" data-action="pause">Pause</button><button class="btn ghost" data-action="camera">Wide view</button>
@@ -87,13 +87,13 @@ async function startSimulation(g) {
     }
     if (t === 1) {
       if (++g.turn === 6) {
-        finishMatch(g);
         flash.textContent='FULL TIME';
         panel.querySelector('#matchControls').hidden=true;
         view?.dispose();
         panel.querySelector('[data-action=speed]').hidden = true;
         commentary.textContent = 'Full time';
-        panel.querySelector('#fullTime').innerHTML = `<h2>${g.summary}</h2><button class="btn" data-action="back">Back to squad</button>`;
+        if(g.cup && g.home===g.away) shootout(g);
+        else showResult(g);
         return;
       }
       play = possession(g);
