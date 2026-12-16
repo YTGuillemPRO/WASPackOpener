@@ -69,7 +69,26 @@ form.onsubmit = event => {
 };
 document.getElementById('forgotPassword').onclick = () => emailLogin('forgotPassword');
 
-document.getElementById('signOutBtn').onclick = () => auth.signOut();
+document.getElementById('editName').onclick = async () => {
+  const user = currentUser;
+  if (!user) return;
+  const displayName = prompt('Choose your player name (2–20 characters)', user.displayName || '')?.trim();
+  if (displayName == null) return;
+  if (displayName.length < 2 || displayName.length > 20) return showToast('Use 2–20 characters.');
+  try {
+    await user.updateProfile({displayName});
+    if (currentUser !== user) return;
+    S.userName = displayName;
+    document.getElementById('userName').textContent = displayName;
+    save();
+    syncLobby();
+    showToast('Name updated!');
+  } catch { showToast('Could not save your name. Please try again.'); }
+};
+document.getElementById('signOutBtn').onclick = async () => {
+  leaveLobby();
+  try { await auth.signOut(); } catch { syncLobby(); showToast('Sign out failed.'); }
+};
 
 auth.onAuthStateChanged(user => {
   const btn = document.getElementById('signInBtn');
@@ -90,6 +109,7 @@ auth.onAuthStateChanged(user => {
     profile.style.display = 'none';
     S.loggedIn = false;
   }
+  syncLobby();
   save();
 });
 }

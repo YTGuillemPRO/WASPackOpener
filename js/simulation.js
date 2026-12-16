@@ -11,10 +11,11 @@ function possession(g) {
   };
 }
 async function startSimulation(g) {
-  panel.innerHTML = `<div class="matchBar"><b>My Team</b><strong id="score">0 : 0</strong><b>${g.rival}</b></div>
+  panel.innerHTML = `<div class="matchBar"><b class="teamBrand"></b><strong id="score">0 : 0</strong><b>${g.rival}</b></div>
     <div id="stadium"><span>Preparing pitch…</span></div>
     <div class="matchBar"><b id="minute">0′</b><span id="commentary"></span><button class="btn ghost" data-action="speed">1× speed</button></div>
     <div id="fullTime" aria-live="polite"></div><div id="events"></div>`;
+  paintBrand(panel.querySelector('.teamBrand'), identity);
   const field = panel.querySelector('#stadium');
   const score = panel.querySelector('#score');
   const minute = panel.querySelector('#minute');
@@ -106,9 +107,16 @@ function createPitch(field,g) {
   world.add(ball);
   const actors = [...g.squad.map(p=>p.name),'Ace','Kai','Rio'].map((name,i)=>{
     const color = i<3 ? g.kit : (g.kit==='#ff306d'?'#2840ce':'#ed2352');
-    const number = [9,10,7,11,8,1][i];
-    const a = createAvatar(color,`${number} · ${name}`,field);
+    const number = i<3 ? identity.numbers[g.squad[i].id] : [11,8,1][i-3];
+    const isCaptain = i<3 && g.squad[i].id === captain();
+    const a = createAvatar(color,`${isCaptain?"© ":""}${number} · ${name}`,field);
     a.group.scale.setScalar(.78);
+    if (isCaptain) {
+      const band = new T.Mesh(cube,new T.MeshBasicMaterial({color:0xffdf42}));
+      band.scale.set(.34,.22,.34);
+      band.position.y=.2;
+      a.armL.add(band);
+    }
     a.hair.material.color.setHex([0x302320,0x975622,0x101219][i%3]);
     a.legL.material.color.setHex(0x192145);
     const cloth = document.createElement('canvas');

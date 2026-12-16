@@ -97,6 +97,7 @@ document.getElementById('nav').addEventListener('click', (e) => {
   
   if (b.dataset.v === 'club') renderClub();
   if (b.dataset.v === "team") renderTeam();
+  syncLobby();
   if (b.dataset.v === 'lobby') {
     loadThree().then(startLobby).catch(() => showToast('Could not load the 3D lobby.'));
   }

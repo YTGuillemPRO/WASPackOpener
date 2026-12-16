@@ -11,17 +11,21 @@ function renderTeam() {
   if (game) return;
   const owned = roster();
   const squad = lineup();
-  panel.innerHTML = `<p class="sub">Live 3D simulation · 3v3 vs CPU · Choose three different players. Select a starter to remove them.</p>
-    <p>${record.win} W · ${record.draw} D · ${record.loss} L</p>
+  panel.innerHTML = `<div class="teamBanner"><div class="teamBrand"></div><button class="btn ghost" data-action="edit">Edit team</button></div><p class="sub">Live 3D simulation · 3v3 vs CPU · Choose three different players. Select a starter to remove them.</p>
+    <p>${record.win} W · ${record.draw} D · ${record.loss} L &nbsp; | &nbsp; 🔥 ${record.streak || 0} win streak</p>
     <div class="lineup">${[0,1,2].map(i => squad[i] ? playerTile(squad[i]) : '<span>+<br>Empty slot</span>').join('')}</div>
     <h2>${squad.length}/3 · ${squad.length ? strength(squad).toLocaleString('en-US') : 0} OVR</h2>
     <button class="btn ghost" data-action="best" ${owned.length?'':'disabled'}>Auto pick</button>
     <button class="btn" data-action="play" ${squad.length===3?'':'disabled'}>Play 3D match</button>
     <h2>Available players</h2><div class="bench">${owned.filter(p => !S.team.includes(p.id)).map(playerTile).join('') || 'Open packs to recruit more players.'}</div>
+    <h2>Trophy cabinet</h2><div class="trophies">${trophyHTML()}</div>
     <h2>Recent results</h2>${record.recent.map(r=>`<p>${r.score} vs ${r.rival} · +${r.coins} coins</p>`).join('') || 'No matches yet.'}`;
+  paintBrand(panel.querySelector('.teamBrand'),identity);
 }
 function playerTile(p) {
-  return `<button data-pick="${p.id}"><img src="${p.image}" alt=""><b>${p.name}</b>${p.pos} · ${p.rating.toLocaleString('en-US')}</button>`;
+  const starter = S.team.includes(p.id);
+  const tag = starter ? `${captain()===p.id?'© ':''}#${identity.numbers[p.id]} · ` : '';
+  return `<button data-pick="${p.id}"><img src="${p.image}" alt=""><b>${p.name}</b>${tag}${p.pos} · ${p.rating.toLocaleString('en-US')}</button>`;
 }
 panel.onclick = e => {
   const button = e.target.closest('button');
@@ -34,6 +38,8 @@ panel.onclick = e => {
     }
     if (action !== 'back' || !game.summary) return;
     game = null;
+  } else if (action === 'edit') {
+    return editTeam();
   } else if (pick) {
     if (S.team.includes(pick)) S.team = S.team.filter(id=>id!==pick);
     else if (S.team.length === 3) return showToast('Remove a starter first.');
@@ -45,6 +51,7 @@ panel.onclick = e => {
     game = {turn:0, home:0, away:0, rival:rivals[tier], rating:[2000,4500,7000][tier], log:[], speed:1, squad:lineup(), kit:kits[pass.kit][1]};
     return startSimulation(game);
   }
+  syncNumbers();
   save();
   renderTeam();
 };
@@ -52,6 +59,8 @@ function finishMatch(g) {
   if (g.summary) return;
   const result = g.home>g.away?'win':g.home===g.away?'draw':'loss';
   record[result]++;
+  record.streak = result === 'win' ? (record.streak || 0)+1 : 0;
+  record.bestStreak = Math.max(record.bestStreak || 0,record.streak);
   const [coins,xp] = {win:[450,50],draw:[200,30],loss:[80,15]}[result];
   S.coins += coins;
   record.recent.unshift({score:`${g.home}–${g.away}`,rival:g.rival,coins});
@@ -59,3 +68,61 @@ function finishMatch(g) {
   g.summary = `${result.toUpperCase()} · +${coins} coins · +${xp} XP`;
   earn('match',xp);
 }
+
+const identity = S.identity ??= {name:'Neon FC', badge:'⚡', color:'#6245db', numbers:{}};
+const captain = () => S.team.includes(identity.captain) ? identity.captain : S.team[0];
+function syncNumbers() {
+  const used = new Set();
+  for (const id of S.team) {
+    let num = identity.numbers[id];
+    if (!num || used.has(num)) num = [9,10,7].find(n => !used.has(n));
+    used.add(num);
+    identity.numbers[id] = num;
+  }
+  identity.captain = captain();
+}
+syncNumbers();
+function paintBrand(node,team) {
+  const shield = document.createElement('span');
+  shield.className = 'shield';
+  shield.style.setProperty('--crest',team.color);
+  shield.textContent = team.badge;
+  const title = document.createElement('strong');
+  title.textContent = team.name;
+  node.replaceChildren(shield,title);
+}
+function trophyHTML() {
+  const trophies = [['First win',record.win,1],['Win streak',record.bestStreak||0,3],['Club legend',record.win,10]];
+  return trophies.map(([label,count,target])=>`<div class="${count>=target?'earned':''}">${count>=target?'🏆':'🔒'} <b>${label}</b><small>${Math.min(count,target)}/${target}</small></div>`).join('');
+}
+const editor = document.getElementById('teamEditor');
+const teamForm = document.getElementById('teamForm');
+const fieldValue = id => document.getElementById(id).value;
+function readBrand() {
+  return {name:fieldValue('teamName').trim(),badge:fieldValue('teamBadge'),color:fieldValue('teamColor')};
+}
+function editTeam() {
+  document.getElementById('teamName').value = identity.name;
+  document.getElementById('teamBadge').value = identity.badge;
+  document.getElementById('teamColor').value = identity.color;
+  document.getElementById('teamKit').innerHTML = pass.owned.map(i=>`<option value="${i}" ${pass.kit===i?'selected':''}>${kits[i][0]}</option>`).join('');
+  document.getElementById('shirtList').innerHTML = lineup().map(p=>`<div><label><input type="radio" name="captain" value="${p.id}" ${captain()===p.id?'checked':''}> ${p.name}</label><input aria-label="${p.name} number" type="number" min="1" max="99" required id="shirt-${p.id}" value="${identity.numbers[p.id]}"></div>`).join('') || 'Pick starters to assign numbers.';
+  document.getElementById('teamError').textContent = '';
+  paintBrand(document.getElementById('teamPreview'),identity);
+  editor.showModal();
+}
+teamForm.oninput = () => paintBrand(document.getElementById('teamPreview'),readBrand());
+teamForm.onsubmit = e => {
+  e.preventDefault();
+  const brand = readBrand();
+  const numbers = S.team.map(id=>Number(fieldValue('shirt-'+id)));
+  const error = document.getElementById('teamError');
+  if (brand.name.length<2) return error.textContent = 'Enter at least two characters.';
+  if (new Set(numbers).size !== numbers.length) return error.textContent = 'Each player needs a different number.';
+  Object.assign(identity,brand);
+  identity.captain = teamForm.querySelector(':checked[type=radio]')?.value;
+  S.team.forEach((id,i)=>identity.numbers[id]=numbers[i]);
+  pass.kit = Number(fieldValue('teamKit'));
+  player?.body.material.color.set(kits[pass.kit][1]);
+  save(); editor.close(); renderTeam(); showToast('Team saved!');
+};
