@@ -160,6 +160,7 @@ function createPitch(field,g) {
     a.hair.material.color.setHex([0x302320,0x975622,0x101219][i%3]);
     a.legL.material.color.setHex(0x192145);
     wearJersey(a,color,number);
+    if(i<3) dressAvatar(a,wardrobe.look);
     a.label.style.borderBottom=`2px solid ${color}`;
     a.shadow = box(0,.03,0,1.35,.015,.54,0x105239);
     world.add(a.group);
@@ -207,7 +208,7 @@ function createPitch(field,g) {
       a.shoeL.position.z=.1-step*.23;
       a.shoeR.position.z=.1+step*.23;
       a.shadow.position.set(dir*x,.03,z);
-      point.copy(a.group.position); point.y+=2.95; point.project(cam);
+      point.copy(a.group.position); point.y+=3.4; point.project(cam);
       a.label.style.left=`${50+point.x*50}%`;
       a.label.style.top=`${50-point.y*50}%`;
     });
