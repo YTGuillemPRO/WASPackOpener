@@ -118,6 +118,7 @@ auth.onAuthStateChanged(user => {
     S.loggedIn = false;
   }
   bindCustoms(user);
+  resumeTrade(user);
   syncLobby();
   save();
 });

@@ -1,0 +1,14 @@
+{
+  "rules": {
+    "clubTrades": {
+      "$key": {
+        ".read": "auth != null && (!data.exists() || data.child('from').val() === auth.uid || data.child('to').val() === auth.uid)",
+        ".write": "auth != null && newData.exists() && ((!data.exists() && newData.child('from').val() === auth.uid && newData.child('to').val() !== auth.uid && newData.child('state').val() === 'offered') || (data.child('state').val() === 'offered' && data.child('from').val() === newData.child('from').val() && data.child('to').val() === newData.child('to').val() && data.child('give').val() === newData.child('give').val() && data.child('take').val() === newData.child('take').val() && ((auth.uid === data.child('to').val() && newData.child('state').val() === 'accepted') || ((auth.uid === data.child('from').val() || auth.uid === data.child('to').val()) && newData.child('state').val() === 'canceled'))))",
+        ".validate": "newData.hasChildren(['from','to','give','take','state']) && newData.child('give').val() !== newData.child('take').val()",
+        "give":{".validate":"newData.isString() && newData.val().matches(/^p[1-8]$/)"},
+        "take":{".validate":"newData.isString() && newData.val().matches(/^p[1-8]$/)"},
+        "to":{".validate":"newData.isString()"}
+      }
+    }
+  }
+}

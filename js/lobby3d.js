@@ -24,8 +24,8 @@ function init3DLobby() {
   camera.position.set(0, 5, 12);
 
   // OPTIMIZACIÓN: Sin antialias y resolución limitada
-  renderer = new THREE.WebGLRenderer({ antialias: false }); 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1)); 
+  renderer = new THREE.WebGLRenderer({ antialias: legends.quality==='High' });
+  renderer.setPixelRatio(pixelRatio());
   renderer.setSize(container.clientWidth, container.clientHeight);
   renderer.shadowMap.enabled = false;
   renderer.shadowMap.type = THREE.BasicShadowMap; 
@@ -50,7 +50,7 @@ function init3DLobby() {
     renderer.setSize(container.clientWidth, container.clientHeight);
   }).observe(container);
   window.addEventListener('keydown', e => {
-    if (e.repeat || locker.open || adminDialog.open || duelBox.open || machine.open || !container.offsetWidth || e.key.toLowerCase() !== 'e') return;
+    if (e.repeat || document.querySelector("dialog[open]") || !container.offsetWidth || e.key.toLowerCase() !== 'e') return;
     const {x,z} = player.group.position;
     const near = cabinets.find(c => Math.abs(x-c.x)<2.1 && z<=-3);
     if (!near) return showToast('Move closer to a machine');
@@ -58,6 +58,8 @@ function init3DLobby() {
   });
   wearJersey(player,kits[pass.kit][1]);
   dressAvatar(player,wardrobe.look);
+  player.label.classList.add('profileLink');
+  player.label.onclick=()=>profileOf();
   scene.add(player.group);
 
   window.addEventListener('keydown', (e) => { keys[e.key.toLowerCase()] = true; });
@@ -207,6 +209,10 @@ function statusLobby() {
 function publishPlayer(session) {
   const {x,z} = player.group.position;
   const info = {x,z,look:wardrobe.look,color:kits[pass.kit][1],name:player.label.textContent};
+  if(!session.profile || Date.now()-session.profileAt>3000){session.profile=publicStats();session.profileAt=Date.now();}
+  info.profile=session.profile;
+  Object.assign(info,tradePresence());
+  if(player.move && Date.now()-player.move.time<3000)info.move=player.move;
   if (session.duel) info.duel = session.duel;
   const key = JSON.stringify(info);
   if (key === session.last) return;
@@ -221,7 +227,7 @@ function publishPlayer(session) {
 }
 function syncLobby() {
   if (!player) return;
-  player.label.textContent = currentUser ? currentUser.displayName || 'Player' : 'You';
+  player.name = player.label.textContent = currentUser ? currentUser.displayName || 'Player' : 'You';
   if (!currentUser || !document.querySelector('#v-lobby.on')) {
     leaveLobby();
     presence.textContent = 'Sign in to join other players.';
@@ -266,12 +272,15 @@ function syncLobby() {
       const name = String(p.name || 'Player').slice(0,24);
       if (!otherPlayers[id]) {
         otherPlayers[id] = createAvatar(p.color || 0xff0000,name);
+        otherPlayers[id].label.classList.add('profileLink');
+        otherPlayers[id].label.onclick=()=>profileOf(id);
         scene.add(otherPlayers[id].group);
       }
       const avatar = otherPlayers[id];
       if (avatar.name !== name) { avatar.name=name; avatar.label.textContent=name; }
       wearJersey(avatar,kits.find(k=>k[1]===p.color)?.[1] || '#00bfff');
       dressAvatar(avatar,p.look || {});
+      avatar.move=p.move;
       avatar.group.position.set(p.x,0,p.z);
     }
     for (const id of Object.keys(otherPlayers)) if (!players[id]) removeAvatar(id);
@@ -285,10 +294,10 @@ function syncLobby() {
 let lastFrame = 0;
 function animate3D(now) {
   requestAnimationFrame(animate3D);
-  if (locker.open || adminDialog.open || duelBox.open || machine.open || !player || !renderer.domElement.offsetWidth) return;
+  if (document.querySelector("dialog[open]") || !player || !renderer.domElement.offsetWidth) return;
   
   const elapsed = now - lastFrame;
-  if (elapsed < 32) return;
+  if (elapsed < (legends.quality==='Low'?48:legends.quality==='High'?16:32)) return;
   lastFrame = now;
   const speed = Math.min(elapsed, 60) * 0.009;
   let isMoving = false;
@@ -314,6 +323,8 @@ function animate3D(now) {
   const allAvatars = [player, ...Object.values(otherPlayers)];
   allAvatars.forEach(ent => {
     if(!ent || !ent.group) return;
+    animateLook(ent);
+    animateDust(ent,now);
     const vector = new THREE.Vector3();
     ent.group.getWorldPosition(vector);
     vector.y += 4.1;

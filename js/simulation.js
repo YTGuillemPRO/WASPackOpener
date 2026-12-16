@@ -71,6 +71,7 @@ async function startSimulation(g) {
       commentary.textContent = t < .36 ? (play.cross?'High cross into space…':'Quick pass through midfield…') : t < .69 ? `${name} breaks through` : `${name} shoots!`;
     } else if (!play.logged) {
       play.logged = true;
+      if(play.goal && play.home) celebrate(field);
       if (play.goal) g[play.home?'home':'away']++;
       score.textContent = `${g.home} : ${g.away}`;
       const team = play.home ? 0 : 1;
@@ -112,6 +113,7 @@ function createPitch(field,g) {
   cam.position.set(0,25,30);
   cam.lookAt(0,0,0);
   const engine = matchRenderer ??= new T.WebGLRenderer({antialias:false});
+  engine.setPixelRatio(pixelRatio());
   field.replaceChildren(engine.domElement);
   const light = new T.DirectionalLight(0xffffff,.72);
   light.position.set(-6,12,8);
@@ -122,7 +124,9 @@ function createPitch(field,g) {
     part.position.set(x,y,z); part.scale.set(w,h,d); world.add(part);
     return part;
   }
-  for(let i=0;i<14;i++) box(-13+i*2,-.12,0,2,.2,18,i%2?0x117953:0x16865b);
+  stadiumEffects(world,box,field);
+  const turf={Grass:[0x117953,0x16865b],Lagoon:[0x095678,0x0f678b],Galaxy:[0x412978,0x533593]}[legends.venue.turf];
+  for(let i=0;i<14;i++) box(-13+i*2,-.12,0,2,.2,18,turf[i%2]);
   box(0,0,0,.08,.04,16);
   const ring = new T.Mesh(new T.RingGeometry(2.9,3,48),new T.MeshBasicMaterial({color:0xffffff}));
   ring.rotation.x=-Math.PI/2; world.add(ring);
@@ -207,6 +211,7 @@ function createPitch(field,g) {
       if (role===0 && t>.63 && t<.75) a.legR.rotation.x=-Math.sin((t-.63)*Math.PI/.12);
       a.shoeL.position.z=.1-step*.23;
       a.shoeR.position.z=.1+step*.23;
+      animateDust(a,performance.now());
       a.shadow.position.set(dir*x,.03,z);
       point.copy(a.group.position); point.y+=3.4; point.project(cam);
       a.label.style.left=`${50+point.x*50}%`;

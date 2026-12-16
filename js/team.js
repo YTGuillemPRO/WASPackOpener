@@ -3,8 +3,8 @@ const record = S.record ??= {win:0, draw:0, loss:0, recent:[]};
 S.team ??= [];
 const rivals = ['Metro FC','Solar United','Neon City'];
 let game = null;
-const roster = () => PLAYERS.filter(p => S.club.some(card => card.id === p.id));
-const lineup = () => S.team.map(id => PLAYERS.find(p => p.id === id));
+const roster = () => PLAYERS.filter(p => S.club.some(card => card.id === p.id)).map(upgraded);
+const lineup = () => S.team.map(id => PLAYERS.find(p => p.id === id)).map(upgraded);
 const strength = squad => Math.round(squad.reduce((sum,p) => sum + p.rating,0)/squad.length);
 
 function renderTeam() {
@@ -13,7 +13,7 @@ function renderTeam() {
   const squad = lineup();
   const previous = [panel.querySelector('#plan')?.value,panel.querySelector('#opponent')?.value];
   panel.innerHTML = `<div class="teamBanner"><div class="teamBrand"></div><button class="btn ghost" data-action="edit">Edit team</button></div><p class="sub">Live 3D simulation · 3v3 vs CPU · Choose three different players. Select a starter to remove them.</p>
-    <p>${record.win} W · ${record.draw} D · ${record.loss} L &nbsp; | &nbsp; 🔥 ${record.streak || 0} win streak</p>
+    ${rankBar()}<button class="btn ghost" onclick="venueEditor()">Home stadium</button><p>${record.win} W · ${record.draw} D · ${record.loss} L &nbsp; | &nbsp; 🔥 ${record.streak || 0} win streak</p>
     <div class="lineup">${[0,1,2].map(i => squad[i] ? playerTile(squad[i]) : '<span>+<br>Empty slot</span>').join('')}</div>
     <h2>${squad.length}/3 · ${squad.length ? strength(squad).toLocaleString('en-US') : 0} OVR</h2>
     <div class="strategy"><label>Game plan <select id="plan"><option>Balanced</option><option>Attack</option><option>Defend</option></select></label>
@@ -79,6 +79,7 @@ function finishMatch(g) {
   record.recent.unshift({score:`${g.home}–${g.away}`,rival:g.rival,coins});
   record.recent.length = Math.min(record.recent.length,5);
   g.summary = `${result.toUpperCase()} · +${coins} coins · +${xp} XP`;
+  g.summary+=scoreRank(result);
   earn('match',xp,{goals:g.home, wins:result==='win'?1:0});
 }
 

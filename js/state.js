@@ -14,8 +14,8 @@ try {
 } catch { showToast('Could not load saved progress'); }
 
 function save() {
-  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); }
-  catch { showToast('Could not save on this device'); }
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); return true; }
+  catch { showToast('Could not save on this device'); return false; }
 }
 
 function renderCoins() {

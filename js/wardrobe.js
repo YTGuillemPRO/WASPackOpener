@@ -3,8 +3,13 @@ const gear = {
   Boots: [['Carbon','#202338',0],['Polar','#efffff',0],['Volt','#bdff10',450],['Hot pink','#ff2391',600],['24K','#ffbb26',1400]],
   Socks: [['White','#f4f7ff',0],['Midnight','#16204a',0],['Ocean','#26cbff',200],['Candy','#fa4678',300],['Lime','#63ffb2',350]],
   Hair: [['Classic','#291d20',0],['Copper curls','#a64d22',0],['Blonde spikes','#ffda68',400],['Ice fade','#cdefff',650],['Violet hawk','#a044ff',900]],
-  Hats: [['None','#595871',0],['Street cap','#fc3656',500],['Frost beanie','#32cdff',700],['Top hat','#251e52',1100],['Royal crown','#ffcb28',2200]],
-  Glasses: [['None','#595871',0],['Shades','#13142a',350],['Cyber visor','#00edff',750],['Sunset visor','#ff509a',850]]
+  Hats: [['None','#595871',0],['Street cap','#fc3656',500],['Frost beanie','#32cdff',700],['Top hat','#251e52',1100],['Royal crown','#ffcb28',2200],['Horns','#ff3355',1300],['Halo','#ffe876',2000]],
+  Glasses: [['None','#595871',0],['Shades','#13142a',350],['Cyber visor','#00edff',750],['Sunset visor','#ff509a',850]],
+  Back: [['None','#111',0],['Wings','#cdefff',2000],['Backpack','#ec6741',600]],
+  Effect: [['None','#111',0],['Aura','#44ffef',1250],['Star trail','#fcdb48',1500],['Boot sparks','#ff7fff',850]],
+  Skin: [['Peach','#ffcc99',0],['Bronze','#b56f43',0],['Umber','#6d402d',0]],
+  Face: [['Smile','#fff',0],['Grin','#fff',0],['Surprise','#ffabcd',0]],
+  Tag: [['Classic','#fff',0],['Spectrum','#ef85ff',700]]
 };
 const wardrobe=S.wardrobe ??= {owned:[],look:{}};
 function dressAvatar(a,look={}) {
@@ -35,7 +40,7 @@ function dressAvatar(a,look={}) {
     block(shoe,boots===1?dark:white,0,.099,.13,.27,.018,.06);
   }
   a.hair.material.color.set(hairColor);
-  a.hair.scale.y=hair===3?.55:1;
+  a.hair.scale.y=hair===3 ? .55 : 1;
   const root=a.group;
   for(const side of [-1,1]){
     block(root,dark,side*.175,2.45,.403,.065,.094,.02);
@@ -63,6 +68,21 @@ function dressAvatar(a,look={}) {
     add(root,new THREE.CylinderGeometry(.58,.54,.21,10),hatColor,0,3.03,0);
     for(let j=0;j<7;j++) add(root,new THREE.ConeGeometry(.19,.35,4),hatColor,Math.sin(j*6.283/7)*.49,3.28,Math.cos(j*6.283/7)*.49);
     block(root,'#e30951',0,3.07,.57,.15,.15,.08).rotation.z=.78;
+  }
+  const [back,effect,skin,face,tag]=ids.slice(5);
+  a.armL.material.color.set(gear.Skin[skin][1]);
+  a.label.classList.toggle('spectrum',!!tag);
+  if(face) block(root,face===1?white:dark,0,2.21,.43,face===1 ? .26 : .14,.13,.04);
+  if(back===1) for(const side of [-1,1]) for(let j=0;j<3;j++)block(root,'#bef5ff',side*(1+j*.13),1.45+j*.28,-.37,1.45,.23,.2).rotation.z=side*.48;
+  if(back===2)block(root,'#ec6741',0,1.45,-.49,1,.98,.4);
+  if(hat===5)for(const side of [-1,1])add(root,new THREE.ConeGeometry(.18,.74,6),hatColor,side*.4,3.14,0).rotation.z=-side*.38;
+  if(hat===6)add(root,new THREE.TorusGeometry(.52,.055,6,20),hatColor,0,3.34,0).rotation.x=Math.PI/2;
+  a.effect=effect;
+  if(effect){
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(24*3),3));
+    const dust=new THREE.Points(geo,new THREE.PointsMaterial({size:.11,color:gear.Effect[effect][1]}));
+    dust.frustumCulled=false; root.add(dust);a.accessories.push(dust);a.dust=dust;animateDust(a,0);
   }
   if(glasses){
     block(root,dark,0,2.46,.43,.9,.07,.09);
@@ -144,3 +164,19 @@ document.getElementById('openWardrobe').onclick=async()=>{
     wearJersey(mannequin,kits[pass.kit][1]);renderFitting();
   } catch {stage.textContent='3D preview unavailable';}
 };
+
+function animateDust(a,time){
+  if(!a.effect)return;
+  const pos=a.dust.geometry.attributes.position;
+  const t=time/800;
+  a.trail ??= [];
+  a.trail.unshift(a.group.position.clone());a.trail.length=Math.min(24,a.trail.length);
+  for(let i=0;i<24;i++){
+    const v=(i/24+t)%1,angle=i*2.4+t;
+    const old=a.trail[i]||a.group.position;
+    if(a.effect===1)pos.setXYZ(i,Math.sin(angle)*1.2,v*3,Math.cos(angle)*1.2);
+    if(a.effect===2)pos.setXYZ(i,old.x-a.group.position.x+.3*Math.cos(angle),.2+.25*v,old.z-a.group.position.z+.3*Math.sin(angle));
+    if(a.effect===3)pos.setXYZ(i,Math.sin(angle)*.56,.1+v*.45,Math.cos(angle)*.35);
+  }
+  pos.needsUpdate=true;
+}

@@ -28,7 +28,7 @@ function resetDaily() {
 }
 function earn(action, xp = 0, extra = {}) {
   resetDaily();
-  awardDaily(action, xp, extra);
+  awardDaily(action, eventIndex()===2 ? xp*2 : xp, extra);
 }
 function awardDaily(action, xp, extra = {}) {
   xp += advanceQuests(action,extra);
