@@ -4,7 +4,7 @@ const giftTypes = {nova:6, crown:7};
 const adminOpen = document.getElementById('adminOpen');
 const adminDialog = document.getElementById('adminDialog');
 const recipients = document.getElementById('recipient');
-const customChoice = document.getElementById('customChoice');
+const demoReset = document.getElementById('demoReset');
 const grant = document.getElementById('grant');
 const grantStatus = document.getElementById('grantStatus');
 let giftInventory = [];
@@ -12,29 +12,61 @@ let unbindGifts = () => {};
 function availableKits() {
   return [...pass.owned.filter(i=>!Object.values(giftTypes).includes(i)), ...giftInventory];
 }
-for (const [key,i] of Object.entries(giftTypes)) customChoice.add(new Option(kits[i][0],key));
-function blueBurst(avatar) {
-  if (!avatar || !avatar.label.offsetWidth) return;
-  const fx = document.createElement('span');
-  fx.className='blueBurst';
-  for(let i=0;i<24;i++) {
-    const spark=document.createElement('i');
-    spark.style.setProperty('--angle',i*15+'deg');
-    spark.style.setProperty('--radius',i%2?'85px':'120px');
-    fx.append(spark);
+// One points buffer and a floor ring per active gift, attached to the avatar.
+const bursts = new Map();
+function clearBurst(avatar){
+  const fx=bursts.get(avatar);
+  if(!fx) return;
+  for(const mesh of [fx.points,fx.ring]) {
+    avatar.group.remove(mesh);
+    mesh.geometry.dispose(); mesh.material.dispose();
   }
-  avatar.label.append(fx);
-  setTimeout(()=>fx.remove(),1100);
+  bursts.delete(avatar);
+}
+function blueBurst(avatar){
+  if(!avatar?.group || !document.querySelector('#v-lobby.on')) return;
+  clearBurst(avatar);
+  const count=64;
+  const geometry=new THREE.BufferGeometry();
+  const positions=new THREE.BufferAttribute(new Float32Array(count*3),3);
+  const colors=new THREE.BufferAttribute(new Float32Array(count*3),3);
+  const vectors=[];
+  for(let i=0;i<count;i++){
+    const angle=i*2.4, speed=1+Math.random()*2.4;
+    vectors.push([Math.cos(angle)*speed,Math.random()*5-1,Math.sin(angle)*speed]);
+    colors.setXYZ(i,i%4===0 ? .6 : .03,i%3===0 ? .95 : .3,1);
+  }
+  geometry.setAttribute('position',positions);geometry.setAttribute('color',colors);
+  const points=new THREE.Points(geometry,new THREE.PointsMaterial({size:.2,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+  points.frustumCulled=false;
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.88,1,48),new THREE.MeshBasicMaterial({color:0x26baff,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
+  ring.rotation.x=-Math.PI/2;ring.position.y=.08;
+  avatar.group.add(points,ring);
+  bursts.set(avatar,{points,ring,vectors,positions,start:null});
+}
+function animateBursts(now){
+  for(const [avatar,fx] of bursts){
+    fx.start ??= now;
+    const t=(now-fx.start)/1450;
+    if(t>=1 || !avatar.group.parent){clearBurst(avatar);continue;}
+    const r=reducedMotion.matches ? .35 : 1-(1-t)**3;
+    fx.vectors.forEach(([x,y,z],i)=>fx.positions.setXYZ(i,x*r,1.4+y*r-1.6*t*t,z*r));
+    fx.positions.needsUpdate=true;
+    fx.ring.scale.setScalar(.4+3*r);
+    fx.points.material.opacity=fx.ring.material.opacity=1-t*t;
+  }
 }
 function bindCustoms(user) {
   unbindGifts();
+  unbindGifts=()=>{};
   adminOpen.hidden=true;
-  adminDialog.close();
+  if(!demoMode) adminDialog.close();
   giftInventory=[];
   if(Object.values(giftTypes).includes(pass.kit)){ pass.kit=0; wearJersey(player,kits[0][1]); }
   if (!user || !customGiftsEnabled) return;
   const role=db.ref('admins/'+user.uid);
   const gifts=db.ref('customGifts');
+  const rewards=db.ref('arcadeRewards/'+user.uid);
   let previous=null;
   function onRole(snapshot){
     adminOpen.hidden=snapshot.val()!==true;
@@ -56,81 +88,101 @@ function bindCustoms(user) {
     previous=all;
     if(machine.open && screenBox.querySelector('.kit')) openLocker();
   }
+  async function collect(snapshot){
+    const reward=snapshot.val();
+    if(currentUser!==user || reward.claimed || !amounts[reward.kind]?.includes(reward.amount)) return;
+    try {
+      const claim=await snapshot.ref.child('claimed').transaction(value=>value===true?undefined:true);
+      if(!claim.committed || currentUser!==user) return;
+      if(reward.kind==='coins') S.coins+=reward.amount;
+      applyXP(reward.kind==='xp'?reward.amount:0);
+      blueBurst(player);
+      showToast(`Received +${reward.amount} ${reward.kind}!`);
+    } catch {showToast('Reward pending. Reconnect to retry.');}
+  }
+  rewards.on('child_added',collect);
   role.on('value',onRole,()=>{adminOpen.hidden=true;adminDialog.close();});
   gifts.on('value',receive,()=>{giftInventory=[];});
-  unbindGifts=()=>{role.off('value',onRole);gifts.off('value',receive);};
+  unbindGifts=()=>{rewards.off('child_added',collect);role.off('value',onRole);gifts.off('value',receive);};
 }
-adminOpen.onclick=()=>{
-  if(adminOpen.hidden || !room?.ready) return showToast('Connect to the arcade first.');
-  recipients.replaceChildren();
-  for(const [uid,avatar] of Object.entries(otherPlayers)) {
-    recipients.add(new Option(`${avatar.label.textContent} · ${uid.slice(-6)}`,uid));
+const amounts={coins:[250,500,1000,2500],xp:[50,100,250,500]};
+const giftChoices=document.getElementById('giftChoices');
+let demoMode=true, kind='kit', selection;
+function chooseKind(next){
+  kind=next;
+  for(const tab of document.querySelectorAll('#giftTabs button')) tab.setAttribute('aria-pressed',tab.dataset.kind===kind);
+  giftChoices.replaceChildren();
+  const options=kind==='kit' ? Object.keys(giftTypes) : amounts[kind];
+  for(const value of options){
+    const button=document.createElement('button');
+    button.className='btn ghost';
+    if(kind==='kit'){
+      const [name,color]=kits[giftTypes[value]];
+      button.append(jerseyCanvas(color),name);
+    } else {
+      button.textContent=kind==='coins'?`🪙 ${value}`:`✦ ${value} XP`;
+    }
+    button.onclick=()=>{
+      selection=value;
+      for(const el of giftChoices.children) el.setAttribute('aria-pressed',el===button);
+      grantStatus.textContent=demoMode?'Local preview only. Your balance, XP and inventory stay unchanged.':'Choose carefully. Gifts cannot be undone.';
+    };
+    giftChoices.append(button);
   }
-  recipients.add(new Option('My account',currentUser.uid));
-  grantStatus.textContent='Choose a player and a jersey.';
+  giftChoices.firstChild.click();
+}
+for(const tab of document.querySelectorAll('#giftTabs button')) tab.onclick=()=>chooseKind(tab.dataset.kind);
+function openGifts(demo){
+  if(!player) return showToast('Wait for the 3D arcade to load.');
+  if(!demo && (adminOpen.hidden || !room?.ready)) return showToast('Connect to the arcade first.');
+  demoMode=demo;
+  recipients.replaceChildren(new Option('My avatar',demo?'local':currentUser.uid));
+  if(!demo) for(const [uid,avatar] of Object.entries(otherPlayers)) recipients.add(new Option(`${avatar.name} · ${uid.slice(-6)}`,uid));
+  recipients.disabled=demo;
+  document.getElementById('giftMode').textContent=demo?'ARCADE / LOCAL DEMO':'ARCADE / ADMIN';
+  grant.textContent=demo?'Preview in arcade':'Send gift';
+  chooseKind(kind);
   adminDialog.showModal();
-};
+}
+document.getElementById('demoOpen').onclick=()=>openGifts(true);
+adminOpen.onclick=()=>openGifts(false);
+document.getElementById('giftClose').onclick=()=>adminDialog.close();
+function revealGift(avatar,label){
+  adminDialog.close();
+  document.getElementById('floor').scrollIntoView({block:'center'});
+  blueBurst(avatar);
+  showToast(label);
+}
 grant.onclick=async()=>{
-  const uid=recipients.value, key=customChoice.value;
-  if(adminOpen.hidden || !room?.ready || grant.disabled) return;
-  if(uid!==currentUser.uid && !otherPlayers[uid]) {grantStatus.textContent='Player left the arcade.';return;}
+  const uid=recipients.value;
+  const label=kind==='kit'?kits[giftTypes[selection]][0]:`+${selection} ${kind==='xp'?'XP':'coins'}`;
+  if(demoMode){
+    if(kind==='kit'){
+      wearJersey(player,kits[giftTypes[selection]][1]);
+      demoReset.hidden=false;
+    }
+    revealGift(player,`Demo · ${label}`);
+    return;
+  }
+  if(!customGiftsEnabled || adminOpen.hidden || !room?.ready || grant.disabled) return;
+  const avatar=uid===currentUser.uid?player:otherPlayers[uid];
+  if(!avatar){grantStatus.textContent='Player left the arcade.';return;}
+  if(!confirm(`Send ${label} to ${recipients.selectedOptions[0].textContent}?`)) return;
   grant.disabled=true;
   try {
-    const ref=db.ref(`customGifts/${uid}/${key}`);
-    if((await ref.once('value')).exists()) {grantStatus.textContent='Already owned.';return;}
-    await ref.set(true);
-    grantStatus.textContent='Custom delivered!';
-  } catch { grantStatus.textContent='Gift not confirmed. Check database permissions.'; }
-  finally { grant.disabled=false; }
+    if(kind==='kit'){
+      const ref=db.ref(`customGifts/${uid}/${selection}`);
+      if((await ref.once('value')).exists()){grantStatus.textContent='Already owned.';return;}
+      await ref.set(true);
+    } else {
+      await db.ref(`arcadeRewards/${uid}`).push({kind,amount:selection});
+    }
+    revealGift(avatar,`Sent · ${label}`);
+  } catch {grantStatus.textContent='Not confirmed. Check Firebase permissions.';}
+  finally {grant.disabled=false;}
 };
-
-// Cosmetic preview only. Never change the saved kit or multiplayer payload.
-const demoBox = document.getElementById('demoBox');
-const demoAvatar = document.getElementById('demoAvatar');
-const demoResult = document.getElementById('demoResult');
-const demoReset = document.getElementById('demoReset');
-const demoChoices = document.getElementById('demoChoices');
-let selectedDemo = giftTypes.nova;
-function paintDemo(id) {
-  document.getElementById('demoShirt').replaceChildren(jerseyCanvas(kits[id][1]));
-}
-function buildDemoChoices() {
-for (const id of Object.values(giftTypes)) {
-  const button = document.createElement('button');
-  button.className = 'btn ghost';
-  button.append(jerseyCanvas(kits[id][1]),kits[id][0]);
-  button.setAttribute('aria-pressed', id === selectedDemo);
-  button.onclick = () => {
-    selectedDemo = id;
-    for (const choice of demoChoices.children) choice.setAttribute('aria-pressed', choice === button);
-    demoResult.textContent = `${kits[id][0]} selected · Ready to gift`;
-  };
-  demoChoices.append(button);
-}
-}
-document.getElementById('demoOpen').onclick = () => {
-  if (!demoChoices.children.length) buildDemoChoices();
-  const equipped = kits.findIndex(k=>k[1]===player?.fabric);
-  paintDemo(equipped < 0 ? pass.kit : equipped);
-  demoResult.textContent = 'Choose a jersey to try it on.';
-  demoBox.showModal();
-};
-document.getElementById('demoGive').onclick = () => {
-  paintDemo(selectedDemo);
-  demoAvatar.querySelector('.blueBurst')?.remove();
-  blueBurst({label:demoAvatar});
-  demoResult.textContent = `${kits[selectedDemo][0]} received! · Local preview`;
-  if (player) {
-    wearJersey(player,kits[selectedDemo][1]);
-    demoReset.hidden = false;
-  }
-};
-document.getElementById('demoClose').onclick = () => demoBox.close();
-demoBox.onclose = () => {
-  if (!demoReset.hidden && player) blueBurst(player);
-};
-demoReset.onclick = () => {
+demoReset.onclick=()=>{
   wearJersey(player,kits[pass.kit][1]);
-  demoReset.hidden = true;
+  demoReset.hidden=true;
   showToast('Original jersey restored');
 };

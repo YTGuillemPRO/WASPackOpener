@@ -50,7 +50,7 @@ function init3DLobby() {
     renderer.setSize(container.clientWidth, container.clientHeight);
   }).observe(container);
   window.addEventListener('keydown', e => {
-    if (e.repeat || duelBox.open || machine.open || !container.offsetWidth || e.key.toLowerCase() !== 'e') return;
+    if (e.repeat || adminDialog.open || duelBox.open || machine.open || !container.offsetWidth || e.key.toLowerCase() !== 'e') return;
     const {x,z} = player.group.position;
     const near = cabinets.find(c => Math.abs(x-c.x)<2.1 && z<=-3);
     if (!near) return showToast('Move closer to a machine');
@@ -283,7 +283,7 @@ function syncLobby() {
 let lastFrame = 0;
 function animate3D(now) {
   requestAnimationFrame(animate3D);
-  if (duelBox.open || machine.open || !player || !renderer.domElement.offsetWidth) return;
+  if (adminDialog.open || duelBox.open || machine.open || !player || !renderer.domElement.offsetWidth) return;
   
   const elapsed = now - lastFrame;
   if (elapsed < 32) return;
@@ -329,5 +329,6 @@ function animate3D(now) {
     lastNetUpdate = Date.now();
   }
 
+  animateBursts(now);
   renderer.render(scene, camera);
 }
