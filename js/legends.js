@@ -70,7 +70,7 @@ function openExchange(){
   give.replaceChildren(...eligible.map(({player:p})=>new Option(`${p.name} · ${p.rating}`,p.id)));
   give.onchange=()=>{
     const source=PLAYERS.find(p=>p.id===give.value);
-    take.replaceChildren(...PLAYERS.filter(p=>p!==source).map(p=>new Option(`${p.name} · ${p.rating}`,p.id)));
+    take.replaceChildren(...PLAYERS.filter(p=>p!==source && !p.series).map(p=>new Option(`${p.name} · ${p.rating}`,p.id)));
     take.onchange=()=>{
       const fee=Math.max(0,PLAYERS.find(p=>p.id===take.value).rating-source.rating);
       document.getElementById('tradeFee').textContent=`Fee: ${fee} coins · Base cards only`;

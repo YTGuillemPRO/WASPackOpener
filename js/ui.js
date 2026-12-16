@@ -6,7 +6,7 @@ function cardHTML(saved) {
   const portrait = p.image;
   const imgHTML = `<img src="${portrait || 'images/avatar.svg'}" decoding="async" class="wc-img" alt="${p.name}">`;
   return `
-  <div class="was-card ${t} evo${p.boost}" data-card="${p.id}">
+  <div class="was-card ${t} evo${p.boost}" data-card="${p.id}" data-series="${p.series||'standard'}">
     <div class="wc-top">
       <div class="wc-ovr">${displayOvr}</div>
       <div class="wc-gem">${p.edition ? `<small class="edition">${p.edition}</small>` : '<i class="cutGem"></i>'}</div>
@@ -26,21 +26,24 @@ function renderPacks() {
     ruby: '#ff4d4d', gold: '#d4af37', emerald: '#69f0ae', purple: '#e040fb', ice: '#4dd0e1'
   };
 
-  document.getElementById('packList').innerHTML = Object.keys(PACKS).map(key => {
+  function packButton(key) {
     const pk = PACKS[key];
-    const bgColor = packColors[key] || '#333';
+    const bgColor = pk.tone || packColors[key];
     
-    return `<button class="pack-card" style="--tone:${bgColor}" onclick="openPack3D('${key}')">
+    return `<button class="pack-card" data-pack="${key}" style="--tone:${bgColor}" onclick="openPack3D('${key}')">
       ${coverHTML(key)}
       <span class="pack-title">${pk.title}</span>
       <small style="color:#cbd5ea">${pk.min.toLocaleString("en-US")} – ${pk.max.toLocaleString("en-US")} OVR</small>
       <span class="pack-price"><span class="coin"></span>${pk.cost.toLocaleString('en-US')}</span>
     </button>`;
-  }).join('');
+  }
+  document.getElementById("winterList").innerHTML=["holly","ice","aurora"].map(packButton).join("");
+  document.getElementById("packList").innerHTML=Object.keys(PACKS).filter(k=>!PACKS[k].series).map(packButton).join("");
+  winterProgress();
 }
 
 function coverHTML(key) {
-  return `<span class="wrapper"><img src="${PACKS[key].cover}" decoding="async" alt="${key} pack"><span>${key} edition</span></span>`;
+  return `<span class="wrapper"><img src="${PACKS[key].cover}" decoding="async" alt="${key} pack">${PACKS[key].series?'':`<span>${key} edition</span>`}</span>`;
 }
 
 const favorites = new Set(S.favorites || []);
@@ -194,9 +197,10 @@ function openPack3D(key) {
   currentPackKey = key;
 
 
+  preview.dataset.pack=key;
   preview.innerHTML = coverHTML(key);
   inspect.hidden = inspect.disabled = false;
-  preview.style.setProperty('--glow', ['#ff416e','#ffcb51','#38ffc2','#c369ff','#65deff'][Object.keys(PACKS).indexOf(key)]);
+  preview.style.setProperty('--glow', pk.tone || ['#ff416e','#ffcb51','#38ffc2','#c369ff','#65deff'][Object.keys(PACKS).indexOf(key)]);
   if(legends.quality!=='Low') showModel(key);
   else inspect.textContent='View in 3D';
   document.getElementById('packTitle').textContent = pk.title + ' · ' + pk.cost + ' coins';
@@ -234,6 +238,7 @@ openButton.onclick = async () => {
   preview.replaceChildren();
   currentPackKey = '';
   renderCoins();
+  winterProgress(1);
   revealPack(pulls);
 };
 function revealPack(pulls){
@@ -248,6 +253,7 @@ function revealPack(pulls){
   earn("pack", 20);
   save();
   
+  winterProgress();
   document.getElementById('ovlStage').innerHTML = results.join('');
   document.getElementById('ovlHint').textContent = 'Pack results';
   walkout(pulls);
@@ -257,6 +263,23 @@ document.getElementById('ovlOk').onclick = () => {
   document.getElementById('ovl').classList.remove('on');
 };
 
+function winterProgress(amount=0){
+  const event=S.winter ??= {flakes:0};
+  event.flakes+=amount;
+  const bar=document.getElementById('winterRewards');
+  const owned=PLAYERS.filter(p=>p.series && S.club.some(c=>c.id===p.id)).length;
+  bar.innerHTML=`<b>❄ ${event.flakes} · ${owned}/9 event players</b>`;
+  for(const [key,price] of [['holly',6],['ice',14],['aurora',22]]){
+    const b=document.createElement('button');b.className='btn ghost sm';
+    b.textContent=`${PACKS[key].title} · ${price} ❄`;
+    b.disabled=event.flakes<price;
+    b.onclick=()=>{
+      if(event.flakes<price || !confirm(`Spend ${price} snowflakes on ${PACKS[key].title}?`))return;
+      event.flakes-=price;revealPack(drawPack(PACKS[key]));
+    };
+    bar.append(b);
+  }
+}
 renderPacks();
 renderCoins();
 showCalendar();
