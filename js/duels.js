@@ -43,11 +43,16 @@ function syncDuels(peers){
       const incoming=peers[uid]?.duel;
       const invite=incoming?.to===me && !incoming.declined && typeof incoming.id==='string';
       const row=document.createElement('div');
-      row.textContent=avatar.name;
+      row.textContent=(legends.friends[uid]?'★ ':'')+avatar.name;
       function control(label,action){
         const button=document.createElement('button');
         button.className='btn sm';button.textContent=label;button.onclick=action;row.append(button);
       }
+      if(friendlyTrading && !legends.pending){
+        if(peers[uid]?.partner===me)control('Review trade',()=>reviewTrade(uid,peers[uid].trade));
+        else if(peers[uid]?.spares)control('Trade',()=>inviteTrade(uid));
+      }
+      control('Profile',()=>profileOf(uid));
       if(invite){
         control('Accept',()=>sendDuel(uid,incoming.id));
         control('Decline',()=>sendDuel(uid,incoming.id,true));
@@ -88,6 +93,7 @@ function syncDuels(peers){
     const result=home>away?'Win':home===away?'Draw':'Loss';
     const coins={Win:300,Draw:150,Loss:60}[result];
     S.coins+=coins;
+    scoreRank(result.toLowerCase());
     earn('duel',30);
     duelRound.insertAdjacentHTML('beforeend',`<h3>${result} · +${coins} coins · +30 XP</h3>`);
     return;

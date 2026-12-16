@@ -76,7 +76,8 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#15230f;border:1px solid var(--acc);color:#e2f6c4;padding:12px 22px;border-radius:13px;font-size:13.5px;z-index:2000;opacity:0;transition:.3s;pointer-events:none;}
 .toast.on{opacity:1;}
 </style>
-<link rel="stylesheet" href="css/store.css?v=gear1">
+<link rel="stylesheet" href="css/store.css?v=legends1">
+<link rel="stylesheet" href="css/legends.css?v=legends1">
 </head>
 <body>
 
@@ -143,6 +144,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
     <h1>Pack <em>store</em></h1>
     <div class="sub">3 players per pack · Choose a pack to preview it.</div>
     <div class="grid-packs" id="packList"></div>
+    <div id="calendar"></div>
   </section>
 
   <section id="v-team" class="view"><h1>My <em>Team</em></h1><div id="teamPanel"></div></section>
@@ -152,6 +154,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
     <div id="collectionStats"></div>
     <div class="strategy"><select id="clubOrder" aria-label="Sort players"><option value="recent">Newest first</option><option value="best">Highest OVR</option><option value="copies">Most copies</option></select>
     <button class="btn ghost" id="favorites" aria-pressed="false">★ Favorites</button>
+    <button class="btn ghost" onclick="openExchange()">Club exchange</button>
     <button class="btn ghost" id="extras">Recycle extras</button></div>
     <div class="grid-club" id="clubGrid"></div>
   </section>
@@ -168,7 +171,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
     <h1>Neon <em>Arcade</em></h1>
     <p class="sub">Move with WASD. Walk up to a machine and press E, or use the buttons below.</p>
     <p id="presence" role="status">Sign in to join other players.</p>
-    <div id="duelHub"><b>⚽ 1v1 · Penalty Duel</b><div id="challengers">Sign in and invite another player.</div></div>
+    <div id="tradePanel"></div><div id="duelHub"><b>⚽ 1v1 · Penalty Duel</b><div id="challengers">Sign in and invite another player.</div></div>
     <dialog id="duelBox"><h2>Penalty Duel</h2><p id="duelOpponent"></p><div id="duelRound"></div><button class="btn ghost sm" id="exitDuel">Leave duel</button></dialog>
     <div class="demoTools"><button id="openWardrobe" class="btn">✦ Avatar shop</button>
       <button class="btn" id="demoOpen">✦ Admin panel · Demo</button>
@@ -194,10 +197,15 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
       <button class="btn ghost" id="giftClose">Cancel</button>
       <button class="btn" id="grant">Send gift</button>
     </dialog>
-    <div id="floor"></div>
-    <div id="cabinetMenu"></div>
+    <div class="strategy"><button class="btn ghost" id="emoteBtn">Emotes · Q</button><button class="btn ghost" onclick="profileOf()">My profile</button><label>Graphics <select id="graphics"><option>Low</option><option>Medium</option><option>High</option></select></label></div>
+    <div id="eventBar"></div><div id="floor"></div>
+    <div id="cabinetMenu"></div><h2>Legends games</h2><div id="extraGames"></div>
   </section>
 </main>
+<dialog id="exchange"><h2>Club exchange</h2><p>Swap a duplicate with the CPU. Upgrades stay with your club.</p><label>Offer<select id="offerCard"></select></label><label>Receive<select id="receiveCard"></select></label><p id="tradeFee"></p><button class="btn ghost" onclick="this.parentElement.close()">Cancel</button> <button id="swapBtn" class="btn">Review trade</button></dialog>
+<dialog id="venue"><h2>Home stadium</h2><label>Turf<select id="turf"><option>Grass</option><option>Lagoon</option><option>Galaxy</option></select></label><label>Weather<select id="weather"><option>Day</option><option>Night</option><option>Rain</option><option>Snow</option></select></label><label>Stand color<input type="color" id="seats"></label><button class="btn ghost" id="buyLights"></button> <button class="btn" id="saveVenue">Save</button></dialog>
+<dialog id="profileBox"><button class="btn ghost sm" onclick="this.parentElement.close()">Close</button><div id="profileData"></div></dialog>
+<dialog id="emotes"></dialog>
 <dialog id="machine"><button class="btn ghost" onclick="this.parentElement.close()">Close</button><div id="screen"></div></dialog>
 
 <!-- 3D PACK MODAL (Volteado para que no salga de cabeza) -->
@@ -227,19 +235,24 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
-<script defer src="js/firebase.js?v=gear1"></script>
-<script src="js/data.js?v=gear1"></script>
-<script src="js/state.js?v=gear1"></script>
-<script src="js/lobby3d.js?v=gear1"></script>
-<script src="js/wardrobe.js"></script>
-<script src="js/jerseys.js?v=gear1"></script>
-<script src="js/quests.js?v=gear1"></script>
-<script src="js/pass.js?v=gear1"></script>
-<script src="js/customs.js?v=orb5"></script>
-<script src="js/duels.js?v=gear1"></script>
-<script src="js/arcade.js?v=gear1"></script>
-<script src="js/team.js?v=gear1"></script>
-<script src="js/simulation.js?v=gear1"></script>
-<script src="js/ui.js?v=gear1"></script>
+<script defer src="js/firebase.js?v=legends1"></script>
+<script src="js/data.js?v=legends1"></script>
+<script src="js/state.js?v=legends1"></script>
+<script src="js/lobby3d.js?v=legends1"></script>
+<script src="js/wardrobe.js?v=legends1"></script>
+<script src="js/jerseys.js?v=legends1"></script>
+<script src="js/legends.js?v=legends1"></script>
+<script src="js/quests.js?v=legends1"></script>
+<script src="js/pass.js?v=legends1"></script>
+<script src="js/customs.js?v=legends1"></script>
+<script src="js/duels.js?v=legends1"></script>
+<script src="js/arcade.js?v=legends1"></script>
+<script src="js/team.js?v=legends1"></script>
+<script src="js/simulation.js?v=legends1"></script>
+<script src="js/ui.js?v=legends1"></script>
+<script src="js/trading.js?v=legends1"></script>
+<script src="js/social.js?v=legends1"></script>
+<script src="js/games.js?v=legends1"></script>
+<script src="js/cinema.js?v=legends1"></script>
 </body>
 </html>

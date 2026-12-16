@@ -1,12 +1,12 @@
 function cardHTML(saved) {
-  const p = PLAYERS.find(player => player.id === saved.id) || saved;
+  const p = upgraded(PLAYERS.find(player => player.id === saved.id) || saved);
   const t = getTier(p.rating);
   const isHuge = p.rating >= 1000;
   const displayOvr = isHuge ? (p.rating / 1000).toFixed(1).replace('.0', '') + 'K' : p.rating;
   const portrait = p.image;
   const imgHTML = `<img src="${portrait || 'images/avatar.svg'}" decoding="async" class="wc-img" alt="${p.name}">`;
   return `
-  <div class="was-card ${t}">
+  <div class="was-card ${t} evo${p.boost}">
     <div class="wc-top">
       <div class="wc-ovr">${displayOvr}</div>
       <div class="wc-gem">${p.edition ? `<small class="edition">${p.edition}</small>` : '💎'}</div>
@@ -78,7 +78,7 @@ function collection() {
   const groups = new Map();
   for (let i=S.club.length-1;i>=0;i--) {
     const p=S.club[i];
-    if (!groups.has(p.id)) groups.set(p.id,{player:PLAYERS.find(x=>x.id===p.id)||p,index:i,count:0});
+    if (!groups.has(p.id)) groups.set(p.id,{player:upgraded(PLAYERS.find(x=>x.id===p.id)||p),index:i,count:0});
     groups.get(p.id).count++;
   }
   return [...groups.values()].filter(row=>!onlyFavorites || favorites.has(row.player.id));
@@ -94,7 +94,7 @@ function renderClub() {
   extras.textContent=`Recycle ${count} extra${count===1?'':'s'} · +${count*200}`;
   const cards=rows.map(({player:p,index,count})=>{
     const protectedCard=favorites.has(p.id) || (count===1 && S.team.includes(p.id));
-    return `<div><div class="copyTag">×${count} ${S.team.includes(p.id)?' · STARTER':''}</div>${cardHTML(p)}${star(p)} <button class="btn ghost" ${protectedCard?'disabled':''} onclick="recycle(${index})">${protectedCard?'Protected':'Recycle · +200'}</button></div>`;
+    return `<div><div class="copyTag">×${count} ${S.team.includes(p.id)?' · STARTER':''}</div>${cardHTML(p)}${evolutionPanel(p,count)}${star(p)} <button class="btn ghost" ${protectedCard?'disabled':''} onclick="recycle(${index})">${protectedCard?'Protected':'Recycle · +200'}</button></div>`;
   });
   document.getElementById('clubGrid').innerHTML=cards.join('') || (onlyFavorites?'No favorites yet.':'Open a pack to start your collection.');
 }
@@ -197,7 +197,8 @@ function openPack3D(key) {
   preview.innerHTML = coverHTML(key);
   inspect.hidden = inspect.disabled = false;
   preview.style.setProperty('--glow', ['#ff416e','#ffcb51','#38ffc2','#c369ff','#65deff'][Object.keys(PACKS).indexOf(key)]);
-  showModel(key);
+  if(legends.quality!=='Low') showModel(key);
+  else inspect.textContent='View in 3D';
   document.getElementById('packTitle').textContent = pk.title + ' · ' + pk.cost + ' coins';
   document.getElementById('packModal').classList.add('on');
 }
@@ -233,6 +234,10 @@ openButton.onclick = async () => {
   preview.replaceChildren();
   currentPackKey = '';
   renderCoins();
+  revealPack(pulls);
+};
+function revealPack(pulls){
+  document.getElementById("ovl").classList.add("on");
   const seen=new Set(S.club.map(p=>p.id));
   const results=pulls.map(p=>{
     const fresh=!seen.has(p.id);
@@ -245,6 +250,7 @@ openButton.onclick = async () => {
   
   document.getElementById('ovlStage').innerHTML = results.join('');
   document.getElementById('ovlHint').textContent = 'Pack results';
+  walkout(pulls);
 };
 
 document.getElementById('ovlOk').onclick = () => {
@@ -253,6 +259,7 @@ document.getElementById('ovlOk').onclick = () => {
 
 renderPacks();
 renderCoins();
+showCalendar();
 
 function recycle(i) {
   if (S.club[i] && S.team.includes(S.club[i].id) && S.club.filter(p => p.id === S.club[i].id).length === 1) return showToast("Remove this player from My Team first.");
