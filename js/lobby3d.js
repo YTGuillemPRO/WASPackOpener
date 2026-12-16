@@ -115,7 +115,7 @@ function buildArcade() {
   }
 }
 
-function createAvatar(color, name) {
+function createAvatar(color, name, container = document.getElementById("floor")) {
   const group = new THREE.Group();
   const skinMat = new THREE.MeshLambertMaterial({ color: 0xffcc99 });
   
@@ -145,9 +145,9 @@ function createAvatar(color, name) {
   const div = document.createElement('div');
   div.textContent = name;
   div.className = 'npc-label';
-  document.getElementById('floor').appendChild(div);
+  container.appendChild(div);
 
-  return { group, body, label: div, name: name };
+  return { group, body, legL, legR, shoeL, shoeR, armL, armR, hair, label: div, name: name };
 }
 
 // ==========================================

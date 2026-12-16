@@ -1,0 +1,173 @@
+// Each possession has a buildup, pass, run, shot and replay hold.
+function possession(g) {
+  const home = g.turn % 2 === 0;
+  const striker = Math.floor(g.turn / 2);
+  const rating = strength(g.squad);
+  const power = home ? (rating + g.squad[striker].rating) / 2 : rating;
+  const edge = (power - g.rating) / (power + g.rating);
+  return {
+    home, striker, side: Math.random() < .5 ? -1 : 1,
+    goal: Math.random() < .52 + (home ? edge : -edge) * .34
+  };
+}
+async function startSimulation(g) {
+  panel.innerHTML = `<div class="matchBar"><b>My Team</b><strong id="score">0 : 0</strong><b>${g.rival}</b></div>
+    <div id="stadium"><span>Preparing pitch…</span></div>
+    <div class="matchBar"><b id="minute">0′</b><span id="commentary"></span><button class="btn ghost" data-action="speed">1× speed</button></div>
+    <div id="fullTime" aria-live="polite"></div><div id="events"></div>`;
+  const field = panel.querySelector('#stadium');
+  const score = panel.querySelector('#score');
+  const minute = panel.querySelector('#minute');
+  const commentary = panel.querySelector('#commentary');
+  let view;
+  try {
+    await loadThree();
+    view = createPitch(field,g);
+  } catch {
+    field.textContent = '3D unavailable · Live commentary mode';
+  }
+  let play = possession(g), elapsed = 0, last = 0;
+  function tick(now) {
+    if (!panel.offsetWidth || document.hidden) {
+      last = 0;
+      requestAnimationFrame(tick);
+      return;
+    }
+    if (now-last < 32) { requestAnimationFrame(tick); return; }
+    elapsed += last ? Math.min(100,now-last)*g.speed : 0;
+    last = now;
+    const t = Math.min(elapsed/6000,1);
+    const name = play.home ? g.squad[play.striker].name : g.rival;
+    minute.textContent = Math.floor((g.turn+t)*15)+'′';
+    view?.draw(play,t);
+    if (t < .84) {
+      commentary.textContent = t < .36 ? 'Building attack…' : t < .69 ? `${name} breaks through` : `${name} shoots!`;
+    } else if (!play.logged) {
+      play.logged = true;
+      if (play.goal) g[play.home?'home':'away']++;
+      score.textContent = `${g.home} : ${g.away}`;
+      commentary.textContent = play.goal ? `GOAL! ${name}` : `Saved! ${name} denied`;
+      g.log.unshift(`${minute.textContent} · ${commentary.textContent}`);
+      panel.querySelector('#events').innerHTML = g.log.map(line=>`<p>${line}</p>`).join('');
+    }
+    if (t === 1) {
+      if (++g.turn === 6) {
+        finishMatch(g);
+        view?.dispose();
+        panel.querySelector('[data-action=speed]').hidden = true;
+        commentary.textContent = 'Full time';
+        panel.querySelector('#fullTime').innerHTML = `<h2>${g.summary}</h2><button class="btn" data-action="back">Back to squad</button>`;
+        return;
+      }
+      play = possession(g);
+      elapsed = 0;
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+let matchRenderer;
+function createPitch(field,g) {
+  const T = THREE;
+  const world = new T.Scene();
+  world.background = new T.Color(0x101934);
+  const cam = new T.OrthographicCamera(-16,16,10,-10,.1,100);
+  cam.position.set(0,25,30);
+  cam.lookAt(0,0,0);
+  const engine = matchRenderer ??= new T.WebGLRenderer({antialias:false});
+  field.replaceChildren(engine.domElement);
+  const light = new T.DirectionalLight(0xffffff,.72);
+  light.position.set(-6,12,8);
+  world.add(light,new T.AmbientLight(0xffffff,.85));
+  const cube = new T.BoxGeometry();
+  function box(x,y,z,w,h,d,color=0xffffff) {
+    const part = new T.Mesh(cube,new T.MeshBasicMaterial({color}));
+    part.position.set(x,y,z); part.scale.set(w,h,d); world.add(part);
+    return part;
+  }
+  for(let i=0;i<14;i++) box(-13+i*2,-.12,0,2,.2,18,i%2?0x117953:0x16865b);
+  box(0,0,0,.08,.04,16);
+  const ring = new T.Mesh(new T.RingGeometry(2.9,3,48),new T.MeshBasicMaterial({color:0xffffff}));
+  ring.rotation.x=-Math.PI/2; world.add(ring);
+  for(const s of [-1,1]) {
+    box(0,0,8*s,26,.05,.1);
+    box(13*s,0,0,.1,.05,16);
+    box(9*s,0,0,.1,.05,9);
+    box(13*s,2.4,0,.14,.14,6);
+    for(const z of [-1,1]) {
+      box(11*s,0,4.5*z,4,.05,.1);
+      box(13*s,1.2,z*3,.14,2.4,.14);
+      box(13.7*s,0,z*3,1.4,.1,.1);
+    }
+    box(0,.15,s*9,28,.3,.2,0x72eada);
+  }
+  const ball = new T.Mesh(new T.SphereGeometry(.34,14,10),new T.MeshLambertMaterial({color:0xffffff}));
+  world.add(ball);
+  const actors = [...g.squad.map(p=>p.name),'Ace','Kai','Rio'].map((name,i)=>{
+    const color = i<3 ? g.kit : (g.kit==='#ff306d'?'#2840ce':'#ed2352');
+    const number = [9,10,7,11,8,1][i];
+    const a = createAvatar(color,`${number} · ${name}`,field);
+    a.group.scale.setScalar(.78);
+    a.hair.material.color.setHex([0x302320,0x975622,0x101219][i%3]);
+    a.legL.material.color.setHex(0x192145);
+    const cloth = document.createElement('canvas');
+    cloth.width=cloth.height=128;
+    const pen = cloth.getContext('2d');
+    pen.fillStyle=color; pen.fillRect(0,0,128,128);
+    pen.fillStyle='#fff'; pen.fillRect(0,0,128,10); pen.fillRect(0,115,128,8);
+    pen.fillStyle='#10152b'; pen.font='bold 88px Arial'; pen.textAlign='center'; pen.fillText(number,64,97);
+    a.body.material.color.setHex(0xffffff);
+    a.body.material.map = new T.CanvasTexture(cloth);
+    a.label.style.borderBottom=`2px solid ${color}`;
+    a.shadow = box(0,.03,0,1.35,.015,.54,0x105239);
+    world.add(a.group);
+    return a;
+  });
+  const point = new T.Vector3();
+  let width = 0;
+  const clamp = x => Math.max(0,Math.min(1,x));
+  function draw({home,striker,side,goal},t) {
+    if (width !== field.clientWidth) {
+      width=field.clientWidth;
+      engine.setSize(width,width*.625,false);
+    }
+    const dir = home?1:-1;
+    const run=clamp(t/.69), shot=clamp((t-.69)/.15);
+    const origin=[-5+run*5,side*4];
+    const target=[-1+run*9,-side*3];
+    const keeper=[11.9,side*(goal?-1.8:2)*shot];
+    const spots=[target,origin,[-11,0], [5+run*4,side*3], [2+run*4,-side*5.7],keeper];
+    actors.forEach((a,i)=>{
+      const attacking = (i<3)===home;
+      const role = attacking ? (i%3+3-striker)%3 : 3+i%3;
+      const [x,z]=spots[role];
+      const step = role!==2 && role!==5 && run<1 ? Math.sin(t*55):0;
+      a.group.position.set(dir*x,.1*Math.abs(step),z);
+      a.group.rotation.y=(attacking?dir:-dir)*.78;
+      a.legL.rotation.x=a.armR.rotation.x=step*.65;
+      a.legR.rotation.x=a.armL.rotation.x=-step*.65;
+      a.shoeL.position.z=.1-step*.23;
+      a.shoeR.position.z=.1+step*.23;
+      a.shadow.position.set(dir*x,.03,z);
+      point.copy(a.group.position); point.y+=2.95; point.project(cam);
+      a.label.style.left=`${50+point.x*50}%`;
+      a.label.style.top=`${50-point.y*50}%`;
+    });
+    const passTime=clamp((t-.16)/.23);
+    const mix=T.MathUtils.lerp;
+    const x=mix(origin[0],target[0],passTime)+.65;
+    const z=mix(origin[1],target[1],passTime);
+    ball.position.set(dir*mix(x,goal?13.7:11.3,shot),.35+Math.sin(Math.PI*shot)*1.25,mix(z,side*2,shot));
+    engine.render(world,cam);
+  }
+  function dispose() {
+    world.traverse(obj=>{
+      obj.geometry?.dispose();
+      obj.material?.map?.dispose();
+      obj.material?.dispose();
+    });
+    engine.renderLists.dispose();
+  }
+  return {draw,dispose};
+}
