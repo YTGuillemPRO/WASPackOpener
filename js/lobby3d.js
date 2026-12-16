@@ -42,7 +42,7 @@ function init3DLobby() {
   scene.add(dirLight);
 
   buildArcade();
-  player = createAvatar(kits[pass.kit][1], currentUser ? currentUser.displayName : 'You');
+  player = createAvatar(kits[pass.kit][1], currentUser?.displayName || 'You');
   new ResizeObserver(() => {
     if (!container.clientWidth) return;
     camera.aspect = container.clientWidth / container.clientHeight;

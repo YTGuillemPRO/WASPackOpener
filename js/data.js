@@ -11,11 +11,11 @@ const PLAYERS = [
 
 // TUS 5 MODELOS EXACTOS
 const PACKS = {
-  ruby: { title: 'RUBY PACK', cost: 500, cover: 'images/pack_cover_ruby.webp', model: 'models/lite/we_are_soccer_ruby.glb' },
-  gold: { title: 'GOLD PACK', cost: 1500, cover: 'images/pack_cover_gold.webp', model: 'models/lite/we_are_soccer_gold.glb' },
-  emerald: { title: 'EMERALD PACK', cost: 3000, cover: 'images/pack_cover_emerald.webp', model: 'models/lite/we_are_soccer_emerald.glb' },
-  purple: { title: 'PURPLE PACK', cost: 4000, cover: 'images/pack_cover_purple.webp', model: 'models/lite/we_are_soccer_purple.glb' },
-  ice: { title: 'ICE PACK', cost: 5000, cover: 'images/pack_cover_ice.webp', model: 'models/lite/we_are_soccer_ice.glb' }
+  ruby: { min: 500, max: 1500, title: 'RUBY PACK', cost: 500, cover: 'images/pack_cover_ruby.webp', model: 'models/lite/we_are_soccer_ruby.glb' },
+  gold: { min: 800, max: 2400, title: 'GOLD PACK', cost: 1500, cover: 'images/pack_cover_gold.webp', model: 'models/lite/we_are_soccer_gold.glb' },
+  emerald: { min: 1500, max: 5500, title: 'EMERALD PACK', cost: 3000, cover: 'images/pack_cover_emerald.webp', model: 'models/lite/we_are_soccer_emerald.glb' },
+  purple: { min: 3000, max: 7900, title: 'PURPLE PACK', cost: 4000, cover: 'images/pack_cover_purple.webp', model: 'models/lite/we_are_soccer_purple.glb' },
+  ice: { min: 5500, max: 17500, title: 'ICE PACK', cost: 5000, cover: 'images/pack_cover_ice.webp', model: 'models/lite/we_are_soccer_ice.glb' }
 };
 
 function getTier(rating) {
@@ -25,4 +25,9 @@ function getTier(rating) {
   if (rating < 4000) return 'purple';
   if (rating < 5000) return 'emerald';
   return 'special';
+}
+
+function drawPack({min, max}) {
+  const pool = PLAYERS.filter(p => p.rating >= min && p.rating <= max);
+  return Array.from({length:3}, () => pool[Math.floor(Math.random()*pool.length)]);
 }
