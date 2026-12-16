@@ -110,9 +110,13 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
   <form id="emailLogin">
     <label for="loginEmail">Email address</label>
     <input id="loginEmail" type="email" autocomplete="email" required placeholder="you@example.com">
-    <button id="emailSubmit" class="btn">Send sign-in link</button>
+    <label for="loginPassword">Password</label>
+    <input id="loginPassword" type="password" autocomplete="current-password" required>
+    <button id="emailSubmit" class="btn">Sign in</button>
+    <button id="createAccount" class="btn ghost">Create account</button>
+    <button id="forgotPassword" type="button" class="btn ghost sm">Forgot password?</button>
   </form>
-  <p id="loginStatus" role="status">No password needed. Open the link in your inbox.</p>
+  <p id="loginStatus" role="status">Use your email and password.</p>
   <button id="googleLogin" class="btn ghost">Continue with Google</button>
 </dialog>
 <main>
