@@ -97,14 +97,20 @@ document.getElementById('nav').addEventListener('click', (e) => {
   if (b.dataset.v === 'club') renderClub();
   if (b.dataset.v === "team") renderTeam();
   if (b.dataset.v === 'lobby') {
-    if (window.THREE) return startLobby();
-    const script = document.createElement('script');
-    script.src = 'vendor/three.min.js';
-    script.onload = startLobby;
-    script.onerror = () => showToast('Could not load the 3D lobby.');
-    document.head.append(script);
+    loadThree().then(startLobby).catch(() => showToast('Could not load the 3D lobby.'));
   }
 });
+let threeLoading;
+function loadThree() {
+  if (window.THREE) return Promise.resolve();
+  return threeLoading ??= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'vendor/three.min.js';
+    script.onload = resolve;
+    script.onerror = () => { threeLoading = null; reject(); };
+    document.head.append(script);
+  });
+}
 
 function startLobby() {
   try { init3DLobby(); } catch { showToast('3D lobby unavailable. Check WebGL support.'); }
