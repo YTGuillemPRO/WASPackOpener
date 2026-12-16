@@ -97,6 +97,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
         <div id="userProfile" style="display:none; align-items:center; gap:8px;">
           <img id="userAvatar" width="26" height="26" style="border-radius:50%;">
           <span id="userName" style="font-size:12px; color:#cfe9a0;"></span>
+          <button id="editName" class="btn ghost sm" type="button">Edit name</button>
           <button id="signOutBtn" class="btn ghost sm" type="button">Sign out</button>
         </div>
       </div>
@@ -118,6 +119,22 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
   </form>
   <p id="loginStatus" role="status">Use your email and password.</p>
   <button id="googleLogin" class="btn ghost">Continue with Google</button>
+</dialog>
+<dialog id="teamEditor">
+  <form id="teamForm">
+    <h2>Edit team</h2>
+    <div id="teamPreview" class="teamBrand"></div>
+    <label>Team name<input id="teamName" required minlength="2" maxlength="24" placeholder="Your club name"></label>
+    <div class="teamFields">
+      <label>Badge<select id="teamBadge"><option>⚡</option><option>🐉</option><option>🦁</option><option>👑</option><option>🦅</option><option>⚽</option><option>🔥</option><option>🐺</option></select></label>
+      <label>Badge color<input type="color" id="teamColor"></label>
+      <label>Kit<select id="teamKit"></select></label>
+    </div>
+    <fieldset><legend>Captain &amp; shirt numbers</legend><div id="shirtList"></div></fieldset>
+    <p id="teamError" role="alert"></p>
+    <button type="button" class="btn ghost" onclick="this.closest('dialog').close()">Cancel</button>
+    <button class="btn">Save team</button>
+  </form>
 </dialog>
 <main>
   <button id="progress" onclick="document.querySelector('[data-v=pass]').click()"></button>
@@ -144,6 +161,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
   <section id="v-lobby" class="view">
     <h1>Neon <em>Arcade</em></h1>
     <p class="sub">Move with WASD. Walk up to a machine and press E, or use the buttons below.</p>
+    <p id="presence" role="status">Sign in to join other players.</p>
     <div id="floor"></div>
     <button class="btn" onclick="playPulse()">Play Pulse</button>
     <button class="btn" onclick="playRush()">Target Rush</button>

@@ -2,7 +2,7 @@ let currentUser = null;
 let scene, camera, renderer, player;
 let keys = {};
 let isLobbyInitialized = false;
-let otherPlayers = {}; 
+let otherPlayers = Object.create(null);
 let lastNetUpdate = 0;
 
 function init3DLobby() {
@@ -60,13 +60,9 @@ function init3DLobby() {
   window.addEventListener('keydown', (e) => { keys[e.key.toLowerCase()] = true; });
   window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
 
-  // INICIAR MULTIJUGADOR
-  if (currentUser) {
-    initMultiplayer(currentUser);
-  } else {
-    showToast("Log in to see other real players.");
-  }
-
+  player.group.position.x = Math.random()*10-5;
+  player.group.position.z = Math.random()*4-2;
+  syncLobby();
   isLobbyInitialized = true;
   requestAnimationFrame(animate3D);
 }
@@ -153,42 +149,104 @@ function createAvatar(color, name, container = document.getElementById("floor"))
 // ==========================================
 // MULTIJUGADOR (FIREBASE REALTIME)
 // ==========================================
-function initMultiplayer(user) {
-  const myUid = user.uid;
-  const playerRef = db.ref('lobby/' + myUid);
-  
-  playerRef.onDisconnect().remove();
-  
-  playerRef.set({ 
-    name: user.displayName || 'Player', 
-    x: 0, z: 0, 
-    color: kits[pass.kit][1]
+let room = null;
+const presence = document.getElementById('presence');
+function removeAvatar(uid) {
+  const avatar = otherPlayers[uid];
+  scene.remove(avatar.group);
+  avatar.label.remove();
+  avatar.group.traverse(part => {
+    part.geometry?.dispose();
+    part.material?.dispose();
   });
-
-  db.ref('lobby').on('value', (snapshot) => {
-    const players = snapshot.val() || {};
-    
-    for (let uid in players) {
-      if (uid === myUid) continue; 
-      
-      if (!otherPlayers[uid]) {
-        otherPlayers[uid] = createAvatar(players[uid].color || 0xff0000, players[uid].name);
-        scene.add(otherPlayers[uid].group);
-      }
-      
-      otherPlayers[uid].body.material.color.set(players[uid].color);
-      otherPlayers[uid].group.position.x = players[uid].x;
-      otherPlayers[uid].group.position.z = players[uid].z;
+  delete otherPlayers[uid];
+}
+function leaveLobby() {
+  if (!room) return;
+  const old = room;
+  room = null;
+  old.connected.off('value', old.connect);
+  old.list.off('value', old.receive);
+  Object.keys(otherPlayers).forEach(removeAvatar);
+  if (old.online) old.ref.remove().catch(() => showToast('Could not remove lobby presence.'));
+}
+function statusLobby() {
+  if (!room) return;
+  const names = Object.values(otherPlayers).map(a => a.label.textContent);
+  presence.textContent = room.error || (!room.ready ? 'Connecting…' :
+    `Online · ${names.length+1} players · ${[player.label.textContent, ...names].join(' • ')}`);
+}
+function publishPlayer(session) {
+  const {x,z} = player.group.position;
+  const info = {x,z,color:kits[pass.kit][1],name:player.label.textContent};
+  const key = JSON.stringify(info);
+  if (key === session.last) return;
+  session.last = key;
+  const version = session.version;
+  session.ref.set(info).then(() => {
+    if (session === room && version === session.version) {
+      session.ready = true;
+      statusLobby();
     }
-    
-    for (let uid in otherPlayers) {
-      if (!players[uid]) {
-        scene.remove(otherPlayers[uid].group);
-        otherPlayers[uid].label.remove();
-        delete otherPlayers[uid];
+  }).catch(session.fail);
+}
+function syncLobby() {
+  if (!player) return;
+  player.label.textContent = currentUser ? currentUser.displayName || 'Player' : 'You';
+  if (!currentUser || !document.querySelector('#v-lobby.on')) {
+    leaveLobby();
+    presence.textContent = 'Sign in to join other players.';
+    return;
+  }
+  const uid = currentUser.uid;
+  if (room?.uid === uid) {
+    if (room.active) publishPlayer(room);
+    return;
+  }
+  leaveLobby();
+  const session = room = {uid, ref:db.ref('lobby/'+uid), list:db.ref('lobby'),
+    connected:db.ref('.info/connected'), version:0};
+  session.fail = () => {
+    if (session !== room) return;
+    session.active = false;
+    session.error = 'Multiplayer sync failed. Check your connection and Firebase permissions.';
+    statusLobby();
+  };
+  session.connect = async snap => {
+    if (session !== room) return;
+    const version = ++session.version;
+    session.active = session.ready = false;
+    session.online = snap.val() === true;
+    session.last = null;
+    statusLobby();
+    if (!session.online) return;
+    try {
+      await session.ref.onDisconnect().remove();
+      if (session !== room || version !== session.version) return;
+      session.active = true;
+      publishPlayer(session);
+    } catch { session.fail(); }
+  };
+  session.receive = snap => {
+    if (session !== room) return;
+    const players = snap.val() || {};
+    for (const [id,p] of Object.entries(players)) {
+      if (id === uid || !Number.isFinite(p?.x) || !Number.isFinite(p.z)) continue;
+      const name = String(p.name || 'Player').slice(0,24);
+      if (!otherPlayers[id]) {
+        otherPlayers[id] = createAvatar(p.color || 0xff0000,name);
+        scene.add(otherPlayers[id].group);
       }
+      const avatar = otherPlayers[id];
+      avatar.label.textContent = name;
+      avatar.body.material.color.set(p.color || 0xff0000);
+      avatar.group.position.set(p.x,0,p.z);
     }
-  });
+    for (const id of Object.keys(otherPlayers)) if (!players[id]) removeAvatar(id);
+    statusLobby();
+  };
+  session.connected.on('value',session.connect,session.fail);
+  session.list.on('value',session.receive,session.fail);
 }
 
 let lastFrame = 0;
@@ -232,12 +290,8 @@ function animate3D(now) {
     ent.label.style.top = `${(vector.y * -0.5 + 0.5) * document.getElementById('floor').clientHeight}px`;
   });
 
-  if (currentUser && Date.now() - lastNetUpdate > 100) {
-    db.ref('lobby/' + currentUser.uid).update({ 
-      color: kits[pass.kit][1],
-      x: player.group.position.x, 
-      z: player.group.position.z 
-    });
+  if (room?.active && Date.now() - lastNetUpdate > 100) {
+    publishPlayer(room);
     lastNetUpdate = Date.now();
   }
 
