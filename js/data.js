@@ -27,7 +27,10 @@ function getTier(rating) {
   return 'special';
 }
 
-function drawPack({min, max}) {
-  const pool = PLAYERS.filter(p => p.rating >= min && p.rating <= max);
+function packPool({min, max}) {
+  return PLAYERS.filter(p => p.rating >= min && p.rating <= max);
+}
+function drawPack(pack) {
+  const pool = packPool(pack);
   return Array.from({length:3}, () => pool[Math.floor(Math.random()*pool.length)]);
 }

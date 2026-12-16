@@ -4,7 +4,7 @@ const cabinets = [
   ['Target Rush','RUSH','◎','#ffc950',playRush],
   ['Glove Hero','GLOVE','⚽','#60caff',()=>startCabinet('glove')],
   ['Flash','FLASH','ϟ','#ff7566',()=>startCabinet('flash')],
-  ['Jersey shop','JERSEYS','★','#ff55c9',openLocker]
+  ['Jersey shop','JERSEYS','★','#ff55c9',()=>openLocker()]
 ].map(([name,title,icon,tone,play],i)=>({name,title,icon,tone,play,x:(i-2.5)*4.4}));
 const menu=document.getElementById('cabinetMenu');
 for(const c of cabinets){

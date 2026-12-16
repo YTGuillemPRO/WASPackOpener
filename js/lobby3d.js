@@ -50,7 +50,7 @@ function init3DLobby() {
     renderer.setSize(container.clientWidth, container.clientHeight);
   }).observe(container);
   window.addEventListener('keydown', e => {
-    if (e.repeat || machine.open || !container.offsetWidth || e.key.toLowerCase() !== 'e') return;
+    if (e.repeat || duelBox.open || machine.open || !container.offsetWidth || e.key.toLowerCase() !== 'e') return;
     const {x,z} = player.group.position;
     const near = cabinets.find(c => Math.abs(x-c.x)<2.1 && z<=-3);
     if (!near) return showToast('Move closer to a machine');
@@ -189,6 +189,7 @@ function removeAvatar(uid) {
 }
 function leaveLobby() {
   if (!room) return;
+  resetDuel();
   const old = room;
   room = null;
   old.connected.off('value', old.connect);
@@ -205,6 +206,7 @@ function statusLobby() {
 function publishPlayer(session) {
   const {x,z} = player.group.position;
   const info = {x,z,color:kits[pass.kit][1],name:player.label.textContent};
+  if (session.duel) info.duel = session.duel;
   const key = JSON.stringify(info);
   if (key === session.last) return;
   session.last = key;
@@ -234,6 +236,7 @@ function syncLobby() {
     connected:db.ref('.info/connected'), version:0};
   session.fail = () => {
     if (session !== room) return;
+    resetDuel();
     session.active = false;
     session.error = 'Multiplayer sync failed. Check your connection and Firebase permissions.';
     statusLobby();
@@ -245,7 +248,8 @@ function syncLobby() {
     session.online = snap.val() === true;
     session.last = null;
     statusLobby();
-    if (!session.online) return;
+    if (!session.online) return resetDuel();
+    session.error = null;
     try {
       await session.ref.onDisconnect().remove();
       if (session !== room || version !== session.version) return;
@@ -264,12 +268,13 @@ function syncLobby() {
         scene.add(otherPlayers[id].group);
       }
       const avatar = otherPlayers[id];
-      avatar.label.textContent = name;
+      if (avatar.name !== name) { avatar.name=name; avatar.label.textContent=name; }
       wearJersey(avatar,kits.find(k=>k[1]===p.color)?.[1] || '#00bfff');
       avatar.group.position.set(p.x,0,p.z);
     }
     for (const id of Object.keys(otherPlayers)) if (!players[id]) removeAvatar(id);
     statusLobby();
+    syncDuels(players);
   };
   session.connected.on('value',session.connect,session.fail);
   session.list.on('value',session.receive,session.fail);
@@ -278,7 +283,7 @@ function syncLobby() {
 let lastFrame = 0;
 function animate3D(now) {
   requestAnimationFrame(animate3D);
-  if (machine.open || !player || !renderer.domElement.offsetWidth) return;
+  if (duelBox.open || machine.open || !player || !renderer.domElement.offsetWidth) return;
   
   const elapsed = now - lastFrame;
   if (elapsed < 32) return;

@@ -47,6 +47,48 @@ function jerseyCanvas(color, number) {
       for(const x of [10,26,224,240]) rect(accent,x,0,6,256);
       ctx.fillStyle=accent; ctx.font='28px sans-serif'; ctx.textAlign='center'; ctx.fillText('★ ★ ★',128,78);
       break;
+    case 6: case 7:
+      rect('#071845',0,0,256,256);
+      for(let x=-120;x<400;x+=52){
+        shape(color,x,0,x+75,100,x+20,256,x+48,106);
+        shape('#c1fdff',x,0,x+48,106,x+35,96);
+      }
+      if(style===7) shape('#ffdb61',85,49,110,67,128,44,146,67,171,49,158,82,98,82);
+      break;
+    case 8: // Inferno
+      rect('#3a1027',0,0,256,256);
+      for(let x=0;x<256;x+=32){
+        shape(color,x,256,x+26,28+(x%96),x+18,155,x+47,95,x+32,256);
+        shape('#ffd337',x,256,x+20,172,x+26,256);
+      }
+      break;
+    case 9: // Orca
+      for(let y=-45;y<260;y+=64) shape(ink,0,y,256,y+66,256,y+98,0,y+32);
+      break;
+    case 10: // Sakura
+      ctx.font='38px serif'; ctx.fillStyle='#982458';
+      for(let i=0;i<20;i++) ctx.fillText('✿',(i*83)%242-8,(i*47)%240+15);
+      break;
+    case 11: // Venom
+      for(let y=-40;y<256;y+=54) shape('#122921',0,y,128,y+70,256,y,256,y+34,128,y+87,0,y+34);
+      break;
+    case 12: case 13:
+      rect(ink,0,0,256,256);
+      ctx.strokeStyle=color; ctx.lineWidth=12;
+      for(let r=40;r<310;r+=36){
+        ctx.beginPath();ctx.ellipse(128,128,r,r*.48,style===12?-.7:.7,0,Math.PI*2);ctx.stroke();
+      }
+      ctx.fillStyle='#fff';ctx.font='32px Arial';ctx.fillText('★',114,76);
+      break;
+    case 14: // Aurora
+      rect('#101542',0,0,256,256);
+      for(let x=0;x<256;x+=8){
+        const wave=Math.sin(x/34)*40;
+        rect(x%16?'#784af0':'#326bce',x,50+wave,8,150);
+        rect(color,x,40+wave,6,45);
+        rect('#d9fff5',x,40+wave,6,7);
+      }
+      break;
     default: rect(accent,0,35,256,12);
   }
   const shade=ctx.createLinearGradient(0,0,256,0);

@@ -76,7 +76,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#15230f;border:1px solid var(--acc);color:#e2f6c4;padding:12px 22px;border-radius:13px;font-size:13.5px;z-index:2000;opacity:0;transition:.3s;pointer-events:none;}
 .toast.on{opacity:1;}
 </style>
-<link rel="stylesheet" href="css/store.css">
+<link rel="stylesheet" href="css/store.css?v=stars1">
 </head>
 <body>
 
@@ -98,6 +98,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
           <img id="userAvatar" width="26" height="26" style="border-radius:50%;">
           <span id="userName" style="font-size:12px; color:#cfe9a0;"></span>
           <button id="editName" class="btn ghost sm" type="button">Edit name</button>
+          <button id="copyUid" class="btn ghost sm" type="button">Copy UID</button>
           <button id="signOutBtn" class="btn ghost sm" type="button">Sign out</button>
         </div>
       </div>
@@ -148,20 +149,35 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
   <section id="v-club" class="view">
     <h1>MY CLUB</h1>
     <div class="sub">Saved on this device. Star a player to protect their cards from recycling.</div>
+    <div id="collectionStats"></div>
+    <div class="strategy"><select id="clubOrder" aria-label="Sort players"><option value="recent">Newest first</option><option value="best">Highest OVR</option><option value="copies">Most copies</option></select>
     <button class="btn ghost" id="favorites" aria-pressed="false">★ Favorites</button>
-    <div class="grid-club" id="clubGrid"></div><button class="btn ghost" id="more" hidden>Show more</button>
+    <button class="btn ghost" id="extras">Recycle extras</button></div>
+    <div class="grid-club" id="clubGrid"></div>
   </section>
 
   <section id="v-pass" class="view">
-    <h1>Neon <em>Pass</em></h1>
+    <h1>Rising Stars <em>Pass</em></h1>
     <p class="sub">100 XP per level · Open packs (+20 XP) or hit the arcade target (+15 XP). Rewards are automatic.</p>
-    <h2>Daily missions · reset at midnight UTC</h2><div id="missions"></div>
-    <h2>Season 01 · 50 levels</h2><div id="track"></div>
+    <div id="seasonBanner"></div>
+    <div id="questTabs" class="strategy"><button class="btn ghost" data-period="season" aria-pressed="true">Seasonal quests</button><button class="btn ghost" data-period="week" aria-pressed="false">Weekly</button><button class="btn ghost" data-period="day" aria-pressed="false">Daily</button></div>
+    <p id="questReset"></p><div id="missions"></div>
+    <h2>Rising Stars · 50 levels</h2><div id="track"></div>
   </section>
   <section id="v-lobby" class="view">
     <h1>Neon <em>Arcade</em></h1>
     <p class="sub">Move with WASD. Walk up to a machine and press E, or use the buttons below.</p>
     <p id="presence" role="status">Sign in to join other players.</p>
+    <div id="duelHub"><b>⚽ 1v1 · Penalty Duel</b><div id="challengers">Sign in and invite another player.</div></div>
+    <dialog id="duelBox"><h2>Penalty Duel</h2><p id="duelOpponent"></p><div id="duelRound"></div><button class="btn ghost sm" id="exitDuel">Leave duel</button></dialog>
+    <button hidden id="adminOpen" class="btn">Admin panel</button>
+    <dialog id="adminDialog"><h2>Gift a custom jersey</h2>
+      <label>Online player <select id="recipient"></select></label>
+      <label>Custom <select id="customChoice"></select></label>
+      <p id="grantStatus" role="status"></p>
+      <button class="btn ghost" onclick="this.parentElement.close()">Close</button>
+      <button class="btn" id="grant">Give custom</button>
+    </dialog>
     <div id="floor"></div>
     <div id="cabinetMenu"></div>
   </section>
@@ -172,7 +188,9 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <div id="packModal">
   <h2 id="packTitle" style="color:#fff; font-family:var(--fd); margin-bottom:20px;">Opening Pack...</h2>
   <div id="preview"></div>
-  <button class="btn ghost" id="inspect">View in 3D</button>
+  <div class="strategy"><button class="btn ghost" id="inspect">View in 3D</button>
+    <button class="btn ghost" id="oddsBtn">Players & odds</button></div>
+  <dialog id="odds"><h2>Players & odds</h2><div id="oddsList"></div><button class="btn ghost" onclick="this.parentElement.close()">Back</button></dialog>
   <div style="display:flex; gap:15px; margin-top:20px;">
     <button class="btn ghost" id="cancelPack">Cancel</button>
     <button class="btn" id="openPackBtn">OPEN PACK</button>
@@ -193,15 +211,18 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
-<script defer src="js/firebase.js"></script>
-<script src="js/data.js"></script>
-<script src="js/state.js"></script>
-<script src="js/lobby3d.js"></script>
-<script src="js/jerseys.js"></script>
-<script src="js/pass.js"></script>
-<script src="js/arcade.js"></script>
-<script src="js/team.js"></script>
-<script src="js/simulation.js"></script>
-<script src="js/ui.js"></script>
+<script defer src="js/firebase.js?v=stars1"></script>
+<script src="js/data.js?v=stars1"></script>
+<script src="js/state.js?v=stars1"></script>
+<script src="js/lobby3d.js?v=stars1"></script>
+<script src="js/jerseys.js?v=stars1"></script>
+<script src="js/quests.js?v=stars1"></script>
+<script src="js/pass.js?v=stars1"></script>
+<script src="js/customs.js?v=stars1"></script>
+<script src="js/duels.js?v=stars1"></script>
+<script src="js/arcade.js?v=stars1"></script>
+<script src="js/team.js?v=stars1"></script>
+<script src="js/simulation.js?v=stars1"></script>
+<script src="js/ui.js?v=stars1"></script>
 </body>
 </html>
