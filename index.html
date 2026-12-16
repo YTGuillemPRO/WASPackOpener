@@ -76,7 +76,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#15230f;border:1px solid var(--acc);color:#e2f6c4;padding:12px 22px;border-radius:13px;font-size:13.5px;z-index:2000;opacity:0;transition:.3s;pointer-events:none;}
 .toast.on{opacity:1;}
 </style>
-<link rel="stylesheet" href="css/store.css?v=stars1">
+<link rel="stylesheet" href="css/store.css?v=demo2">
 </head>
 <body>
 
@@ -170,6 +170,17 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
     <p id="presence" role="status">Sign in to join other players.</p>
     <div id="duelHub"><b>⚽ 1v1 · Penalty Duel</b><div id="challengers">Sign in and invite another player.</div></div>
     <dialog id="duelBox"><h2>Penalty Duel</h2><p id="duelOpponent"></p><div id="duelRound"></div><button class="btn ghost sm" id="exitDuel">Leave duel</button></dialog>
+    <div class="demoTools"><button class="btn" id="demoOpen">✦ Custom gift demo</button>
+      <button hidden class="btn ghost" id="demoReset">Restore my jersey</button></div>
+    <dialog id="demoBox">
+      <small>LOCAL DEMO · ONLY YOU</small><h2>Gift a custom jersey</h2>
+      <div id="demoStage"><div id="demoAvatar"><img src="images/avatar.svg" alt=""><div id="demoShirt"></div></div></div>
+      <p id="demoResult" role="status">Choose a jersey to try it on.</p>
+      <div id="demoChoices"></div>
+      <p>Preview only. No coins or inventory changes.</p>
+      <button class="btn ghost" id="demoClose">Close</button>
+      <button class="btn" id="demoGive">Gift to myself</button>
+    </dialog>
     <button hidden id="adminOpen" class="btn">Admin panel</button>
     <dialog id="adminDialog"><h2>Gift a custom jersey</h2>
       <label>Online player <select id="recipient"></select></label>
@@ -211,18 +222,18 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
-<script defer src="js/firebase.js?v=stars1"></script>
-<script src="js/data.js?v=stars1"></script>
-<script src="js/state.js?v=stars1"></script>
-<script src="js/lobby3d.js?v=stars1"></script>
-<script src="js/jerseys.js?v=stars1"></script>
-<script src="js/quests.js?v=stars1"></script>
-<script src="js/pass.js?v=stars1"></script>
-<script src="js/customs.js?v=stars1"></script>
-<script src="js/duels.js?v=stars1"></script>
-<script src="js/arcade.js?v=stars1"></script>
-<script src="js/team.js?v=stars1"></script>
-<script src="js/simulation.js?v=stars1"></script>
-<script src="js/ui.js?v=stars1"></script>
+<script defer src="js/firebase.js?v=demo2"></script>
+<script src="js/data.js?v=demo2"></script>
+<script src="js/state.js?v=demo2"></script>
+<script src="js/lobby3d.js?v=demo2"></script>
+<script src="js/jerseys.js?v=demo2"></script>
+<script src="js/quests.js?v=demo2"></script>
+<script src="js/pass.js?v=demo2"></script>
+<script src="js/customs.js?v=demo2"></script>
+<script src="js/duels.js?v=demo2"></script>
+<script src="js/arcade.js?v=demo2"></script>
+<script src="js/team.js?v=demo2"></script>
+<script src="js/simulation.js?v=demo2"></script>
+<script src="js/ui.js?v=demo2"></script>
 </body>
 </html>

@@ -83,3 +83,54 @@ grant.onclick=async()=>{
   } catch { grantStatus.textContent='Gift not confirmed. Check database permissions.'; }
   finally { grant.disabled=false; }
 };
+
+// Cosmetic preview only. Never change the saved kit or multiplayer payload.
+const demoBox = document.getElementById('demoBox');
+const demoAvatar = document.getElementById('demoAvatar');
+const demoResult = document.getElementById('demoResult');
+const demoReset = document.getElementById('demoReset');
+const demoChoices = document.getElementById('demoChoices');
+let selectedDemo = giftTypes.nova;
+function paintDemo(id) {
+  document.getElementById('demoShirt').replaceChildren(jerseyCanvas(kits[id][1]));
+}
+function buildDemoChoices() {
+for (const id of Object.values(giftTypes)) {
+  const button = document.createElement('button');
+  button.className = 'btn ghost';
+  button.append(jerseyCanvas(kits[id][1]),kits[id][0]);
+  button.setAttribute('aria-pressed', id === selectedDemo);
+  button.onclick = () => {
+    selectedDemo = id;
+    for (const choice of demoChoices.children) choice.setAttribute('aria-pressed', choice === button);
+    demoResult.textContent = `${kits[id][0]} selected · Ready to gift`;
+  };
+  demoChoices.append(button);
+}
+}
+document.getElementById('demoOpen').onclick = () => {
+  if (!demoChoices.children.length) buildDemoChoices();
+  const equipped = kits.findIndex(k=>k[1]===player?.fabric);
+  paintDemo(equipped < 0 ? pass.kit : equipped);
+  demoResult.textContent = 'Choose a jersey to try it on.';
+  demoBox.showModal();
+};
+document.getElementById('demoGive').onclick = () => {
+  paintDemo(selectedDemo);
+  demoAvatar.querySelector('.blueBurst')?.remove();
+  blueBurst({label:demoAvatar});
+  demoResult.textContent = `${kits[selectedDemo][0]} received! · Local preview`;
+  if (player) {
+    wearJersey(player,kits[selectedDemo][1]);
+    demoReset.hidden = false;
+  }
+};
+document.getElementById('demoClose').onclick = () => demoBox.close();
+demoBox.onclose = () => {
+  if (!demoReset.hidden && player) blueBurst(player);
+};
+demoReset.onclick = () => {
+  wearJersey(player,kits[pass.kit][1]);
+  demoReset.hidden = true;
+  showToast('Original jersey restored');
+};
