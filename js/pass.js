@@ -2,7 +2,7 @@ const kits = [
   ['Sky', '#00bfff', 0], ['Cherry', '#ff306d', 600], ['Mint', '#23ffc5', 900],
   ['Plasma', '#a448ff', 1400], ['Sunburst', '#ffad18', 2200], ['Champion', '#fff583', null]
 ];
-const goals = [ ['match','Play a match',1,70], ['rush','Win Target Rush',1,60], ['login','Check in',1,30], ['pack','Open packs',3,60], ['star','Favorite a player',1,30], ['hit','Hit Pulse targets',3,80] ];
+const goals = [ ['arcade','Win new arcade rounds',2,65], ['match','Play a match',1,70], ['rush','Win Target Rush',1,60], ['login','Check in',1,30], ['pack','Open packs',3,60], ['star','Favorite a player',1,30], ['hit','Hit Pulse targets',3,80] ];
 const pass = S.pass ??= {xp:0, kit:0, owned:[0]};
 const machine = document.getElementById('machine');
 const screenBox = document.getElementById('screen');
@@ -46,7 +46,8 @@ function updatePass() {
   document.getElementById('track').innerHTML = Array.from({length:50},(_,i)=>`<div class="${i<level()?'done':''}">LV ${i+1} ${i<level()?'✓':''}<b>● ${prize(i+1)}</b>${i===49?'Champion jersey':''}</div>`).join('');
 }
 function openLocker() {
-  screenBox.innerHTML = '<h2>Jersey shop</h2>' + kits.map(([name,color,cost],i)=>`<button class="kit" onclick="equip(${i})" ${pass.kit===i || (!pass.owned.includes(i) && cost===null)?'disabled':''}><i style="background:${color}"></i>${name}<b>${pass.kit===i?'Equipped':pass.owned.includes(i)?'Equip':cost===null?'Level 50':cost+' coins'}</b></button>`).join('');
+  screenBox.innerHTML = '<h2>Jersey shop</h2>' + kits.map(([name,color,cost],i)=>`<button class="kit" onclick="equip(${i})" ${pass.kit===i || (!pass.owned.includes(i) && cost===null)?'disabled':''}>${name}<b>${pass.kit===i?'Equipped':pass.owned.includes(i)?'Equip':cost===null?'Level 50':cost+' coins'}</b></button>`).join('');
+  screenBox.querySelectorAll('.kit').forEach((button,i) => button.prepend(jerseyCanvas(kits[i][1])));
   if (!machine.open) machine.showModal();
 }
 function equip(i) {
@@ -58,7 +59,7 @@ function equip(i) {
     pass.owned.push(i);
   }
   pass.kit = i;
-  player?.body.material.color.set(color);
+  wearJersey(player,color);
   save(); renderCoins(); openLocker();
 }
 function playPulse() {

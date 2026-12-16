@@ -159,14 +159,7 @@ function createPitch(field,g) {
     }
     a.hair.material.color.setHex([0x302320,0x975622,0x101219][i%3]);
     a.legL.material.color.setHex(0x192145);
-    const cloth = document.createElement('canvas');
-    cloth.width=cloth.height=128;
-    const pen = cloth.getContext('2d');
-    pen.fillStyle=color; pen.fillRect(0,0,128,128);
-    pen.fillStyle='#fff'; pen.fillRect(0,0,128,10); pen.fillRect(0,115,128,8);
-    pen.fillStyle='#10152b'; pen.font='bold 88px Arial'; pen.textAlign='center'; pen.fillText(number,64,97);
-    a.body.material.color.setHex(0xffffff);
-    a.body.material.map = new T.CanvasTexture(cloth);
+    wearJersey(a,color,number);
     a.label.style.borderBottom=`2px solid ${color}`;
     a.shadow = box(0,.03,0,1.35,.015,.54,0x105239);
     world.add(a.group);

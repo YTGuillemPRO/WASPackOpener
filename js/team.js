@@ -103,6 +103,7 @@ function paintBrand(node,team) {
   const title = document.createElement('strong');
   title.textContent = team.name;
   node.replaceChildren(shield,title);
+  if (node.id === 'teamPreview') node.append(jerseyCanvas(kits[Number(fieldValue('teamKit'))][1]));
 }
 function trophyHTML() {
   const trophies = [['First win',record.win,1],['Win streak',record.bestStreak||0,3],['Club legend',record.win,10]];
@@ -136,6 +137,6 @@ teamForm.onsubmit = e => {
   identity.captain = teamForm.querySelector(':checked[type=radio]')?.value;
   S.team.forEach((id,i)=>identity.numbers[id]=numbers[i]);
   pass.kit = Number(fieldValue('teamKit'));
-  player?.body.material.color.set(kits[pass.kit][1]);
+  wearJersey(player,kits[pass.kit][1]);
   save(); editor.close(); renderTeam(); showToast('Team saved!');
 };
