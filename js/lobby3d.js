@@ -52,9 +52,11 @@ function init3DLobby() {
   window.addEventListener('keydown', e => {
     if (e.repeat || machine.open || !container.offsetWidth || e.key.toLowerCase() !== 'e') return;
     const {x,z} = player.group.position;
-    if (z > -3 || Math.abs(x)>8) return showToast('Move closer to a machine');
-    if (Math.abs(x)<2.5) playRush(); else if (x < 0) playPulse(); else openLocker();
+    const near = cabinets.find(c => Math.abs(x-c.x)<2.1 && z<=-3);
+    if (!near) return showToast('Move closer to a machine');
+    near.play();
   });
+  wearJersey(player,kits[pass.kit][1]);
   scene.add(player.group);
 
   window.addEventListener('keydown', (e) => { keys[e.key.toLowerCase()] = true; });
@@ -85,10 +87,21 @@ function buildArcade() {
       block(side*13.8,y,0,.1,.09,40,tone);
       block(side*7,y,-11.7,14,.09,.1,tone);
     }
-    for (let i=0;i<5;i++) block(side*(9+i*.85),2,-10,.45,3+Math.sin(i)*2,.5,tone);
   }
-  for (const [side,tone,title] of [[-1,'#44ffdf','PULSE'],[0,'#ffc950','RUSH'],[1,'#ff55c9','JERSEYS']]) {
-    const x = side*5;
+  const faces = [];
+  for (const {x,tone,title,icon} of cabinets) {
+    const glow = document.createElement('canvas');
+    glow.width=glow.height=128;
+    const brush=glow.getContext('2d');
+    const halo=brush.createRadialGradient(64,64,0,64,64,64);
+    halo.addColorStop(0,tone+'99'); halo.addColorStop(1,tone+'00');
+    brush.fillStyle=halo; brush.fillRect(0,0,128,128);
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(6,11),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(glow),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+    pool.rotation.x=-Math.PI/2; pool.position.set(x,.015,-6); scene.add(pool);
+    const aura=pool.clone(); aura.rotation.x=0; aura.position.set(x,4,-10); scene.add(aura);
+    block(x,5.5,-8.4,4.15,.18,1.8,tone);
+    block(x,1.35,-7.36,1.5,.4,.1,0x070821);
+    block(x,1.35,-7.29,.86,.07,.05,tone);
     for (const dx of [-1.92,1.92]) {
       block(x+dx,1.15,-7.36,.07,2.3,.08,tone);
       block(x+dx,.02,-5,.07,.04,4,tone);
@@ -102,13 +115,25 @@ function buildArcade() {
     const canvas = document.createElement('canvas');
     canvas.width=512; canvas.height=320;
     const ctx=canvas.getContext('2d');
-    ctx.fillStyle='#0d1028';ctx.fillRect(0,0,512,320);
-    ctx.fillStyle=tone;ctx.textAlign='center';ctx.font='bold 78px sans-serif';
-    ctx.fillText(title,256,144);
-    ctx.font='bold 34px sans-serif';ctx.fillText(side<=0?'[ E ]  PLAY':'[ E ]  SHOP',256,222);
-    block(x,4,-7.8,3.6,2.4,.1,0xffffff).material.map=new THREE.CanvasTexture(canvas);
-
+    const bg=ctx.createLinearGradient(0,0,0,320);
+    bg.addColorStop(0,'#080920'); bg.addColorStop(1,tone+'66');
+    ctx.fillStyle=bg;ctx.fillRect(0,0,512,320);
+    ctx.fillStyle='#0003';for(let y=0;y<320;y+=6) ctx.fillRect(0,y,512,2);
+    ctx.fillStyle=tone;ctx.textAlign='center';ctx.shadowColor=tone;ctx.shadowBlur=18;
+    ctx.font='bold 86px sans-serif';ctx.fillText(icon,256,100);
+    ctx.font='italic 900 76px sans-serif';ctx.fillText(title,256,194,485);
+    ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font='bold 32px sans-serif';ctx.fillText('[ E ]  ENTER',256,270);
+    const face=block(x,4,-7.8,3.6,2.4,.1,0xffffff);
+    face.material.map=new THREE.CanvasTexture(canvas);
+    face.userData.play=cabinets.find(c=>c.x===x).play;
+    faces.push(face);
   }
+  const ray = new THREE.Raycaster();
+  renderer.domElement.addEventListener('click', e=>{
+    const r=renderer.domElement.getBoundingClientRect();
+    ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},camera);
+    ray.intersectObjects(faces)[0]?.object.userData.play();
+  });
 }
 
 function createAvatar(color, name, container = document.getElementById("floor")) {
@@ -157,6 +182,7 @@ function removeAvatar(uid) {
   avatar.label.remove();
   avatar.group.traverse(part => {
     part.geometry?.dispose();
+    part.material?.map?.dispose();
     part.material?.dispose();
   });
   delete otherPlayers[uid];
@@ -239,7 +265,7 @@ function syncLobby() {
       }
       const avatar = otherPlayers[id];
       avatar.label.textContent = name;
-      avatar.body.material.color.set(p.color || 0xff0000);
+      wearJersey(avatar,kits.find(k=>k[1]===p.color)?.[1] || '#00bfff');
       avatar.group.position.set(p.x,0,p.z);
     }
     for (const id of Object.keys(otherPlayers)) if (!players[id]) removeAvatar(id);
@@ -267,13 +293,16 @@ function animate3D(now) {
 
   const pos = player.group.position;
   pos.z = THREE.MathUtils.clamp(pos.z,-6,6);
-  pos.x = THREE.MathUtils.clamp(pos.x,-10,10);
+  pos.x = THREE.MathUtils.clamp(pos.x,-11.5,11.5);
   if (isMoving) player.group.position.y = Math.abs(Math.sin(Date.now() / 150)) * 0.15;
   else player.group.position.y = 0;
 
+  const stride = isMoving ? Math.sin(now/96)*.45 : 0;
+  player.legL.rotation.x=player.armR.rotation.x=stride;
+  player.legR.rotation.x=player.armL.rotation.x=-stride;
   camera.position.x = player.group.position.x;
   camera.position.z = player.group.position.z + 10;
-  camera.lookAt(player.group.position.x, player.group.position.y + 1.5, player.group.position.z);
+  camera.lookAt(player.group.position.x, 2.2, player.group.position.z-3);
 
   const allAvatars = [player, ...Object.values(otherPlayers)];
   allAvatars.forEach(ent => {

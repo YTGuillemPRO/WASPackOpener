@@ -163,9 +163,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
     <p class="sub">Move with WASD. Walk up to a machine and press E, or use the buttons below.</p>
     <p id="presence" role="status">Sign in to join other players.</p>
     <div id="floor"></div>
-    <button class="btn" onclick="playPulse()">Play Pulse</button>
-    <button class="btn" onclick="playRush()">Target Rush</button>
-    <button class="btn ghost" onclick="openLocker()">Jersey shop</button>
+    <div id="cabinetMenu"></div>
   </section>
 </main>
 <dialog id="machine"><button class="btn ghost" onclick="this.parentElement.close()">Close</button><div id="screen"></div></dialog>
@@ -199,7 +197,9 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <script src="js/data.js"></script>
 <script src="js/state.js"></script>
 <script src="js/lobby3d.js"></script>
+<script src="js/jerseys.js"></script>
 <script src="js/pass.js"></script>
+<script src="js/arcade.js"></script>
 <script src="js/team.js"></script>
 <script src="js/simulation.js"></script>
 <script src="js/ui.js"></script>
