@@ -1,3 +1,71 @@
+// Walkout styling belongs to the card, never to the collector's saved outfit.
+function cardActor(p) {
+  const light=p.id==='p6', ney=p.id==='p4';
+  const shirt=light?'#08d6ed':ney?'#b51031':'#132b41';
+  const trim=light?'#ff80d0':'#ffcb50';
+  const black='#14121e', gold='#edb54a';
+  const a=createAvatar(shirt,p.name,document.createDocumentFragment());
+  dressAvatar(a,{Skin:ney?2:0,Socks:light?2:1,Boots:light?1:0});
+  if(!ney) a.armL.material.color.set(light?'#ca916f':'#e0a27c');
+  const mesh=(parent,geometry,color,x,y,z)=>{
+    const part=new THREE.Mesh(geometry,new THREE.MeshLambertMaterial({color}));
+    part.position.set(x,y,z);parent.add(part);return part;
+  };
+  const box=(parent,c,x,y,z,w,h,d)=>mesh(parent,new THREE.BoxGeometry(w,h,d),c,x,y,z);
+  const head=a.group;
+  a.legL.material.color.set(shirt);
+  a.hair.material.color.set(ney?black:'#302329');
+  for(const arm of [a.armL,a.armR]){
+    box(arm,shirt,0,.27,0,.35,.5,.36);
+    box(arm,trim,0,.04,0,.36,.035,.37);
+  }
+  const fabric=document.createElement('canvas');fabric.width=fabric.height=256;
+  const pen=fabric.getContext('2d');
+  pen.fillStyle=shirt;pen.fillRect(0,0,256,256);
+  if(light){
+    for(let i=0;i<3;i++){
+      pen.fillStyle=i===1?'#533785':trim;
+      pen.beginPath();pen.moveTo(i*24,0);pen.lineTo(i*24+20,0);pen.lineTo(i*24+198,256);pen.lineTo(i*24+178,256);pen.fill();
+    }
+  } else if(ney){
+    pen.fillStyle='#67031d66';
+    for(let y=0;y<256;y+=48)for(let x=0;x<256;x+=48){
+      pen.beginPath();pen.moveTo(x,y);pen.lineTo(x+48,y+24);pen.lineTo(x,y+48);pen.fill();
+    }
+  }
+  pen.strokeStyle=trim;pen.lineWidth=10;pen.beginPath();pen.moveTo(64,0);pen.lineTo(128,42);pen.lineTo(192,0);pen.stroke();
+  pen.fillStyle=trim;pen.font='bold 34px Arial';pen.fillText('★',181,85);pen.fillRect(0,238,256,7);
+  a.body.material.color.setHex(0xffffff);a.body.material.map=new THREE.CanvasTexture(fabric);
+  if(light){
+    a.hair.visible=false;
+    const hat=mesh(head,new THREE.CylinderGeometry(.39,.56,.34,20),black,0,2.93,0);
+    hat.rotation.z=-.08;
+    mesh(hat,new THREE.CylinderGeometry(.7,.71,.048,24),black,0,-.17,0);
+    mesh(hat,new THREE.CylinderGeometry(.535,.57,.075,20),gold,0,-.135,0);
+    box(hat,gold,0,.018,.494,.46,.05,.045).rotation.z=.55;
+    box(head,black,0,2.48,.44,.91,.06,.06);
+    for(const s of [-1,1]){
+      box(head,black,s*.208,2.46,.46,.39,.26,.08);
+      for(let j=0;j<6;j++)box(head,new THREE.Color('#ffbf17').lerp(new THREE.Color('#93171c'),j/5),s*.208,2.37+j*.036,.507,.32,.038,.015);
+      box(head,'#633125',s*.082,2.29,.427,.17,.035,.03).rotation.z=-s*.2;
+    }
+  }else if(ney){
+    for(const s of [-1,1]){
+      mesh(head,new THREE.SphereGeometry(.17,12,8),black,s*.46,2.44,.05);
+      box(head,black,s*.46,2.7,.05,.08,.5,.12);
+      box(head,black,s*.203,2.47,.449,.39,.22,.1);
+      box(head,'#44455d',s*.203,2.5,.504,.23,.028,.02).rotation.z=.26;
+    }
+    for(let i=0;i<8;i++)mesh(head,new THREE.IcosahedronGeometry(.16,1),black,(i-3.5)*.115,2.82+.08*Math.sin(i),.36);
+    box(head,black,.41,2.32,.35,.04,.04,.53).rotation.x=.42;
+    mesh(head,new THREE.SphereGeometry(.085,10,8),black,.38,2.21,.595);
+    for(let i=-5;i<=5;i++)mesh(head,new THREE.SphereGeometry(.039,6,5),gold,i*.073,1.75+i*i*.009,.332);
+  }else{
+    box(head,'#302329',-.16,2.715,.417,.45,.16,.09).rotation.z=.25;
+    box(head,'#ffffff',0,2.225,.43,.21,.061,.03);
+  }
+  return a;
+}
 let cinemaRenderer;
 function walkout(pulls){
   const best=pulls.reduce((a,b)=>a.rating>b.rating?a:b);
@@ -22,9 +90,7 @@ function walkout(pulls){
     cinemaRenderer??=new THREE.WebGLRenderer({alpha:true,antialias:true});
     cinemaRenderer.setSize(320,360,false);
     world=new THREE.Scene();camera3=new THREE.PerspectiveCamera(36,320/360,.1,50);camera3.position.set(0,1.6,6.6);
-    actor=createAvatar(kits[pass.kit][1],best.name,document.createDocumentFragment());
-    wearJersey(actor,kits[pass.kit][1],identity.numbers[best.id]||10);
-    dressAvatar(actor,wardrobe.look);
+    actor=cardActor(best);
     const key=new THREE.DirectionalLight(0xffffff,1);key.position.set(3,5,5);
     world.add(actor.group,key,new THREE.AmbientLight(0xffffff,.7));
     overlay.querySelector('.arrival').replaceChildren(cinemaRenderer.domElement);
@@ -37,6 +103,7 @@ function walkout(pulls){
     if(actor){
       const run=Math.max(0,1-t/2);
       const stride=Math.sin(t*13)*Math.min(1,run*4);
+      actor.group.rotation.y=.32*Math.sin(t*2.7);
       actor.group.position.set(0,.12*Math.abs(stride),-8*run);
       actor.armL.rotation.x=actor.legR.rotation.x=stride*.6;
       actor.armR.rotation.x=actor.legL.rotation.x=-stride*.6;
