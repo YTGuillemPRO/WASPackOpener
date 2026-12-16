@@ -6,10 +6,10 @@ function cardHTML(saved) {
   const portrait = p.image;
   const imgHTML = `<img src="${portrait || 'images/avatar.svg'}" decoding="async" class="wc-img" alt="${p.name}">`;
   return `
-  <div class="was-card ${t} evo${p.boost}">
+  <div class="was-card ${t} evo${p.boost}" data-card="${p.id}">
     <div class="wc-top">
       <div class="wc-ovr">${displayOvr}</div>
-      <div class="wc-gem">${p.edition ? `<small class="edition">${p.edition}</small>` : '💎'}</div>
+      <div class="wc-gem">${p.edition ? `<small class="edition">${p.edition}</small>` : '<i class="cutGem"></i>'}</div>
     </div>
     <div class="wc-image-container">${imgHTML}</div>
     <div class="wc-name">${p.name}</div>
