@@ -14,6 +14,7 @@ function cardHTML(saved) {
     <div class="wc-image-container">${imgHTML}</div>
     <div class="wc-name">${p.name}</div>
     <div class="wc-stats">
+      <div class="wc-stat"><span>${p.fin ?? p.pos}</span> ${p.fin == null ? "POS" : "FIN"}</div>
       <div class="wc-stat"><span>${p.pas}</span> PAS</div>
       <div class="wc-stat"><span>${p.sho}</span> SHO</div>
       <div class="wc-stat"><span>${p.def}</span> DEF</div>
@@ -86,7 +87,33 @@ function collection() {
   }
   return [...groups.values()].filter(row=>!onlyFavorites || favorites.has(row.player.id));
 }
+const albumView = document.getElementById('album');
+const albumButton = document.getElementById('albumToggle');
+const ownership = document.getElementById('albumStatus');
+const packFilter = document.getElementById('albumPack');
+for (const [key, pack] of Object.entries(PACKS)) packFilter.add(new Option(pack.title, key));
+albumButton.onclick = () => {
+  albumView.hidden = !albumView.hidden;
+  document.getElementById('clubInventory').hidden = !albumView.hidden;
+  albumButton.setAttribute('aria-expanded', String(!albumView.hidden));
+  albumButton.textContent = albumView.hidden ? 'Card album' : 'Back to inventory';
+  renderClub();
+};
+ownership.onchange = packFilter.onchange = renderAlbum;
+function renderAlbum() {
+  const owned = new Set(S.club.map(card => card.id));
+  const pool = packFilter.value ? packPool(PACKS[packFilter.value]) : PLAYERS;
+  const total = pool.filter(p => owned.has(p.id)).length;
+  document.getElementById('albumCount').textContent = `${total} / ${pool.length} collected · ${pool.length-total} missing`;
+  const slots = pool.filter(p => ownership.value === 'all' || owned.has(p.id) === (ownership.value === 'owned'));
+  document.getElementById('albumGrid').innerHTML = slots.map(p => {
+    const found = owned.has(p.id);
+    const packs = Object.values(PACKS).filter(pack => packPool(pack).includes(p)).map(pack => pack.title.replace(' PACK',''));
+    return `<article class="${found?'collected':'missing'}"><b>#${String(PLAYERS.indexOf(p)+1).padStart(3,'0')} · ${found?'✓ OWNED':'MISSING'}</b>${cardHTML(p)}<small>${packs.join(' / ')}</small></article>`;
+  }).join('') || (total === pool.length ? 'Collection complete!' : 'No owned cards in this selection.');
+}
 function renderClub() {
+  if (!albumView.hidden) return renderAlbum();
   const rows=collection();
   if (order.value==='best') rows.sort((a,b)=>b.player.rating-a.player.rating);
   if (order.value==='copies') rows.sort((a,b)=>b.count-a.count);
