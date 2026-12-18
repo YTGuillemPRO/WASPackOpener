@@ -77,7 +77,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 .toast.on{opacity:1;}
 </style>
 <link rel="stylesheet" href="css/store.css?v=winter3">
-<link rel="stylesheet" href="css/legends.css?v=winter3">
+<link rel="stylesheet" href="css/legends.css?v=album2">
 </head>
 <body>
 
@@ -158,11 +158,21 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
     <h1>MY CLUB</h1>
     <div class="sub">Saved on this device. Star a player to protect their cards from recycling.</div>
     <div id="collectionStats"></div>
+    <button class="btn" id="albumToggle" aria-expanded="false" aria-controls="album">Card album</button>
+    <div id="album" hidden>
+      <div class="strategy">
+        <select id="albumStatus" aria-label="Ownership"><option value="all">All cards</option><option value="missing">Missing</option><option value="owned">Owned</option></select>
+        <select id="albumPack" aria-label="Pack"><option value="">All packs</option></select>
+      </div>
+      <p id="albumCount" aria-live="polite"></p>
+      <div id="albumGrid" class="grid-club"></div>
+    </div>
+    <div id="clubInventory">
     <div class="strategy"><select id="clubOrder" aria-label="Sort players"><option value="recent">Newest first</option><option value="best">Highest OVR</option><option value="copies">Most copies</option></select>
     <button class="btn ghost" id="favorites" aria-pressed="false">★ Favorites</button>
     <button class="btn ghost" onclick="openExchange()">Club exchange</button>
     <button class="btn ghost" id="extras">Recycle extras</button></div>
-    <div class="grid-club" id="clubGrid"></div>
+    <div class="grid-club" id="clubGrid"></div></div>
   </section>
 
   <section id="v-pass" class="view">
@@ -256,7 +266,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <script src="js/team.js?v=winter3"></script>
 <script src="js/cup.js"></script>
 <script src="js/simulation.js?v=winter3"></script>
-<script src="js/ui.js?v=winter3"></script>
+<script src="js/ui.js?v=album2"></script>
 <script src="js/trading.js?v=winter3"></script>
 <script src="js/social.js?v=winter3"></script>
 <script src="js/games.js?v=winter3"></script>

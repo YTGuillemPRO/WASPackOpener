@@ -24,3 +24,23 @@
 @keyframes snowFall{to{background-position:73px 178px,-133px 266px}}
 .standardTitle{margin:36px 0 18px}#packList{grid-template-columns:repeat(4,1fr)}.was-card[data-series=ice].evo0{background:linear-gradient(130deg,#1441a0,#31c7ee 46%,#183081)}.was-card[data-series=holly].evo0{background:linear-gradient(130deg,#25583b,#eb3b48 45%,#720329)}.was-card[data-series=aurora].evo0{background:linear-gradient(125deg,#391873,#16be9d,#64219a)}
 @media(max-width:740px){#winter{padding:15px 8px}#winterList{gap:5px}#winterList button{padding:12px 2px;gap:4px}#winterList .pack-title{font-size:12px}#winterList small{font-size:10px}#winterList .pack-price{padding:5px;font-size:14px}#winterList .wrapper{width:83%}#packList{grid-template-columns:repeat(2,1fr)}}
+#albumToggle{margin:14px auto}
+#albumGrid article{width:232px;color:#79ffcf;font-size:13px;letter-spacing:1px;text-align:center}
+#albumGrid .missing{color:#ccd4ed}
+#albumGrid .missing .was-card{filter:grayscale(1);opacity:.68}
+#albumGrid .was-card{margin:10px 0;letter-spacing:normal}
+#albumGrid small{color:#ddd9ff;font-weight:bold}
+.was-card[data-card]{--shield:polygon(27% 0,82% 0,82% 10%,94% 12%,96% 15%,100% 17%,100% 87%,50% 100%,0 87%,0 17%,4% 15%,6% 12%,27% 9%)}
+.was-card[data-card] .wc-ovr{min-width:104px;font:900 30px/41px Arial;background:linear-gradient(#fff6,#14153244);border:2px solid #fff9;color:#171724;text-shadow:0 0 3px white;-webkit-text-stroke:.6px white}
+.was-card[data-card] .wc-gem{right:43px;top:6px;font-size:20px}
+.was-card[data-card] .cutGem{margin:0;width:22px;height:33px}
+.was-card[data-card] .wc-image-container{height:164px;margin-top:-10px;z-index:1}
+.was-card[data-card] .wc-img{mask-image:linear-gradient(transparent,#000 9% 85%,transparent)}
+.was-card:is([data-card=p4],[data-card=p5]) .wc-img{width:111%;max-width:none;flex:none;object-fit:cover;object-position:center 32%}
+.was-card[data-card=p5] .wc-img{width:103%;object-position:65% top}
+.was-card[data-card] .wc-name{padding:3px 0;letter-spacing:1px;background:linear-gradient(90deg,transparent,#16182888,transparent)}
+.was-card[data-card] .wc-stats{gap:4px;width:92%;font-size:13px;grid-template-columns:1fr 1fr}
+.was-card[data-card] .wc-stat span{display:inline-block;min-width:52px}
+.was-card[data-card] .wc-stats::after{content:'';position:absolute;top:233px;bottom:30px;left:50%;width:1px;background:#fff8}
+.was-card[data-card=p6] .wc-gem{right:14px;top:53px}
+.was-card[data-card=p6] .wc-stat span{font-size:15px;letter-spacing:-.4px}
