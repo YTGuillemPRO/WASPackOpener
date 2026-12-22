@@ -12,14 +12,14 @@ function renderTeam() {
   const owned = roster();
   const squad = lineup();
   const previous = [panel.querySelector('#plan')?.value,panel.querySelector('#opponent')?.value];
-  panel.innerHTML = `<div class="teamBanner"><div class="teamBrand"></div><button class="btn ghost" data-action="edit">Edit team</button></div><p class="sub">Live 3D simulation · 3v3 vs CPU · Choose three different players. Select a starter to remove them.</p>
+  panel.innerHTML = `<div class="teamBanner"><div class="teamBrand"></div><button class="btn ghost" data-action="edit">Edit team</button></div><p class="sub">Live 3D simulation · ${Math.max(3,squad.length)}v${Math.max(3,squad.length)} vs CPU · Choose 3–7 different players. Last slot plays goalkeeper. Select a starter to remove them.</p>
     ${rankBar()}<button class="btn ghost" onclick="venueEditor()">Home stadium</button><p>${record.win} W · ${record.draw} D · ${record.loss} L &nbsp; | &nbsp; 🔥 ${record.streak || 0} win streak</p>
-    <div class="lineup">${[0,1,2].map(i => squad[i] ? playerTile(squad[i]) : '<span>+<br>Empty slot</span>').join('')}</div>
-    <h2>${squad.length}/3 · ${squad.length ? strength(squad).toLocaleString('en-US') : 0} OVR</h2>
+    <div class="lineup">${Array.from({length:7},(_,i)=>i).map(i => squad[i] ? playerTile(squad[i]) : '<span>+<br>Empty slot</span>').join('')}</div>
+    <h2>${squad.length}/7 · ${squad.length ? strength(squad).toLocaleString('en-US') : 0} OVR</h2>
     <div class="strategy"><label>Game plan <select id="plan"><option>Balanced</option><option>Attack</option><option>Defend</option></select></label>
     <label>Opponent <select id="opponent"><option value="random">Random</option>${rivals.map((name,i)=>`<option value="${i}">${name} · ${[2000,4500,7000][i]} OVR</option>`).join('')}</select></label></div>
     <button class="btn ghost" data-action="best" ${owned.length?'':'disabled'}>Auto pick</button>
-    <button class="btn" data-action="play" ${squad.length===3?'':'disabled'}>Play 3D match</button>
+    <button class="btn" data-action="play" ${squad.length>=3?'':'disabled'}>Play 3D match</button>
     ${cupPanel()}
     <h2>Available players</h2><div class="bench">${owned.filter(p => !S.team.includes(p.id)).map(playerTile).join('') || 'Open packs to recruit more players.'}</div>
     <h2>Trophy cabinet</h2><div class="trophies">${trophyHTML()}</div>
@@ -55,11 +55,11 @@ panel.onclick = e => {
     return editTeam();
   } else if (pick) {
     if (S.team.includes(pick)) S.team = S.team.filter(id=>id!==pick);
-    else if (S.team.length === 3) return showToast('Remove a starter first.');
+    else if (S.team.length >= 7) return showToast('Remove a starter first.');
     else S.team.push(pick);
   } else if (action === 'best') {
-    S.team = roster().sort((a,b)=>b.rating-a.rating).slice(0,3).map(p=>p.id);
-  } else if ((action === 'play' || action === 'cup') && S.team.length === 3) {
+    S.team = roster().sort((a,b)=>b.rating-a.rating).slice(0,7).map(p=>p.id);
+  } else if ((action === 'play' || action === 'cup') && S.team.length >= 3) {
     const choice = fieldValue('opponent');
     const tier = choice === 'random' ? Math.floor(Math.random()*3) : Number(choice);
     game = {plan:fieldValue("plan"), follow:true, turn:0, home:0, away:0, rival:rivals[tier], rating:[2000,4500,7000][tier], log:[], speed:1, squad:lineup(), kit:kits[pass.kit][1]};
@@ -96,7 +96,7 @@ function syncNumbers() {
   const used = new Set();
   for (const id of S.team) {
     let num = identity.numbers[id];
-    if (!num || used.has(num)) num = [9,10,7].find(n => !used.has(n));
+    if (!num || used.has(num)) num = [9,10,7,8,4,5,1].find(n => !used.has(n));
     used.add(num);
     identity.numbers[id] = num;
   }

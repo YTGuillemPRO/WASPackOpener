@@ -14,7 +14,7 @@ function cupPanel(){
   return `<section class="cupPanel"><small>⚡ KNOCKOUT · ${cup.titles} TITLES</small><h2>Legends Cup</h2>
     <div class="fixtures">${cupFixtures.map(([round,name,rating],i)=>`<div class="${i===cup.round?'nextUp':''}"><small>${round}</small><b>${name}</b>${i<cup.round?'✓ Won':rating.toLocaleString('en-US')+' OVR'}</div>`).join('')}</div>
     <p>Win all three for 2,500 bonus coins, 150 XP and the 🏆 badge.<br>Draws go to penalties. A loss restarts the cup.</p>
-    <button class="btn" data-action="cup" ${S.team.length===3?'':'disabled'}>Play ${stage.toLowerCase()}</button></section>`;
+    <button class="btn" data-action="cup" ${S.team.length>=3?'':'disabled'}>Play ${stage.toLowerCase()}</button></section>`;
 }
 function settleCup(g,result){
   if(result!=='win'){

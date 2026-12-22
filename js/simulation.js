@@ -1,7 +1,7 @@
 // Each possession has a buildup, pass, run, shot and replay hold.
 function possession(g) {
   const home = g.turn % 2 === 0;
-  const striker = Math.floor(g.turn / 2);
+  const striker = Math.floor(g.turn / 2) % (g.squad.length-1);
   const rating = strength(g.squad);
   const power = home ? (rating + g.squad[striker].rating) / 2 : rating;
   const edge = (power - g.rating) / (power + g.rating);
@@ -149,12 +149,14 @@ function createPitch(field,g) {
   }
   const ball = new T.Mesh(new T.SphereGeometry(.34,14,10),new T.MeshLambertMaterial({color:0xffffff}));
   world.add(ball);
-  const actors = [...g.squad.map(p=>p.name),'Ace','Kai','Rio'].map((name,i)=>{
-    const color = i<3 ? g.kit : (g.kit==='#ff306d'?'#2840ce':'#ed2352');
-    const number = i<3 ? identity.numbers[g.squad[i].id] : [11,8,1][i-3];
-    const isCaptain = i<3 && g.squad[i].id === captain();
+  const size = g.squad.length;
+  const opponents = ['Ace','Kai','Rio','Sol','Max','Leo','Sky'].slice(0,size);
+  const actors = [...g.squad.map(p=>p.name),...opponents].map((name,i)=>{
+    const color = i<size ? g.kit : (g.kit==='#ff306d'?'#2840ce':'#ed2352');
+    const number = i<size ? identity.numbers[g.squad[i].id] : [11,8,9,6,4,2,1][i-size];
+    const isCaptain = i<size && g.squad[i].id === captain();
     const a = createAvatar(color,`${isCaptain?"© ":""}${number} · ${name}`,field);
-    a.group.scale.setScalar(.78);
+    a.group.scale.setScalar(size > 5 ? .66 : .78);
     if (isCaptain) {
       const band = new T.Mesh(cube,new T.MeshBasicMaterial({color:0xffdf42}));
       band.scale.set(.34,.22,.34);
@@ -164,7 +166,7 @@ function createPitch(field,g) {
     a.hair.material.color.setHex([0x302320,0x975622,0x101219][i%3]);
     a.legL.material.color.setHex(0x192145);
     wearJersey(a,color,number);
-    if(i<3) dressAvatar(a,wardrobe.look);
+    if(i<size) dressAvatar(a,wardrobe.look);
     a.label.style.borderBottom=`2px solid ${color}`;
     a.shadow = box(0,.03,0,1.35,.015,.54,0x105239);
     world.add(a.group);
@@ -183,7 +185,9 @@ function createPitch(field,g) {
     const origin=[-5+run*5,side*(cross?6:3)];
     const target=[-1+run*9,-side*spread];
     const keeper=[11.9,side*(goal?-1.8:2)*shot];
-    const spots=[target,origin,[-11,0], [5+run*4,side*3], [2+run*4,-side*5.7],keeper];
+    const spots=[target,origin,[-11,0], [5+run*4,side*3], [2+run*4,-side*5.7],keeper,
+      [-7+run*3,-side*6],[-8+run*3,side*5],[-6+run*4,0],[-2+run*5,-side*7.6],
+      [7+run*3,-side*1.4],[6+run*4,side*6],[3+run*3,0],[1+run*2,side*7.6]];
     const passTime=clamp((t-.16)/.23);
     const mix=T.MathUtils.lerp;
     const x=mix(origin[0],target[0],passTime)+.65;
@@ -195,8 +199,11 @@ function createPitch(field,g) {
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
     actors.forEach((a,i)=>{
-      const attacking = (i<3)===home;
-      const role = attacking ? (i%3+3-striker)%3 : 3+i%3;
+      const attacking = (i<size)===home;
+      const slot = i % size;
+      const fieldIndex = (slot + size-1 - (attacking ? striker : 0)) % (size-1);
+      const role = slot===size-1 ? (attacking ? 2 : 5)
+        : fieldIndex<2 ? fieldIndex+(attacking ? 0 : 3) : fieldIndex+(attacking ? 4 : 8);
       const [x,z]=spots[role];
       const step = role!==2 && role!==5 && run<1 ? Math.sin(t*55):0;
       a.group.position.set(dir*x,.1*Math.abs(step),z);

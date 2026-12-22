@@ -1,7 +1,8 @@
 const LS_KEY = 'was_opener_save_v2';
 
 const defaultState = {
-  coins: 10000,
+  coins: 500,
+  starterPack: true,
   club: [],
   loggedIn: false,
   userName: ''
@@ -12,6 +13,8 @@ try {
   const stored = JSON.parse(localStorage.getItem(LS_KEY));
   if (Array.isArray(stored?.club) && Number.isFinite(stored.coins)) S = stored;
 } catch { showToast('Could not load saved progress'); }
+
+const firstVisit = S === defaultState;
 
 function save() {
   try { localStorage.setItem(LS_KEY, JSON.stringify(S)); return true; }

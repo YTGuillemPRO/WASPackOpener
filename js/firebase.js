@@ -123,3 +123,50 @@ auth.onAuthStateChanged(user => {
   save();
 });
 }
+
+// Explicit, device-to-device transfer. Never load remote HTML or account permissions.
+const cloudBackupEnabled = false; // Enable only after testing private RTDB rules.
+if (db && cloudBackupEnabled) {
+  document.getElementById("cloudClub").hidden = false;
+  const box = document.getElementById('cloudBox');
+  const status = document.getElementById('cloudStatus');
+  const upload = document.getElementById('cloudSave');
+  const restore = document.getElementById('cloudLoad');
+  document.getElementById('cloudClub').onclick = () => {
+    status.textContent = '';
+    box.showModal();
+  };
+  async function transfer(write) {
+    const user = currentUser;
+    if (!user || game) return status.textContent = 'Sign in and finish your match first.';
+    const ref = db.ref(`clubBackups/${user.uid}`);
+    upload.disabled = restore.disabled = true;
+    status.textContent = 'Connecting…';
+    try {
+      if (write) {
+        status.textContent = '';
+        if (!confirm('Replace this account’s cloud backup with the current device club?')) return;
+        await ref.set(JSON.stringify({cards:S.club.map(p=>p.id), coins:S.coins, team:S.team, favorites:[...favorites]}));
+        status.textContent = 'Club uploaded.';
+        return;
+      }
+      const raw = (await ref.once('value')).val();
+      if (currentUser !== user || !box.open || game) return;
+      if (!raw) return status.textContent = 'No backup found.';
+      const data = JSON.parse(raw);
+      const catalog = new Map(PLAYERS.map(p=>[p.id,p]));
+      if (![data.cards,data.team,data.favorites].every(ids=>Array.isArray(ids) && ids.every(id=>catalog.has(id))) ||
+          !Number.isSafeInteger(data.coins) || data.coins<0 || data.team.length>7 ||
+          new Set(data.team).size!==data.team.length || !data.team.every(id=>data.cards.includes(id))) throw Error();
+      status.textContent = '';
+      if (!confirm(`Replace local club with ${data.cards.length} cards and ${data.coins} coins?`)) return;
+      const next = {...S, club:data.cards.map(id=>catalog.get(id)), team:data.team, coins:data.coins, favorites:data.favorites, starterPack:false};
+      localStorage.setItem(LS_KEY, JSON.stringify(next));
+      location.reload();
+    } catch {
+      status.textContent = 'Transfer failed. Check your connection and Firebase backup permissions.';
+    } finally { upload.disabled = restore.disabled = false; }
+  }
+  upload.onclick = () => transfer(true);
+  restore.onclick = () => transfer(false);
+}
