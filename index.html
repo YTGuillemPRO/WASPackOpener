@@ -248,7 +248,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
     </div>
     <dialog id="wardrobe">
       <button class="btn ghost sm" onclick="this.parentElement.close()">Close</button>
-      <h2>Avatar shop</h2><div class="strategy" id="gearTabs"></div>
+      <h2>Avatar shop</h2><button class="btn ghost sm" id="equipLight">⚡ Equip my LIGHT gear</button><div class="strategy" id="gearTabs"></div>
       <div id="fittingRoom"><div><div id="fitting">Loading…</div><small>Drag to rotate</small></div><div id="gearRack"></div></div>
       <p id="gearPrice"></p><button class="btn" id="buyGear"></button>
     </dialog>
@@ -256,12 +256,12 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
       <small id="giftMode"></small><h2 id="giftHeading">Gift station</h2>
       <label>Recipient <select id="recipient"></select></label>
       <div class="strategy" id="giftTabs">
-        <button class="btn ghost" data-kind="kit">Jerseys</button>
+        <button class="btn ghost" data-kind="kit">Jerseys & gear</button>
         <button class="btn ghost" data-kind="coins">Coins</button>
         <button class="btn ghost" data-kind="xp">Pass XP</button>
       </div>
       <small id="giftSummary"></small>
-      <input id="giftFilter" type="search" placeholder="Find a jersey…" aria-label="Find a jersey">
+      <input id="giftFilter" type="search" placeholder="Find a jersey or accessory…" aria-label="Find a jersey or accessory">
       <div id="giftChoices"></div>
       <p id="grantStatus" role="status"></p>
       <button class="btn ghost" id="giftClose">Cancel</button>
@@ -310,18 +310,18 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <script src="js/state.js?v=seven1"></script>
 <script src="js/servers.js?v=peers1"></script>
 <script src="js/island.js?v=cc001"></script>
-<script src="js/lobby3d.js?v=peers1"></script>
-<script src="js/wardrobe.js?v=peers1"></script>
+<script src="js/lobby3d.js?v=bundle1"></script>
+<script src="js/wardrobe.js?v=bundle1"></script>
 <script src="js/jerseys.js?v=cc001"></script>
 <script src="js/legends.js?v=winter3"></script>
 <script src="js/quests.js?v=winter3"></script>
 <script src="js/pass.js?v=cc001"></script>
-<script src="js/customs.js?v=gifts15"></script>
+<script src="js/customs.js?v=bundle1"></script>
 <script src="js/duels.js?v=winter3"></script>
 <script src="js/arcade.js?v=winter3"></script>
 <script src="js/team.js?v=seven1"></script>
 <script src="js/cup.js?v=seven1"></script>
-<script src="js/simulation.js?v=seven1"></script>
+<script src="js/simulation.js?v=bundle1"></script>
 <script src="js/ui.js?v=immersive1"></script>
 <script src="js/trading.js?v=winter3"></script>
 <script src="js/social.js?v=winter3"></script>
