@@ -4,7 +4,12 @@ const islandServers = [
   {name:'Midnight City',colors:['#030521','#0e1255','#352284','#b150bf','#182756'],sea:0x152968},
   {name:'Aurora Shores',colors:['#071436','#114687','#12bdb0','#aaefec','#197da7'],sea:0x097c92}
 ];
-let activeServer=0, serverCounts=null;
+let activeServer=0, serverCounts=null, directory=[], directoryKey='';
+function clearDirectory(){
+  serverCounts=null;directory=[];directoryKey='';
+  document.getElementById('islandFriends').replaceChildren();
+  if(serverBox.open)renderServers();
+}
 const serverBox=document.getElementById('serverBox');
 const serverName=document.getElementById('serverName');
 serverName.textContent=islandServers[0].name;
@@ -28,7 +33,31 @@ const serverButtons=islandServers.map(({name,colors},i)=>{
   document.getElementById('serverList').append(button);return button;
 });
 function renderServers(){
-  document.getElementById('serverNote').textContent=serverCounts?'Public rooms · Join the same room as your friends.':'Local preview · Connect and sign in for live player counts.';
+  const connected=room?.ready && room.active && room.online && !room.error;
+  const action=document.getElementById('networkAction');
+  action.hidden=!!connected;
+  action.textContent=currentUser?'Reconnect':'Sign in';
+  action.disabled=!currentUser && document.getElementById('signInBtn').disabled;
+  document.getElementById('serverNote').textContent=!currentUser?(action.disabled?'Firebase unavailable. Check your connection and reload.':'Sign in with separate accounts to see each other.'):
+    room?.error || (!connected?'Waiting for Firebase…':`Connected as ${currentUser.displayName || 'Player'} · ${islandServers[activeServer].name}`);
+  const next=JSON.stringify([!!connected,activeServer,directory.map(p=>[p.id,p.name,p.index])]);
+  if(next!==directoryKey){
+    directoryKey=next;
+    const list=document.getElementById('islandFriends');
+    list.textContent=!connected?'Not connected':directory.length?'':'No other players online. Use different accounts.';
+    if(connected)for(const {id,name,index} of directory){
+      const b=document.createElement('button');b.className='btn ghost sm';
+      b.textContent=`${name} · ${islandServers[index].name} · ${index===activeServer?'Meet':'Join'}`;
+      b.onclick=()=>{
+        const friend=directory.find(p=>p.id===id);
+        if(!friend || !player || !room?.active || room.duel)return;
+        serverButtons[friend.index].click();
+        island.meet(friend.x,friend.z);
+        publishPlayer(room);
+      };
+      list.append(b);
+    }
+  }
   serverButtons.forEach((button,i)=>{
     button.setAttribute('aria-pressed',String(i===activeServer));
     button.lastElementChild.textContent=(i===activeServer?'✓ Here':'Join')+(serverCounts?` · ${serverCounts[i]} online`:'');
@@ -36,10 +65,12 @@ function renderServers(){
 }
 function serverPeers(all){
   const counts=islandServers.map(()=>0), peers=Object.create(null);
+  directory=[];
   for(const [id,p] of Object.entries(all)){
     if(!Number.isFinite(p?.x)||!Number.isFinite(p.z))continue;
     const index=Number.isInteger(p.server)&&islandServers[p.server]?p.server:0;
     counts[index]++;
+    if(id!==currentUser?.uid)directory.push({id,index,name:String(p.name||'Player').slice(0,24),x:p.x,z:p.z});
     if(index===activeServer)peers[id]=p;
   }
   serverCounts=room?.online?counts:null;
@@ -47,3 +78,7 @@ function serverPeers(all){
   return peers;
 }
 document.getElementById('serverMenu').onclick=()=>{renderServers();serverBox.showModal();};
+document.getElementById('networkAction').onclick=()=>{
+  if(!currentUser){serverBox.close();document.getElementById('signInBtn').click();return;}
+  leaveLobby();syncLobby();renderServers();
+};

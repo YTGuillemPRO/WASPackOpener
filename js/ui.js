@@ -320,3 +320,44 @@ function recycle(i) {
   renderCoins();
   renderClub();
 }
+
+// Keep the renderer mounted while switching between the world and its HUD.
+(() => {
+  const el=id=>document.getElementById(id);
+  const tools=el('islandTools'), people=el('islandPeople'), play=el('islandPlay');
+  people.append(el('tradePanel'),el('duelHub'),el('islandSettings'));
+  play.append(el('eventBar'),el('cabinetMenu'),el('legendGamesTitle'),el('extraGames'));
+  const openTools=social=>{
+    people.hidden=!social;
+    play.hidden=social;
+    el('islandHeading').textContent=social?'Social & settings':'Island games';
+    tools.showModal();
+    tools.scrollTop=0;
+  };
+  el('islandGames').onclick=()=>openTools(false);
+  el('islandSocial').onclick=()=>openTools(true);
+  el('islandShop').onclick=()=>el('openWardrobe').click();
+  tools.addEventListener('click',e=>{
+    if(e.target.closest('#cabinetMenu button,#extraGames button,#challengers button,#islandSettings button')) tools.close();
+  });
+  let previous='packs',expanded=false;
+  const expand=el('expandIsland');
+  expand.hidden=!document.fullscreenEnabled;
+  expand.onclick=async()=>{
+    try {
+      if(document.fullscreenElement)await document.exitFullscreen();
+      else {await document.documentElement.requestFullscreen();expanded=true;}
+    }catch{showToast('Fullscreen is unavailable in this browser.');}
+  };
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)expanded=false;});
+  el('nav').addEventListener('click',e=>{
+    const view=e.target.closest('button')?.dataset.v;
+    if(!view)return;
+    keys={};
+    if(view!=='lobby'){
+      previous=view;
+      if(expanded && document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+    }
+  });
+  el('leaveIsland').onclick=()=>document.querySelector(`#nav [data-v="${previous}"]`).click();
+})();

@@ -64,7 +64,7 @@ function init3DLobby() {
   window.addEventListener('keydown', (e) => { keys[e.key.toLowerCase()] = true; });
   window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
 
-  player.group.position.set(Math.random()*2-1,0,3);
+  player.group.position.set(Math.random()*8-4,0,Math.random()*4+1);
   syncLobby();
   isLobbyInitialized = true;
   requestAnimationFrame(animate3D);
@@ -229,7 +229,7 @@ function removeAvatar(uid) {
 }
 function leaveLobby() {
   if (!room) return;
-  serverCounts=null;
+  clearDirectory();
   resetDuel();
   const old = room;
   room = null;
@@ -240,6 +240,9 @@ function leaveLobby() {
 }
 function statusLobby() {
   if (!room) return;
+  const connected=room.ready && room.active && room.online && !room.error;
+  document.getElementById('networkState').textContent=room.error?'Sync error':connected?`${1+Object.keys(otherPlayers).length} online`:room.online?'Connecting…':'Offline';
+  if(serverBox.open)renderServers();
   const names = Object.values(otherPlayers).map(a => a.label.textContent);
   presence.textContent = room.error || (!room.ready ? 'Connecting…' :
     `Online · ${names.length+1} players · ${[player.label.textContent, ...names].join(' • ')}`);
@@ -256,18 +259,19 @@ function publishPlayer(session) {
   if (key === session.last) return;
   session.last = key;
   const version = session.version;
-  session.ref.set(info).then(() => {
+  session.ref.set(JSON.parse(key)).then(() => {
     if (session === room && version === session.version) {
       session.ready = true;
       statusLobby();
     }
-  }).catch(session.fail);
+  }).catch(error=>{if(version===session.version)session.fail(error);});
 }
 function syncLobby() {
   if (!player) return;
   player.name = player.label.textContent = currentUser ? currentUser.displayName || 'Player' : 'You';
   if (!currentUser || !document.querySelector('#v-lobby.on')) {
     leaveLobby();
+    document.getElementById('networkState').textContent='Sign in';
     presence.textContent = 'Sign in to join other players.';
     return;
   }
@@ -279,12 +283,13 @@ function syncLobby() {
   leaveLobby();
   const session = room = {uid, ref:db.ref('lobby/'+uid), list:db.ref('lobby'),
     connected:db.ref('.info/connected'), version:0};
-  session.fail = () => {
+  session.fail = error => {
     if (session !== room) return;
     resetDuel();
-    serverCounts=null;renderServers();
-    session.active = false;
-    session.error = 'Multiplayer sync failed. Check your connection and Firebase permissions.';
+    clearDirectory();
+    session.version++;
+    session.ready=session.active = false;
+    session.error = /permission/i.test(error?.code || error?.message || '') ? 'Firebase denied lobby access. Check the lobby rules.' : 'Multiplayer sync failed. Try reconnecting.';
     statusLobby();
   };
   session.connect = async snap => {
@@ -294,17 +299,17 @@ function syncLobby() {
     session.online = snap.val() === true;
     session.last = null;
     statusLobby();
-    if (!session.online) {serverCounts=null;renderServers();return resetDuel();}
+    if (!session.online) {clearDirectory();Object.keys(otherPlayers).forEach(removeAvatar);return resetDuel();}
     session.error = null;
     try {
       await session.ref.onDisconnect().remove();
       if (session !== room || version !== session.version) return;
       session.active = true;
       publishPlayer(session);
-    } catch { session.fail(); }
+    } catch (error) { if(version===session.version)session.fail(error); }
   };
   session.receive = snap => {
-    if (session !== room) return;
+    if (session !== room || session.error) return;
     const players = serverPeers(snap.val() || {});
     for (const [id,p] of Object.entries(players)) {
       if (id === uid || !Number.isFinite(p?.x) || !Number.isFinite(p.z)) continue;
