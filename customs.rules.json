@@ -16,7 +16,7 @@
       ".read": "auth != null",
       "$uid": {
         "$kit": {
-          ".write": "auth != null && root.child('lobby').child($uid).exists() && !data.exists() && newData.val() === true && ((auth.uid === '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1' && $kit.matches(/^(nova|crown|cherry|mint|plasma|sunburst|champion|inferno|orca|sakura|venom|orbit|supernova|aurora)$/)) || ((auth.uid === '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1' || auth.uid === 'T8OPflFXqoXoKzG6UFcccDPy8e22') && $kit === 'lightFan' && $uid !== 'T8OPflFXqoXoKzG6UFcccDPy8e22'))"
+          ".write": "auth != null && root.child('lobby').child($uid).exists() && !data.exists() && newData.val() === true && ((auth.uid === '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1' && $kit.matches(/^(nova|crown|cherry|mint|plasma|sunburst|champion|inferno|orca|sakura|venom|orbit|supernova|aurora)$/)) || ((auth.uid === '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1' || auth.uid === 'T8OPflFXqoXoKzG6UFcccDPy8e22') && $kit.matches(/^(lightFan|lightBoots|lightSocks|lightHair|lightHat|lightGlasses|lightWings|lightAura|lightTrail)$/) && $uid !== 'T8OPflFXqoXoKzG6UFcccDPy8e22'))"
         }
       }
     },

@@ -4,7 +4,7 @@ const lightUid = 'T8OPflFXqoXoKzG6UFcccDPy8e22';
 const canOpenGifts = uid => uid===giftAdminUid || uid===lightUid;
 const giftTypes = {nova:6, crown:7, lightFan:15};
 const giftCatalog = {...giftTypes,cherry:1,mint:2,plasma:3,sunburst:4,champion:5,inferno:8,orca:9,sakura:10,venom:11,orbit:12,supernova:13,aurora:14};
-const giftName = key => key==='lightFan'?'LIGHT · Fan jersey':kits[giftCatalog[key]][0];
+const giftName = key => lightGear[key]?`LIGHT · ${lightGear[key][1]}`:key==='lightFan'?'LIGHT · Fan jersey':kits[giftCatalog[key]][0];
 const adminOpen = document.getElementById('adminOpen');
 const adminDialog = document.getElementById('adminDialog');
 const recipients = document.getElementById('recipient');
@@ -18,12 +18,15 @@ function paintCustomBadge(avatar, uid) {
   const count = Object.keys(giftTypes).filter(k => gifts?.[k] === true).length;
   avatar.label.classList.toggle('lightCreator',uid===lightUid);
   if(uid===lightUid) avatar.label.dataset.custom='⚡ LIGHT · CC #001';
-  else if(gifts?.lightFan===true) avatar.label.dataset.custom='⚡ LIGHT FAN';
+  else if(gifts?.lightFan===true || Object.keys(lightGear).some(key=>gifts?.[key]===true)) avatar.label.dataset.custom='⚡ LIGHT FAN';
   else if (count) avatar.label.dataset.custom = count === 2 ? '♛ CUSTOMS ×2' : '◆ CUSTOM';
   else delete avatar.label.dataset.custom;
 }
 function updateCustomOwners(all) {
   customOwners = all;
+  if(player) dressAvatar(player,verifiedLook(wardrobe.look,currentUser?.uid));
+  for(const [id,a] of Object.entries(otherPlayers))dressAvatar(a,verifiedLook(a.remoteLook||{},id));
+  if(locker.open)showGear(category);
   if(adminDialog.open && !recipients.disabled) refreshGift();
   paintCustomBadge(player,currentUser?.uid);
   for (const [uid, avatar] of Object.entries(otherPlayers)) paintCustomBadge(avatar,uid);
@@ -141,15 +144,16 @@ function bindCustoms(user) {
     if (currentUser !== user) return;
     const all=snapshot.val() || {};
     all[lightUid]={...all[lightUid],lightFan:true};
+    for(const key of Object.keys(lightGear))all[lightUid][key]=true;
     updateCustomOwners(all);
     giftInventory=Object.keys(giftCatalog).filter(k=>all[user.uid]?.[k]===true).map(k=>giftCatalog[k]);
     if(previous) {
       for(const uid of [user.uid,...Object.keys(otherPlayers)]) {
-        for(const [key,i] of Object.entries(giftCatalog)) {
+        for(const key of [...Object.keys(giftCatalog),...Object.keys(lightGear)]) {
           if(!all[uid]?.[key] || previous[uid]?.[key]) continue;
           const self=uid===user.uid;
           blueBurst(self?player:otherPlayers[uid]);
-          if(self) showToast(`Gift received: ${kits[i][0]}! Equip it in Jersey shop.`);
+          if(self) showToast(`Gift received: ${giftName(key)}! Equip in ${lightGear[key]?'Avatar shop':'Jersey shop'}.`);
         }
       }
     }
@@ -187,14 +191,18 @@ function chooseKind(next){
   giftChoices.replaceChildren();
   document.getElementById('giftFilter').hidden=kind!=='kit' || currentUser?.uid===lightUid;
   document.getElementById('giftFilter').value='';
-  const options=currentUser?.uid===lightUid?['lightFan']:kind==='kit'?Object.keys(giftCatalog):amounts[kind];
+  const options=kind==='kit'?[...(currentUser?.uid===lightUid?['lightFan']:Object.keys(giftCatalog)),...Object.keys(lightGear)]:amounts[kind];
   for(const value of options){
     const button=document.createElement('button');
     button.className='btn ghost';
     if(kind==='kit'){
-      const [,color]=kits[giftCatalog[value]];
+
       button.dataset.kit=value;
-      button.append(jerseyCanvas(color),giftName(value));
+      if(lightGear[value]){
+        const slot=document.createElement('strong');
+        slot.textContent='⚡ '+lightGear[value][0];slot.style.color='#ffda74';
+        button.append(slot,giftName(value));
+      }else button.append(jerseyCanvas(kits[giftCatalog[value]][1]),giftName(value));
     } else {
       button.textContent=kind==='coins'?`🪙 ${value}`:`✦ ${value} XP`;
     }
@@ -213,11 +221,11 @@ function refreshGift(){
   const uid=recipients.value;
   if(!giftChoices.querySelector('button:not([hidden])')){grant.disabled=true;return;}
   const owned=kind==='kit' && customOwners[uid]?.[selection]===true;
-  document.getElementById('giftSummary').textContent=uid?`${Object.keys(giftCatalog).filter(key=>customOwners[uid]?.[key]===true).length} / 15 jerseys registered · ${uid.slice(-6)}`:'';
+  document.getElementById('giftSummary').textContent=uid?`${Object.keys(giftCatalog).filter(key=>customOwners[uid]?.[key]===true).length} / 15 jerseys · ${Object.keys(lightGear).filter(key=>customOwners[uid]?.[key]===true).length} / 8 accessories · ${uid.slice(-6)}`:'';
   const online=room?.ready && room.active && (uid===currentUser?.uid || otherPlayers[uid]);
   grant.disabled=!!owned || !online;
   const label=kind==='kit'?giftName(selection):`${selection} ${kind==='xp'?'XP':'coins'}`;
-  grantStatus.textContent=!uid?'Waiting for another player in this room.':!online?'Player unavailable. Reopen the panel to refresh.':owned?'This player already owns this jersey.':`${label} → ${recipients.selectedOptions[0].textContent} · ${selection==="lightFan"?"Includes LIGHT FAN badge, not creator access.":"Gifts are permanent."}`;
+  grantStatus.textContent=!uid?'Waiting for another player in this room.':!online?'Player unavailable. Reopen the panel to refresh.':owned?'This player already owns this item.':`${label} → ${recipients.selectedOptions[0].textContent} · ${(selection==="lightFan" || lightGear[selection])?"Includes LIGHT FAN badge, not creator access.":"Gifts are permanent."}`;
   grant.textContent=owned?'Already owned':'Send gift';
   for(const button of giftChoices.children){
     button.classList.toggle('owned',kind==='kit' && customOwners[uid]?.[button.dataset.kit]===true);
@@ -228,7 +236,7 @@ document.getElementById('giftFilter').oninput=e=>{
   for(const button of giftChoices.children)button.hidden=!button.textContent.toLowerCase().includes(q);
   const first=giftChoices.querySelector('button:not([hidden])');
   if(first)first.click();
-  else {grant.disabled=true;grantStatus.textContent='No matching jerseys.';}
+  else {grant.disabled=true;grantStatus.textContent='No matching gifts.';}
 };
 recipients.onchange=refreshGift;
 adminOpen.onclick=()=>{
@@ -258,7 +266,7 @@ grant.onclick=async()=>{
   if(!canOpenGifts(currentUser?.uid) || adminOpen.hidden || !room?.ready || grant.disabled) return;
   const avatar=uid===currentUser.uid?player:otherPlayers[uid];
   if(!avatar){grantStatus.textContent='Player left the arcade.';return;}
-  if(currentUser.uid===lightUid && (kind!=='kit' || selection!=='lightFan' || uid===lightUid))return;
+  if(currentUser.uid===lightUid && (kind!=='kit' || (selection!=='lightFan' && !Object.hasOwn(lightGear,selection)) || uid===lightUid))return;
   if(!confirm(`Send ${label} to ${recipients.selectedOptions[0].textContent}?`)) return;
   const controls=adminDialog.querySelectorAll('button:not(#grant):not(#giftClose),select');
   for(const el of controls)el.disabled=true;

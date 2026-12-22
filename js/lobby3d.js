@@ -55,7 +55,7 @@ function init3DLobby() {
     island.interact();
   });
   wearJersey(player,kits[pass.kit][1]);
-  dressAvatar(player,wardrobe.look);
+  dressAvatar(player,verifiedLook(wardrobe.look,currentUser?.uid));
   paintCustomBadge(player,currentUser?.uid);
   player.label.classList.add('profileLink');
   player.label.onclick=()=>profileOf();
@@ -249,7 +249,7 @@ function statusLobby() {
 }
 function publishPlayer(session) {
   const {x,z} = player.group.position;
-  const info = {x,z,server:activeServer,facing:player.group.rotation.y,look:wardrobe.look,color:kits[pass.kit][1],name:player.label.textContent};
+  const info = {x,z,server:activeServer,facing:player.group.rotation.y,look:verifiedLook(wardrobe.look,currentUser?.uid),color:kits[pass.kit][1],name:player.label.textContent};
   if(!session.profile || Date.now()-session.profileAt>3000){session.profile=publicStats();session.profileAt=Date.now();}
   info.profile=session.profile;
   Object.assign(info,tradePresence());
@@ -324,7 +324,8 @@ function syncLobby() {
       const avatar = otherPlayers[id];
       if (avatar.name !== name) { avatar.name=name; avatar.label.textContent=name; }
       wearJersey(avatar,kits.find(k=>k[1]===p.color)?.[1] || '#00bfff');
-      dressAvatar(avatar,p.look || {});
+      avatar.remoteLook=p.look || {};
+      dressAvatar(avatar,verifiedLook(avatar.remoteLook,id));
       avatar.move=p.move;
       if(!avatar.acting && Number.isFinite(p.facing))avatar.group.rotation.y=p.facing;
       avatar.group.position.set(p.x,0,p.z);

@@ -166,7 +166,7 @@ function createPitch(field,g) {
     a.hair.material.color.setHex([0x302320,0x975622,0x101219][i%3]);
     a.legL.material.color.setHex(0x192145);
     wearJersey(a,color,number);
-    if(i<size) dressAvatar(a,wardrobe.look);
+    if(i<size) dressAvatar(a,verifiedLook(wardrobe.look,currentUser?.uid));
     a.label.style.borderBottom=`2px solid ${color}`;
     a.shadow = box(0,.03,0,1.35,.015,.54,0x105239);
     world.add(a.group);
