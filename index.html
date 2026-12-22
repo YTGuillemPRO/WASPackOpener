@@ -84,6 +84,9 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 #tourStep,#cloudStatus{color:#85ffdc} #cloudClub[hidden],#starterPack[hidden]{display:none}
 @media(min-width:850px){#teamPanel .lineup{grid-template-columns:repeat(7,minmax(0,1fr))}}
 </style>
+<style>
+#floor .npc-label[data-custom]::before{content:attr(data-custom);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);padding:3px 9px;border:1px solid #8dfaff;border-radius:12px;color:#fff;background:linear-gradient(110deg,#0954b6,#37208c);font:900 10px Arial;letter-spacing:1px;box-shadow:0 0 10px #18caff82;pointer-events:none}
+</style>
 </head>
 <body>
 
@@ -271,13 +274,13 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <script defer src="js/firebase.js?v=seven1"></script>
 <script src="js/data.js?v=classic1"></script>
 <script src="js/state.js?v=seven1"></script>
-<script src="js/lobby3d.js?v=winter3"></script>
-<script src="js/wardrobe.js?v=winter3"></script>
+<script src="js/lobby3d.js?v=badges1"></script>
+<script src="js/wardrobe.js?v=badges1"></script>
 <script src="js/jerseys.js?v=winter3"></script>
 <script src="js/legends.js?v=winter3"></script>
 <script src="js/quests.js?v=winter3"></script>
 <script src="js/pass.js?v=winter3"></script>
-<script src="js/customs.js?v=winter3"></script>
+<script src="js/customs.js?v=rules2"></script>
 <script src="js/duels.js?v=winter3"></script>
 <script src="js/arcade.js?v=winter3"></script>
 <script src="js/team.js?v=seven1"></script>

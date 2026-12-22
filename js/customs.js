@@ -1,5 +1,5 @@
-// Enable only after deploying the Firebase rules and assigning the admin UID.
-const customGiftsEnabled = false;
+// UI hint only. Realtime Database rules enforce every grant independently.
+const giftAdminUid = '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1';
 const giftTypes = {nova:6, crown:7};
 const adminOpen = document.getElementById('adminOpen');
 const adminDialog = document.getElementById('adminDialog');
@@ -8,6 +8,19 @@ const demoReset = document.getElementById('demoReset');
 const grant = document.getElementById('grant');
 const grantStatus = document.getElementById('grantStatus');
 let giftInventory = [];
+let customOwners = {};
+function paintCustomBadge(avatar, uid) {
+  if (!avatar) return;
+  const gifts = uid && customOwners[uid];
+  const count = Object.keys(giftTypes).filter(k => gifts?.[k] === true).length;
+  if (count) avatar.label.dataset.custom = count === 2 ? '♛ CUSTOMS ×2' : '◆ CUSTOM';
+  else delete avatar.label.dataset.custom;
+}
+function updateCustomOwners(all) {
+  customOwners = all;
+  paintCustomBadge(player,currentUser?.uid);
+  for (const [uid, avatar] of Object.entries(otherPlayers)) paintCustomBadge(avatar,uid);
+}
 let unbindGifts = () => {};
 function availableKits() {
   return [...pass.owned.filter(i=>!Object.values(giftTypes).includes(i)), ...giftInventory];
@@ -105,18 +118,22 @@ function bindCustoms(user) {
   if(!demoMode) adminDialog.close();
   giftInventory=[];
   if(Object.values(giftTypes).includes(pass.kit)){ pass.kit=0; wearJersey(player,kits[0][1]); }
-  if (!user || !customGiftsEnabled) return;
-  const role=db.ref('admins/'+user.uid);
+  updateCustomOwners({});
+  if (!user) return;
+  const role=db.ref('giftAccess');
   const gifts=db.ref('customGifts');
   const rewards=db.ref('arcadeRewards/'+user.uid);
   let previous=null;
-  function onRole(snapshot){
-    adminOpen.hidden=snapshot.val()!==true;
+  function onRole(){
+    if (currentUser !== user) return;
+    adminOpen.hidden=user.uid !== giftAdminUid;
     if(adminOpen.hidden) adminDialog.close();
   }
   function receive(snapshot){
+    if (currentUser !== user) return;
     const all=snapshot.val() || {};
-    giftInventory=Object.keys(giftTypes).filter(k=>all[user.uid]?.[k]).map(k=>giftTypes[k]);
+    updateCustomOwners(all);
+    giftInventory=Object.keys(giftTypes).filter(k=>all[user.uid]?.[k]===true).map(k=>giftTypes[k]);
     if(previous) {
       for(const uid of [user.uid,...Object.keys(otherPlayers)]) {
         for(const [key,i] of Object.entries(giftTypes)) {
@@ -142,9 +159,14 @@ function bindCustoms(user) {
       showToast(`Received +${reward.amount} ${reward.kind}!`);
     } catch {showToast('Reward pending. Reconnect to retry.');}
   }
-  rewards.on('child_added',collect);
-  role.on('value',onRole,()=>{adminOpen.hidden=true;adminDialog.close();});
-  gifts.on('value',receive,()=>{giftInventory=[];});
+  gifts.on('value',receive,()=>{giftInventory=[];updateCustomOwners({});});
+  rewards.on('child_added',collect,()=>showToast('Arcade rewards unavailable. Check Firebase rules.'));
+  // A successful read of this private path requires no stored role record.
+  if(user.uid===giftAdminUid) role.on('value',onRole,()=>{
+    adminOpen.hidden=true;
+    if(!demoMode) adminDialog.close();
+    showToast('Admin access denied. Check Firebase rules.');
+  });
   unbindGifts=()=>{rewards.off('child_added',collect);role.off('value',onRole);gifts.off('value',receive);};
 }
 const amounts={coins:[250,500,1000,2500],xp:[50,100,250,500]};
@@ -201,12 +223,13 @@ grant.onclick=async()=>{
   if(demoMode){
     if(kind==='kit'){
       wearJersey(player,kits[giftTypes[selection]][1]);
+      player.label.dataset.custom='◆ CUSTOM · DEMO';
       demoReset.hidden=false;
     }
     revealGift(player,`Demo · ${label}`);
     return;
   }
-  if(!customGiftsEnabled || adminOpen.hidden || !room?.ready || grant.disabled) return;
+  if(currentUser?.uid!==giftAdminUid || adminOpen.hidden || !room?.ready || grant.disabled) return;
   const avatar=uid===currentUser.uid?player:otherPlayers[uid];
   if(!avatar){grantStatus.textContent='Player left the arcade.';return;}
   if(!confirm(`Send ${label} to ${recipients.selectedOptions[0].textContent}?`)) return;
@@ -224,6 +247,7 @@ grant.onclick=async()=>{
   finally {grant.disabled=false;}
 };
 demoReset.onclick=()=>{
+  paintCustomBadge(player,currentUser?.uid);
   wearJersey(player,kits[pass.kit][1]);
   demoReset.hidden=true;
   showToast('Original jersey restored');

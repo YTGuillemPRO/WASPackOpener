@@ -58,6 +58,7 @@ function init3DLobby() {
   });
   wearJersey(player,kits[pass.kit][1]);
   dressAvatar(player,wardrobe.look);
+  paintCustomBadge(player,currentUser?.uid);
   player.label.classList.add('profileLink');
   player.label.onclick=()=>profileOf();
   scene.add(player.group);
@@ -110,7 +111,19 @@ function buildArcade() {
       block(x+dx,.02,-5,.07,.04,4,tone);
     }
     block(x,.02,-3,3.9,.04,.08,tone);
-    for (const dx of [-.75,0,.75]) block(x+dx,2.56,-7.7,.36,.14,.28,tone);
+    // Recessed controls and lit coin return.
+    block(x,2.55,-7.69,3.72,.09,.56,0x181634);
+    block(x-1.12,2.78,-7.62,.085,.42,.085,0xb8d1ef);
+    const stick = new THREE.Mesh(new THREE.IcosahedronGeometry(.17,1),new THREE.MeshLambertMaterial({color:tone}));
+    stick.position.set(x-1.12,3,-7.62);scene.add(stick);
+    for (const dx of [.36,.84,1.32]) block(x+dx,2.64,-7.6,.31,.12,.26,dx===.84?0xffffff:tone);
+    if (legends.quality !== 'Low') {
+      block(x,.28,-7.36,3.7,.06,.12,tone);
+      for (const side of [-1,1]) {
+        block(x+side*1.89,4,-7.8,.095,2.65,.18,0x090e23);
+        for(let j=0;j<3;j++) block(x+side*1.25,.82+j*.15,-7.37,.68,.055,.09,0x49527c);
+      }
+    }
     block(x,2.5,-9,4,5,2,0x342653);
     block(x,1.2,-7.9,4,2.4,1,0x11132a);
     block(x,2.45,-7.9,4,.1,1,tone);
@@ -121,6 +134,14 @@ function buildArcade() {
     const bg=ctx.createLinearGradient(0,0,0,320);
     bg.addColorStop(0,'#080920'); bg.addColorStop(1,tone+'66');
     ctx.fillStyle=bg;ctx.fillRect(0,0,512,320);
+    ctx.strokeStyle=tone;ctx.lineWidth=2;ctx.globalAlpha=.38;
+    ctx.beginPath();
+    for(let i=-8;i<=8;i++){ctx.moveTo(256+i*9,204);ctx.lineTo(256+i*80,320);}
+    for(const y of [208,218,234,260,300]){ctx.moveTo(0,y);ctx.lineTo(512,y);}
+    ctx.stroke();ctx.globalAlpha=1;
+    ctx.strokeRect(8,8,496,304);
+    ctx.fillStyle=tone;ctx.font='bold 16px monospace';ctx.fillText('WAS // 0'+(faces.length+1),22,36);
+    for(let j=0;j<5;j++)ctx.fillRect(422+j*13,31-j*3,8,6+j*3);
     ctx.fillStyle='#0003';for(let y=0;y<320;y+=6) ctx.fillRect(0,y,512,2);
     ctx.fillStyle=tone;ctx.textAlign='center';ctx.shadowColor=tone;ctx.shadowBlur=18;
     ctx.font='bold 86px sans-serif';ctx.fillText(icon,256,100);
@@ -272,6 +293,7 @@ function syncLobby() {
       const name = String(p.name || 'Player').slice(0,24);
       if (!otherPlayers[id]) {
         otherPlayers[id] = createAvatar(p.color || 0xff0000,name);
+        paintCustomBadge(otherPlayers[id],id);
         otherPlayers[id].label.classList.add('profileLink');
         otherPlayers[id].label.onclick=()=>profileOf(id);
         scene.add(otherPlayers[id].group);
