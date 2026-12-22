@@ -13,7 +13,7 @@ const gear = {
 };
 gear.Trail=[['None','#111',0]];
 const lightGear={
-  lightBoots:['Boots','Lightning boots','#161428'],lightSocks:['Socks','Neon socks','#14132a'],
+  lightBoots:['Boots','Lightning boots','#101cf2'],lightSocks:['Socks','Neon socks','#14132a'],
   lightHair:['Hair','Golden streaks','#352321'],lightHat:['Hats','Wave bucket hat','#101cf2'],
   lightGlasses:['Glasses','Amber shades','#ff8c19'],lightWings:['Back','Storm wings','#ffcb42'],
   lightAura:['Effect','Electric aura','#65edff'],lightTrail:['Trail','Comet trail','#ffcf47']
@@ -23,6 +23,11 @@ gear.Boots.push(['Collector gold','#edc268',null],['Royal sparks','#e5a62e',null
 gear.Hats.push(['Floating crown','#fac338',null,'owner'],['Master halo','#51ffe0',null]);
 gear.Back.push(['Galaxy wings','#af74fc',null,'owner'],['Master wings','#51ffe0',null]);
 gear.Effect.push(['Royal lightning','#b151ff',null,'owner']);
+const popsicleIndex=gear.Boots.push(['Popsicle','#ff84ae',950])-1;
+function bootArt(i){
+  if(gear.Boots[i]?.[3]==='lightBoots')return 'images/light/boots.svg';
+  if(i===popsicleIndex)return 'images/light/popsicle.svg';
+}
 function verifiedLook(look,uid){
   const result={...look};
   for(const slot of Object.keys(gear)){
@@ -125,9 +130,18 @@ function dressAvatar(a,look={}) {
   for(const side of [-1,1]){
     const neon=side<0?'#44eeff':'#ff509b';
     if(custom('Socks'))block(side<0?a.legL:a.legR,neon,0,.01,0,.43,.056,.43);
-    if(custom('Boots')){
+    const art=bootArt(boots);
+    if(art){
       const shoe=side<0?a.shoeL:a.shoeR;
-      for(let j=0;j<3;j++)block(shoe,gold,side*.21,.02,.12-j*.105,.028,.046,.15).rotation.x=j===1?-.65:.55;
+      const pop=boots===popsicleIndex;
+      block(shoe,pop?'#5434ff':'#ff1726',0,.05,.004,.405,.091,.604);
+      const panel=add(shoe,new THREE.PlaneGeometry(.63,.29),white,side*.214,.03,0);
+      panel.rotation.y=side*Math.PI/2;
+      const map=new THREE.TextureLoader().load(art);
+      if(side===1){map.repeat.x=-1;map.offset.x=1;}
+      panel.material.map=map;
+      panel.material.alphaTest=.4;
+      panel.material.side=THREE.DoubleSide;
     }
     if(custom('Back'))for(let j=0;j<3;j++){
       const x=side*(1.3-j*.13),y=1.96-j*.36;
@@ -201,7 +215,8 @@ function showGear(k){
   rack.replaceChildren();
   gear[k].forEach(([name,color,price],i)=>{
     const b=document.createElement('button');b.className='btn ghost';
-    b.innerHTML=`<i style="background:${color}"></i>${name}<small>${ownsGear(k,i)?'Owned':price===null?'Gift only':price+' coins'}</small>`;
+    const art=k==='Boots' && bootArt(i);
+    b.innerHTML=`${art?`<img alt="" style="width:80px;max-width:100%" src="${art}">`:`<i style="background:${color}"></i>`}${name}<small>${ownsGear(k,i)?'Owned':price===null?'Gift only':price+' coins'}</small>`;
     b.onclick=()=>selectGear(i);rack.append(b);
   });
   selectGear(verifiedLook(wardrobe.look,currentUser?.uid)[k]||0);
