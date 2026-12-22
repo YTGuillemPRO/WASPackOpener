@@ -1,6 +1,6 @@
 // Small canvas games share the arcade wallet and a single active animation loop.
 const sports={
-  hoops:['Basketball','Tap to launch when the moving hoop lines up. Score 3 of 6.'],
+  hoops:['Basketball','Tap when the guide turns green. Score 3 of 8.'],
   pens:['Penalty Challenge','Tap the goal away from the moving keeper. Score 4 of 6.'],
   park:['Parkour','Tap or press Space to jump over 8 hurdles.'],
   red:['Red Light, Green Light','Hold to run. Release on amber and stay still on red. Reach the flag in 18s.'],
@@ -82,14 +82,19 @@ function playSport(id){
     rect(0,0,360,300,'#080f26');for(let i=0;i<300;i+=30)rect(0,i,360,1,'#162442');
     let text=`Score ${score}`;
     if(id==='hoops'){
-      target=180+125*Math.sin(time*2.4);
-      rect(target-39,90,78,6,gold);rect(target-33,96,66,32,'#ffffff33');
+      target=180+100*Math.sin(time*1.25);
+      if(!vy){
+        const aligned=Math.abs(100*Math.sin((time+1.43)*1.25))<42;
+        for(let i=114;i<238;i+=13)dot(x,i,3,aligned?'#49ffad':'#8193ba');
+        if(aligned)text+=' · SHOOT!';
+      }
+      rect(target-55,90,110,6,gold);rect(target-49,96,98,32,'#ffffff33');
       if(vy){
         const prev=y;y+=vy*dt;vy+=530*dt;
-        if(prev<90 && y>=90 && Math.abs(target-x)<33)score++;
-        if(y>=260){vy=0;y=256;if(shots===6)return end(score>=3);}
+        if(prev<90 && y>=90 && Math.abs(target-x)<49)score++;
+        if(y>=260){vy=0;y=256;if(shots===8)return end(score>=3);}
       }
-      dot(x,y,15,'#ff923a');rect(x-15,y,30,2,'#703500');text+=` · ${shots}/6`;
+      dot(x,y,15,'#ff923a');rect(x-15,y,30,2,'#703500');text+=` · ${shots}/8`;
     }else if(id==='pens'){
       target=180+114*Math.sin(time*4);
       rect(20,50,320,150,'white');rect(25,55,310,140,'#144952');

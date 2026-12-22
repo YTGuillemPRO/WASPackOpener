@@ -1,6 +1,6 @@
 // UI hint only. Realtime Database rules enforce every grant independently.
 const giftAdminUid = '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1';
-const giftTypes = {nova:6, crown:7};
+const giftTypes = {nova:6, crown:7, light:15};
 const adminOpen = document.getElementById('adminOpen');
 const adminDialog = document.getElementById('adminDialog');
 const recipients = document.getElementById('recipient');
@@ -12,7 +12,9 @@ function paintCustomBadge(avatar, uid) {
   if (!avatar) return;
   const gifts = uid && customOwners[uid];
   const count = Object.keys(giftTypes).filter(k => gifts?.[k] === true).length;
-  if (count) avatar.label.dataset.custom = count === 2 ? '♛ CUSTOMS ×2' : '◆ CUSTOM';
+  avatar.label.classList.toggle('lightCreator',gifts?.light===true);
+  if(gifts?.light===true) avatar.label.dataset.custom='⚡ LIGHT · CC #001';
+  else if (count) avatar.label.dataset.custom = count === 2 ? '♛ CUSTOMS ×2' : '◆ CUSTOM';
   else delete avatar.label.dataset.custom;
 }
 function updateCustomOwners(all) {
@@ -132,6 +134,8 @@ function bindCustoms(user) {
   function receive(snapshot){
     if (currentUser !== user) return;
     const all=snapshot.val() || {};
+    const creator=all.ccLightOwner;
+    if(typeof creator==='string') all[creator]={...all[creator],light:true};
     updateCustomOwners(all);
     giftInventory=Object.keys(giftTypes).filter(k=>all[user.uid]?.[k]===true).map(k=>giftTypes[k]);
     if(previous) {
@@ -199,11 +203,13 @@ for(const tab of document.querySelectorAll('#giftTabs button')) tab.onclick=()=>
 function refreshGift(){
   const uid=recipients.value;
   const owned=kind==='kit' && customOwners[uid]?.[selection]===true;
+  const creatorGift=kind==='kit' && selection==='light';
+  const assigned=creatorGift && !!customOwners.ccLightOwner && !owned;
   const online=room?.ready && room.active && (uid===currentUser?.uid || otherPlayers[uid]);
-  grant.disabled=!!owned || !online;
+  grant.disabled=!!owned || assigned || !online;
   const label=kind==='kit'?kits[giftTypes[selection]][0]:`${selection} ${kind==='xp'?'XP':'coins'}`;
-  grantStatus.textContent=!online?'Player unavailable. Reopen the panel to refresh.':owned?'This player already owns this jersey.':`${label} → ${recipients.selectedOptions[0].textContent} · Gifts are permanent.`;
-  grant.textContent=owned?'Already owned':'Send gift';
+  grantStatus.textContent=assigned?'LIGHT · CC #001 has already been assigned.':!online?'Player unavailable. Reopen the panel to refresh.':owned?'This player already owns this jersey.':`${label} → ${recipients.selectedOptions[0].textContent} · ${creatorGift?`One of one. Verify UID: ${uid}`:"Gifts are permanent."}`;
+  grant.textContent=assigned?'Assigned':owned?'Already owned':'Send gift';
   for(const [i,button] of [...giftChoices.children].entries()){
     button.classList.toggle('owned',kind==='kit' && customOwners[uid]?.[Object.keys(giftTypes)[i]]===true);
   }
@@ -232,6 +238,9 @@ grant.onclick=async()=>{
   if(currentUser?.uid!==giftAdminUid || adminOpen.hidden || !room?.ready || grant.disabled) return;
   const avatar=uid===currentUser.uid?player:otherPlayers[uid];
   if(!avatar){grantStatus.textContent='Player left the arcade.';return;}
+  if(kind==='kit' && selection==='light' && prompt(`Permanent CC #001 assignment. Enter LIGHT’s full Firebase UID to confirm the selected account:`)?.trim()!==uid){
+    grantStatus.textContent='Cancelled. The UID must match the selected player.';return;
+  }
   if(!confirm(`Send ${label} to ${recipients.selectedOptions[0].textContent}?`)) return;
   const controls=adminDialog.querySelectorAll('button:not(#grant):not(#giftClose),select');
   for(const el of controls)el.disabled=true;
@@ -239,9 +248,10 @@ grant.onclick=async()=>{
   grantStatus.textContent='Sending gift…';
   try {
     if(kind==='kit'){
-      const ref=db.ref(`customGifts/${uid}/${selection}`);
+      const creator=selection==='light';
+      const ref=db.ref(creator?'customGifts/ccLightOwner':`customGifts/${uid}/${selection}`);
       if((await ref.once('value')).exists()){grantStatus.textContent='Already owned.';return;}
-      await ref.set(true);
+      await ref.set(creator?uid:true);
     } else {
       await db.ref(`arcadeRewards/${uid}`).push({kind,amount:selection});
     }
