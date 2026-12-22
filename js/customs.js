@@ -201,8 +201,8 @@ function chooseKind(next){
     if(kind==='kit'){
 
       button.dataset.kit=value;
-      if(value==='lightHat'||value==='lightFan'){
-        const art=document.createElement('img');art.src=`images/light/${value==='lightHat'?'bucket':'kit'}.png?v=li3`;
+      if(value==='lightHat'||value==='lightFan'||value==='lightBoots'){
+        const art=document.createElement('img');art.src=value==='lightBoots'?'images/light/boots.svg':`images/light/${value==='lightHat'?'bucket':'kit'}.png?v=li3`;
         art.alt='';art.style.cssText='height:96px;max-width:100%;object-fit:contain;border-radius:10px';
         button.append(art,giftName(value));
       }else if(lightGear[value]){
