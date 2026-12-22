@@ -199,6 +199,7 @@ for(const tab of document.querySelectorAll('#giftTabs button')) tab.onclick=()=>
 function openGifts(demo){
   if(!player) return showToast('Wait for the 3D arcade to load.');
   if(!demo && (adminOpen.hidden || !room?.ready)) return showToast('Connect to the arcade first.');
+  document.getElementById('serverBox').close();
   demoMode=demo;
   recipients.replaceChildren(new Option('My avatar',demo?'local':currentUser.uid));
   if(!demo) for(const [uid,avatar] of Object.entries(otherPlayers)) recipients.add(new Option(`${avatar.name} · ${uid.slice(-6)}`,uid));
