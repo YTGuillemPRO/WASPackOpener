@@ -1,6 +1,10 @@
 // UI hint only. Realtime Database rules enforce every grant independently.
 const giftAdminUid = '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1';
-const giftTypes = {nova:6, crown:7, light:15};
+const lightUid = 'T8OPflFXqoXoKzG6UFcccDPy8e22';
+const canOpenGifts = uid => uid===giftAdminUid || uid===lightUid;
+const giftTypes = {nova:6, crown:7, lightFan:15};
+const giftCatalog = {...giftTypes,cherry:1,mint:2,plasma:3,sunburst:4,champion:5,inferno:8,orca:9,sakura:10,venom:11,orbit:12,supernova:13,aurora:14};
+const giftName = key => key==='lightFan'?'LIGHT · Fan jersey':kits[giftCatalog[key]][0];
 const adminOpen = document.getElementById('adminOpen');
 const adminDialog = document.getElementById('adminDialog');
 const recipients = document.getElementById('recipient');
@@ -12,8 +16,9 @@ function paintCustomBadge(avatar, uid) {
   if (!avatar) return;
   const gifts = uid && customOwners[uid];
   const count = Object.keys(giftTypes).filter(k => gifts?.[k] === true).length;
-  avatar.label.classList.toggle('lightCreator',gifts?.light===true);
-  if(gifts?.light===true) avatar.label.dataset.custom='⚡ LIGHT · CC #001';
+  avatar.label.classList.toggle('lightCreator',uid===lightUid);
+  if(uid===lightUid) avatar.label.dataset.custom='⚡ LIGHT · CC #001';
+  else if(gifts?.lightFan===true) avatar.label.dataset.custom='⚡ LIGHT FAN';
   else if (count) avatar.label.dataset.custom = count === 2 ? '♛ CUSTOMS ×2' : '◆ CUSTOM';
   else delete avatar.label.dataset.custom;
 }
@@ -25,7 +30,7 @@ function updateCustomOwners(all) {
 }
 let unbindGifts = () => {};
 function availableKits() {
-  return [...pass.owned.filter(i=>!Object.values(giftTypes).includes(i)), ...giftInventory];
+  return [...new Set([...pass.owned.filter(i=>!Object.values(giftTypes).includes(i)), ...giftInventory])];
 }
 // Charge around the avatar first, then release the particles.
 const bursts = new Map();
@@ -119,7 +124,7 @@ function bindCustoms(user) {
   adminOpen.hidden=true;
   adminDialog.close();
   giftInventory=[];
-  if(Object.values(giftTypes).includes(pass.kit)){ pass.kit=0; wearJersey(player,kits[0][1]); }
+  if(Object.values(giftTypes).includes(pass.kit) || !pass.owned.includes(pass.kit)){ pass.kit=0; wearJersey(player,kits[0][1]); }
   updateCustomOwners({});
   if (!user) return;
   const role=db.ref('giftAccess');
@@ -128,19 +133,19 @@ function bindCustoms(user) {
   let previous=null;
   function onRole(){
     if (currentUser !== user) return;
-    adminOpen.hidden=user.uid !== giftAdminUid;
+    adminOpen.hidden=!canOpenGifts(user.uid);
+    adminOpen.textContent=user.uid===lightUid?'⚡ Creator panel · LIGHT':'♛ Admin panel · Send gifts';
     if(adminOpen.hidden) adminDialog.close();
   }
   function receive(snapshot){
     if (currentUser !== user) return;
     const all=snapshot.val() || {};
-    const creator=all.ccLightOwner;
-    if(typeof creator==='string') all[creator]={...all[creator],light:true};
+    all[lightUid]={...all[lightUid],lightFan:true};
     updateCustomOwners(all);
-    giftInventory=Object.keys(giftTypes).filter(k=>all[user.uid]?.[k]===true).map(k=>giftTypes[k]);
+    giftInventory=Object.keys(giftCatalog).filter(k=>all[user.uid]?.[k]===true).map(k=>giftCatalog[k]);
     if(previous) {
       for(const uid of [user.uid,...Object.keys(otherPlayers)]) {
-        for(const [key,i] of Object.entries(giftTypes)) {
+        for(const [key,i] of Object.entries(giftCatalog)) {
           if(!all[uid]?.[key] || previous[uid]?.[key]) continue;
           const self=uid===user.uid;
           blueBurst(self?player:otherPlayers[uid]);
@@ -166,7 +171,7 @@ function bindCustoms(user) {
   gifts.on('value',receive,()=>{giftInventory=[];updateCustomOwners({});});
   rewards.on('child_added',collect,()=>showToast('Arcade rewards unavailable. Check Firebase rules.'));
   // A successful read of this private path requires no stored role record.
-  if(user.uid===giftAdminUid) role.on('value',onRole,()=>{
+  if(canOpenGifts(user.uid)) role.on('value',onRole,()=>{
     adminOpen.hidden=true;
     adminDialog.close();
     showToast('Admin access denied. Check Firebase rules.');
@@ -177,16 +182,19 @@ const amounts={coins:[250,500,1000,2500],xp:[50,100,250,500]};
 const giftChoices=document.getElementById('giftChoices');
 let kind='kit', selection;
 function chooseKind(next){
-  kind=next;
+  kind=currentUser?.uid===lightUid?'kit':next;
   for(const tab of document.querySelectorAll('#giftTabs button')) tab.setAttribute('aria-pressed',tab.dataset.kind===kind);
   giftChoices.replaceChildren();
-  const options=kind==='kit' ? Object.keys(giftTypes) : amounts[kind];
+  document.getElementById('giftFilter').hidden=kind!=='kit' || currentUser?.uid===lightUid;
+  document.getElementById('giftFilter').value='';
+  const options=currentUser?.uid===lightUid?['lightFan']:kind==='kit'?Object.keys(giftCatalog):amounts[kind];
   for(const value of options){
     const button=document.createElement('button');
     button.className='btn ghost';
     if(kind==='kit'){
-      const [name,color]=kits[giftTypes[value]];
-      button.append(jerseyCanvas(color),name);
+      const [,color]=kits[giftCatalog[value]];
+      button.dataset.kit=value;
+      button.append(jerseyCanvas(color),giftName(value));
     } else {
       button.textContent=kind==='coins'?`🪙 ${value}`:`✦ ${value} XP`;
     }
@@ -198,32 +206,44 @@ function chooseKind(next){
     giftChoices.append(button);
   }
   giftChoices.firstChild.click();
+  giftChoices.scrollTop=0;
 }
 for(const tab of document.querySelectorAll('#giftTabs button')) tab.onclick=()=>chooseKind(tab.dataset.kind);
 function refreshGift(){
   const uid=recipients.value;
+  if(!giftChoices.querySelector('button:not([hidden])')){grant.disabled=true;return;}
   const owned=kind==='kit' && customOwners[uid]?.[selection]===true;
-  const creatorGift=kind==='kit' && selection==='light';
-  const assigned=creatorGift && !!customOwners.ccLightOwner && !owned;
+  document.getElementById('giftSummary').textContent=uid?`${Object.keys(giftCatalog).filter(key=>customOwners[uid]?.[key]===true).length} / 15 jerseys registered · ${uid.slice(-6)}`:'';
   const online=room?.ready && room.active && (uid===currentUser?.uid || otherPlayers[uid]);
-  grant.disabled=!!owned || assigned || !online;
-  const label=kind==='kit'?kits[giftTypes[selection]][0]:`${selection} ${kind==='xp'?'XP':'coins'}`;
-  grantStatus.textContent=assigned?'LIGHT · CC #001 has already been assigned.':!online?'Player unavailable. Reopen the panel to refresh.':owned?'This player already owns this jersey.':`${label} → ${recipients.selectedOptions[0].textContent} · ${creatorGift?`One of one. Verify UID: ${uid}`:"Gifts are permanent."}`;
-  grant.textContent=assigned?'Assigned':owned?'Already owned':'Send gift';
-  for(const [i,button] of [...giftChoices.children].entries()){
-    button.classList.toggle('owned',kind==='kit' && customOwners[uid]?.[Object.keys(giftTypes)[i]]===true);
+  grant.disabled=!!owned || !online;
+  const label=kind==='kit'?giftName(selection):`${selection} ${kind==='xp'?'XP':'coins'}`;
+  grantStatus.textContent=!uid?'Waiting for another player in this room.':!online?'Player unavailable. Reopen the panel to refresh.':owned?'This player already owns this jersey.':`${label} → ${recipients.selectedOptions[0].textContent} · ${selection==="lightFan"?"Includes LIGHT FAN badge, not creator access.":"Gifts are permanent."}`;
+  grant.textContent=owned?'Already owned':'Send gift';
+  for(const button of giftChoices.children){
+    button.classList.toggle('owned',kind==='kit' && customOwners[uid]?.[button.dataset.kit]===true);
   }
 }
+document.getElementById('giftFilter').oninput=e=>{
+  const q=e.target.value.trim().toLowerCase();
+  for(const button of giftChoices.children)button.hidden=!button.textContent.toLowerCase().includes(q);
+  const first=giftChoices.querySelector('button:not([hidden])');
+  if(first)first.click();
+  else {grant.disabled=true;grantStatus.textContent='No matching jerseys.';}
+};
 recipients.onchange=refreshGift;
 adminOpen.onclick=()=>{
-  if(currentUser?.uid!==giftAdminUid || adminOpen.hidden || recipients.disabled)return;
+  if(!canOpenGifts(currentUser?.uid) || adminOpen.hidden || recipients.disabled)return;
   if(!player || !room?.ready || !room.active)return showToast('Connect to the arcade first.');
   document.getElementById('serverBox').close();
-  recipients.replaceChildren(new Option('My avatar',currentUser.uid));
+  const creator=currentUser.uid===lightUid;
+  document.getElementById('giftTabs').hidden=creator;
+  recipients.replaceChildren();
+  if(!creator)recipients.add(new Option('My avatar',currentUser.uid));
   for(const [uid,avatar] of Object.entries(otherPlayers)) recipients.add(new Option(`${avatar.name} · ${uid.slice(-6)}`,uid));
-  document.getElementById('giftMode').textContent=`ADMIN / ${islandServers[activeServer].name.toUpperCase()}`;
-  chooseKind(kind);
+  document.getElementById('giftMode').textContent=`${creator?'LIGHT · CREATOR':'ADMIN'} / ${islandServers[activeServer].name.toUpperCase()}`;
+  chooseKind('kit');
   adminDialog.showModal();
+  adminDialog.scrollTop=0;
 };
 document.getElementById('giftClose').onclick=()=>adminDialog.close();
 function revealGift(avatar,label){
@@ -234,13 +254,11 @@ function revealGift(avatar,label){
 }
 grant.onclick=async()=>{
   const uid=recipients.value;
-  const label=kind==='kit'?kits[giftTypes[selection]][0]:`+${selection} ${kind==='xp'?'XP':'coins'}`;
-  if(currentUser?.uid!==giftAdminUid || adminOpen.hidden || !room?.ready || grant.disabled) return;
+  const label=kind==='kit'?giftName(selection):`+${selection} ${kind==='xp'?'XP':'coins'}`;
+  if(!canOpenGifts(currentUser?.uid) || adminOpen.hidden || !room?.ready || grant.disabled) return;
   const avatar=uid===currentUser.uid?player:otherPlayers[uid];
   if(!avatar){grantStatus.textContent='Player left the arcade.';return;}
-  if(kind==='kit' && selection==='light' && prompt(`Permanent CC #001 assignment. Enter LIGHT’s full Firebase UID to confirm the selected account:`)?.trim()!==uid){
-    grantStatus.textContent='Cancelled. The UID must match the selected player.';return;
-  }
+  if(currentUser.uid===lightUid && (kind!=='kit' || selection!=='lightFan' || uid===lightUid))return;
   if(!confirm(`Send ${label} to ${recipients.selectedOptions[0].textContent}?`)) return;
   const controls=adminDialog.querySelectorAll('button:not(#grant):not(#giftClose),select');
   for(const el of controls)el.disabled=true;
@@ -248,10 +266,9 @@ grant.onclick=async()=>{
   grantStatus.textContent='Sending gift…';
   try {
     if(kind==='kit'){
-      const creator=selection==='light';
-      const ref=db.ref(creator?'customGifts/ccLightOwner':`customGifts/${uid}/${selection}`);
+      const ref=db.ref(`customGifts/${uid}/${selection}`);
       if((await ref.once('value')).exists()){grantStatus.textContent='Already owned.';return;}
-      await ref.set(creator?uid:true);
+      await ref.set(true);
     } else {
       await db.ref(`arcadeRewards/${uid}`).push({kind,amount:selection});
     }

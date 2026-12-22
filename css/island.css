@@ -39,3 +39,15 @@ body:has(#v-lobby.on){overflow:hidden}
 #serverBox{max-height:90dvh;overflow:auto}
 #floor,#floor *,#playField,#islandDock button,.islandBar button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #floor .npc-label.lightCreator[data-custom]::before{background:linear-gradient(110deg,#083e55,#111021 40%,#35112d);color:#ffde78;border-color:#ffd159;box-shadow:-3px 0 9px #21eaff88,3px 0 9px #ff429f99;letter-spacing:1.3px}
+#giftTabs[hidden]{display:none}
+#giftChoices button:only-child{grid-column:1/-1}
+#adminDialog{width:min(94vw,650px);box-sizing:border-box;padding:22px}
+#adminDialog h2{margin:8px 0}
+#giftSummary{display:block;color:#89efdc;margin:8px auto}
+#giftFilter{width:100%;box-sizing:border-box;margin:4px 0 10px;background:#101630;border:1px solid #626da1;color:white;border-radius:12px;padding:12px}
+#giftChoices{max-height:35dvh;overflow:auto;overscroll-behavior:contain;padding:4px;grid-template-columns:repeat(auto-fit,minmax(min(140px,42%),1fr))}
+#giftChoices button[hidden],#giftFilter[hidden]{display:none}
+#giftChoices button{border-radius:16px;font-size:14px}
+#giftChoices canvas{width:min(23vw,95px)}
+#giftChoices button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #60eaff;background:linear-gradient(145deg,#135797,#24275a)}
+#giftTabs [aria-pressed=true]{background:#83eddf;color:#101630}

@@ -3,7 +3,7 @@
     ".read": false,
     ".write": false,
     "giftAccess": {
-      ".read": "auth != null && auth.uid === '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1'"
+      ".read": "auth != null && (auth.uid === '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1' || auth.uid === 'T8OPflFXqoXoKzG6UFcccDPy8e22')"
     },
     "lobby": {
       ".read": "auth != null",
@@ -14,12 +14,9 @@
     },
     "customGifts": {
       ".read": "auth != null",
-      "ccLightOwner": {
-        ".write": "auth != null && auth.uid === '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1' && !data.exists() && newData.isString() && newData.val().matches(/^[a-zA-Z0-9_-]{1,128}$/) && root.child('lobby').child(newData.val()).exists()"
-      },
       "$uid": {
         "$kit": {
-          ".write": "auth != null && auth.uid === '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1' && root.child('lobby').child($uid).exists() && ($kit === 'nova' || $kit === 'crown') && !data.exists() && newData.val() === true"
+          ".write": "auth != null && root.child('lobby').child($uid).exists() && !data.exists() && newData.val() === true && ((auth.uid === '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1' && $kit.matches(/^(nova|crown|cherry|mint|plasma|sunburst|champion|inferno|orca|sakura|venom|orbit|supernova|aurora)$/)) || ((auth.uid === '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1' || auth.uid === 'T8OPflFXqoXoKzG6UFcccDPy8e22') && $kit === 'lightFan' && $uid !== 'T8OPflFXqoXoKzG6UFcccDPy8e22'))"
         }
       }
     },
@@ -29,12 +26,18 @@
         "$gift": {
           ".write": "auth != null && auth.uid === '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1' && root.child('lobby').child($uid).exists() && !data.exists() && newData.hasChildren(['kind','amount']) && !newData.child('claimed').exists()",
           ".validate": "(newData.child('kind').val() === 'coins' && (newData.child('amount').val() === 250 || newData.child('amount').val() === 500 || newData.child('amount').val() === 1000 || newData.child('amount').val() === 2500)) || (newData.child('kind').val() === 'xp' && (newData.child('amount').val() === 50 || newData.child('amount').val() === 100 || newData.child('amount').val() === 250 || newData.child('amount').val() === 500))",
-          "kind": { ".validate": "newData.isString()" },
-          "amount": { ".validate": "newData.isNumber()" },
+          "kind": {
+            ".validate": "newData.isString()"
+          },
+          "amount": {
+            ".validate": "newData.isNumber()"
+          },
           "claimed": {
             ".write": "auth != null && auth.uid === $uid && data.parent().hasChildren(['kind','amount']) && !data.exists() && newData.val() === true"
           },
-          "$other": { ".validate": false }
+          "$other": {
+            ".validate": false
+          }
         }
       }
     }
