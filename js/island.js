@@ -90,6 +90,7 @@ function buildIsland(block, floor, canvas) {
   floor.append(hud);
   const map=hud.querySelector('canvas').getContext('2d'), title=hud.querySelector('b'), action=hud.querySelector('button'), stick=hud.querySelector('.stick');
   let yaw=0,dragX=0,dx=0,dz=0,lastMap=-Infinity,near=null;
+  floor.addEventListener('contextmenu',e=>e.preventDefault());
   canvas.style.touchAction='none';
   canvas.onpointerdown=e=>{dragX=e.clientX;canvas.setPointerCapture(e.pointerId);};
   canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){yaw-=(e.clientX-dragX)*.008;dragX=e.clientX;}};

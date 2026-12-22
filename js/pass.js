@@ -3,7 +3,8 @@ const kits = [
   ['Plasma', '#a448ff', 1400], ['Sunburst', '#ffad18', 2200], ['Champion', '#fff583', null],
   ['Azure Nova','#087bff',null], ['Ice Crown','#86faff',null],
   ['Inferno','#ff5522',1700], ['Orca','#e7f3ff',1250], ['Sakura','#ff92c6',1900],
-  ['Venom','#adff26',2600], ['Orbit','#773aff',null], ['Supernova','#ffbf3c',null], ['Aurora','#47ffdf',null]
+  ['Venom','#adff26',2600], ['Orbit','#773aff',null], ['Supernova','#ffbf3c',null], ['Aurora','#47ffdf',null],
+  ['LIGHT · CC #001','#ffc84a',null]
 ];
 const goals = [ ['duel','Finish a 1v1',1,75], ['arcade','Win new arcade rounds',2,65], ['match','Play a match',1,70], ['rush','Win Target Rush',1,60], ['login','Check in',1,30], ['pack','Open packs',3,60], ['star','Favorite a player',1,30], ['hit','Hit Pulse targets',3,80] ];
 const pass = S.pass ??= {xp:0, kit:0, owned:[0]};

@@ -14,6 +14,9 @@
     },
     "customGifts": {
       ".read": "auth != null",
+      "ccLightOwner": {
+        ".write": "auth != null && auth.uid === '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1' && !data.exists() && newData.isString() && newData.val().matches(/^[a-zA-Z0-9_-]{1,128}$/) && root.child('lobby').child(newData.val()).exists()"
+      },
       "$uid": {
         "$kit": {
           ".write": "auth != null && auth.uid === '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1' && root.child('lobby').child($uid).exists() && ($kit === 'nova' || $kit === 'crown') && !data.exists() && newData.val() === true"

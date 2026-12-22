@@ -89,6 +89,17 @@ function jerseyCanvas(color, number) {
         rect('#d9fff5',x,40+wave,6,7);
       }
       break;
+    case 15: // LIGHT — creator edition 001
+      rect('#090b19',0,0,256,256);
+      for(let j=0;j<8;j++)rect('#1a1d31',j*32,0,2,256);
+      for(const side of [0,1]){
+        const edge=side?256:0, dir=side?-1:1;
+        shape(side?'#ff4caa':'#23edff',edge,0,edge+dir*58,0,edge+dir*21,95,edge+dir*46,221,edge,177);
+        shape(color,edge,0,edge+dir*44,0,edge,93);
+      }
+      shape(color,133,52,99,104,123,101,111,125,158,79,132,82,151,52);
+      ctx.textAlign='center';ctx.fillStyle=color;ctx.font='bold 19px Arial';ctx.fillText('CC  /  001',128,222);
+      break;
     default: rect(accent,0,35,256,12);
   }
   const shade=ctx.createLinearGradient(0,0,256,0);
@@ -100,7 +111,8 @@ function jerseyCanvas(color, number) {
   ctx.textAlign='center'; ctx.lineJoin='round'; ctx.strokeStyle=ink;
   ctx.font=number ? '900 130px Arial' : 'italic 900 48px Arial';
   ctx.lineWidth=number?15:9; ctx.fillStyle=style===5?accent:'#fff';
-  const text=number || 'WAS', y=number?192:164;
+  if(style===15)ctx.fillStyle=color;
+  const text=number || (style===15?'LIGHT':'WAS'), y=number?192:164;
   ctx.strokeText(text,128,y); ctx.fillText(text,128,y);
   return canvas;
 }

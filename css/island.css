@@ -37,3 +37,5 @@ body:has(#v-lobby.on){overflow:hidden}
 #islandFriends{display:grid;gap:6px;overflow-wrap:anywhere}
 #networkAction{margin-bottom:12px}
 #serverBox{max-height:90dvh;overflow:auto}
+#floor,#floor *,#playField,#islandDock button,.islandBar button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#floor .npc-label.lightCreator[data-custom]::before{background:linear-gradient(110deg,#083e55,#111021 40%,#35112d);color:#ffde78;border-color:#ffd159;box-shadow:-3px 0 9px #21eaff88,3px 0 9px #ff429f99;letter-spacing:1.3px}
