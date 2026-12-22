@@ -131,9 +131,22 @@ function buildIsland(block, floor, canvas) {
       title.textContent=zone[0];title.style.color=zone[3];
       map.clearRect(0,0,180,120);map.fillStyle='#ffffff22';map.fillRect(0,42,180,16);map.fillRect(74,0,32,120);
       for(const c of stops){map.fillStyle=c.tone;map.fillRect(86+c.x*2.5,47+c.z*2.5,8,6);}
+      map.fillStyle='#68ff99';
+      for(const avatar of Object.values(otherPlayers)){
+        const p=avatar.group.position;
+        map.beginPath();map.arc(90+p.x*2.5,50+p.z*2.5,4,0,Math.PI*2);map.fill();
+      }
       map.save();map.translate(90+pos.x*2.5,50+pos.z*2.5);map.rotate(-yaw);map.fillStyle='white';map.beginPath();map.moveTo(0,-8);map.lineTo(-5,5);map.lineTo(5,5);map.fill();map.restore();
     }
     return moving;
   }
-  return {stops,update,theme,interact:()=>near?near.play():showToast('Move closer to a machine')};
+  function meet(x,z){
+    for(const angle of [0,Math.PI/2,-Math.PI/2,Math.PI]){
+      const px=x+Math.sin(angle)*3,pz=z+Math.cos(angle)*3;
+      if(Math.abs(px)>35 || pz< -19 || pz>27 || stops.some(c=>Math.abs(c.x-px)<2.5 && Math.abs(c.z-pz)<1.7))continue;
+      yaw=angle;player.group.position.set(px,0,pz);player.group.rotation.y=angle+Math.PI;return;
+    }
+    showToast('Ask your friend to move into an open area.');
+  }
+  return {stops,update,theme,meet,interact:()=>near?near.play():showToast('Move closer to a machine')};
 }

@@ -76,7 +76,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#15230f;border:1px solid var(--acc);color:#e2f6c4;padding:12px 22px;border-radius:13px;font-size:13.5px;z-index:2000;opacity:0;transition:.3s;pointer-events:none;}
 .toast.on{opacity:1;}
 </style>
-<link rel="stylesheet" href="css/store.css?v=winter3">
+<link rel="stylesheet" href="css/store.css?v=admin3">
 <link rel="stylesheet" href="css/legends.css?v=album2">
 <style>
 #welcome,#cloudBox{max-width:min(440px,90vw);box-sizing:border-box;padding:26px;color:white;background:linear-gradient(145deg,#292355,#091329);border:1px solid #9786fa;border-radius:22px;line-height:1.55}
@@ -98,7 +98,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 .islandHud .stick{display:none;left:14px;bottom:14px;pointer-events:auto;touch-action:none;user-select:none;width:76px;height:76px;border-radius:50%;place-items:center;font-size:32px}
 @media(any-pointer:coarse){.islandHud .stick{display:grid}}
 </style>
-<link rel="stylesheet" href="css/island.css?v=sky2">
+<link rel="stylesheet" href="css/island.css?v=peers1">
 </head>
 <body>
 
@@ -216,24 +216,35 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
     <h2>Rising Stars · 50 levels</h2><div id="track"></div>
   </section>
   <section id="v-lobby" class="view">
-    <h1>Sunset <em>Island</em></h1>
-    <p class="sub">WASD · Shift to sprint · Drag or J/L to look around · E to play. On touch, use the joystick and tap a screen.</p>
-    <p id="presence" role="status">Sign in to join other players.</p>
-    <div class="islandBar"><button id="serverMenu" class="btn">☰ Servers &amp; menu</button><b id="serverName"></b></div>
+    <div class="islandBar">
+      <button id="leaveIsland" aria-label="Leave Arcade">← Exit</button>
+      <button id="serverMenu" aria-label="Servers and menu">☰ <span>Servers &amp; menu</span></button>
+      <b id="serverName"></b>
+      <button id="expandIsland" aria-label="Toggle fullscreen">⛶</button>
+    </div>
+    <div id="islandDock">
+      <button id="islandGames">⚡ Games</button>
+      <button id="islandSocial">1v1 · <span id="networkState">Social</span></button>
+      <button id="islandShop">✦ Avatar</button>
+    </div>
+    <dialog id="islandTools">
+      <form method="dialog"><button class="btn ghost sm">Close</button></form>
+      <h2 id="islandHeading">Sunset Island</h2>
+      <div id="islandPeople"><p id="presence" role="status">Sign in to join other players.</p></div>
+      <div id="islandPlay"></div>
+      <p class="sub">WASD · Shift to sprint · Drag or J/L to look around · E to play. On touch, use the joystick and tap a screen.</p>
+    </dialog>
     <dialog id="serverBox" aria-labelledby="serverHeading">
       <form method="dialog"><button class="btn ghost sm">Close</button></form>
       <small>WAS / ISLAND NETWORK</small><h2 id="serverHeading">Choose a server</h2>
-      <p id="serverNote"></p><div id="serverList"></div>
-      <h3>Admin tools</h3><div class="demoTools">
-      <button class="btn" id="demoOpen">✦ Admin panel · Demo</button>
-      <button hidden class="btn ghost" id="demoReset">Restore my jersey</button>
-      <button hidden id="adminOpen" class="btn">Admin panel</button>
-      </div>
+      <p id="serverNote"></p><button class="btn ghost sm" id="networkAction">Reconnect</button>
+      <div id="serverList"></div><h3>Online players</h3><div id="islandFriends"></div>
+      <button hidden id="adminOpen" class="btn">♛ Admin panel · Send gifts</button>
     </dialog>
     <div id="floor"></div>
     <div id="tradePanel"></div><div id="duelHub"><b>⚽ 1v1 · Penalty Duel</b><div id="challengers">Sign in and invite another player.</div></div>
     <dialog id="duelBox"><h2>Penalty Duel</h2><p id="duelOpponent"></p><div id="duelRound"></div><button class="btn ghost sm" id="exitDuel">Leave duel</button></dialog>
-    <div class="demoTools"><button id="openWardrobe" class="btn">✦ Avatar shop</button>
+    <div class="avatarTools"><button id="openWardrobe" class="btn">✦ Avatar shop</button>
     </div>
     <dialog id="wardrobe">
       <button class="btn ghost sm" onclick="this.parentElement.close()">Close</button>
@@ -254,9 +265,9 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
       <button class="btn ghost" id="giftClose">Cancel</button>
       <button class="btn" id="grant">Send gift</button>
     </dialog>
-    <div class="strategy"><button class="btn ghost" id="emoteBtn">Emotes · Q</button><button class="btn ghost" onclick="profileOf()">My profile</button><label>Graphics <select id="graphics"><option>Low</option><option>Medium</option><option>High</option></select></label></div>
+    <div id="islandSettings" class="strategy"><button class="btn ghost" id="emoteBtn">Emotes · Q</button><button class="btn ghost" onclick="profileOf()">My profile</button><label>Graphics <select id="graphics"><option>Low</option><option>Medium</option><option>High</option></select></label></div>
     <div id="eventBar"></div>
-    <div id="cabinetMenu"></div><h2>Legends games</h2><div id="extraGames"></div>
+    <div id="cabinetMenu"></div><h2 id="legendGamesTitle">Legends games</h2><div id="extraGames"></div>
   </section>
 </main>
 <dialog id="exchange"><h2>Club exchange</h2><p>Swap a duplicate with the CPU. Upgrades stay with your club.</p><label>Offer<select id="offerCard"></select></label><label>Receive<select id="receiveCard"></select></label><p id="tradeFee"></p><button class="btn ghost" onclick="this.parentElement.close()">Cancel</button> <button id="swapBtn" class="btn">Review trade</button></dialog>
@@ -295,21 +306,21 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <script defer src="js/firebase.js?v=seven1"></script>
 <script src="js/data.js?v=classic1"></script>
 <script src="js/state.js?v=seven1"></script>
-<script src="js/servers.js?v=sky2"></script>
-<script src="js/island.js?v=sky2"></script>
-<script src="js/lobby3d.js?v=sky2"></script>
-<script src="js/wardrobe.js?v=sky2"></script>
+<script src="js/servers.js?v=peers1"></script>
+<script src="js/island.js?v=peers1"></script>
+<script src="js/lobby3d.js?v=peers1"></script>
+<script src="js/wardrobe.js?v=peers1"></script>
 <script src="js/jerseys.js?v=winter3"></script>
 <script src="js/legends.js?v=winter3"></script>
 <script src="js/quests.js?v=winter3"></script>
 <script src="js/pass.js?v=winter3"></script>
-<script src="js/customs.js?v=sky2"></script>
+<script src="js/customs.js?v=admin3"></script>
 <script src="js/duels.js?v=winter3"></script>
 <script src="js/arcade.js?v=winter3"></script>
 <script src="js/team.js?v=seven1"></script>
 <script src="js/cup.js?v=seven1"></script>
 <script src="js/simulation.js?v=seven1"></script>
-<script src="js/ui.js?v=album2"></script>
+<script src="js/ui.js?v=immersive1"></script>
 <script src="js/trading.js?v=winter3"></script>
 <script src="js/social.js?v=winter3"></script>
 <script src="js/games.js?v=winter3"></script>

@@ -4,7 +4,6 @@ const giftTypes = {nova:6, crown:7};
 const adminOpen = document.getElementById('adminOpen');
 const adminDialog = document.getElementById('adminDialog');
 const recipients = document.getElementById('recipient');
-const demoReset = document.getElementById('demoReset');
 const grant = document.getElementById('grant');
 const grantStatus = document.getElementById('grantStatus');
 let giftInventory = [];
@@ -18,6 +17,7 @@ function paintCustomBadge(avatar, uid) {
 }
 function updateCustomOwners(all) {
   customOwners = all;
+  if(adminDialog.open && !recipients.disabled) refreshGift();
   paintCustomBadge(player,currentUser?.uid);
   for (const [uid, avatar] of Object.entries(otherPlayers)) paintCustomBadge(avatar,uid);
 }
@@ -115,7 +115,7 @@ function bindCustoms(user) {
   unbindGifts();
   unbindGifts=()=>{};
   adminOpen.hidden=true;
-  if(!demoMode) adminDialog.close();
+  adminDialog.close();
   giftInventory=[];
   if(Object.values(giftTypes).includes(pass.kit)){ pass.kit=0; wearJersey(player,kits[0][1]); }
   updateCustomOwners({});
@@ -164,14 +164,14 @@ function bindCustoms(user) {
   // A successful read of this private path requires no stored role record.
   if(user.uid===giftAdminUid) role.on('value',onRole,()=>{
     adminOpen.hidden=true;
-    if(!demoMode) adminDialog.close();
+    adminDialog.close();
     showToast('Admin access denied. Check Firebase rules.');
   });
   unbindGifts=()=>{rewards.off('child_added',collect);role.off('value',onRole);gifts.off('value',receive);};
 }
 const amounts={coins:[250,500,1000,2500],xp:[50,100,250,500]};
 const giftChoices=document.getElementById('giftChoices');
-let demoMode=true, kind='kit', selection;
+let kind='kit', selection;
 function chooseKind(next){
   kind=next;
   for(const tab of document.querySelectorAll('#giftTabs button')) tab.setAttribute('aria-pressed',tab.dataset.kind===kind);
@@ -189,28 +189,36 @@ function chooseKind(next){
     button.onclick=()=>{
       selection=value;
       for(const el of giftChoices.children) el.setAttribute('aria-pressed',el===button);
-      grantStatus.textContent=demoMode?'Local preview only. Your balance, XP and inventory stay unchanged.':'Choose carefully. Gifts cannot be undone.';
+      refreshGift();
     };
     giftChoices.append(button);
   }
   giftChoices.firstChild.click();
 }
 for(const tab of document.querySelectorAll('#giftTabs button')) tab.onclick=()=>chooseKind(tab.dataset.kind);
-function openGifts(demo){
-  if(!player) return showToast('Wait for the 3D arcade to load.');
-  if(!demo && (adminOpen.hidden || !room?.ready)) return showToast('Connect to the arcade first.');
+function refreshGift(){
+  const uid=recipients.value;
+  const owned=kind==='kit' && customOwners[uid]?.[selection]===true;
+  const online=room?.ready && room.active && (uid===currentUser?.uid || otherPlayers[uid]);
+  grant.disabled=!!owned || !online;
+  const label=kind==='kit'?kits[giftTypes[selection]][0]:`${selection} ${kind==='xp'?'XP':'coins'}`;
+  grantStatus.textContent=!online?'Player unavailable. Reopen the panel to refresh.':owned?'This player already owns this jersey.':`${label} → ${recipients.selectedOptions[0].textContent} · Gifts are permanent.`;
+  grant.textContent=owned?'Already owned':'Send gift';
+  for(const [i,button] of [...giftChoices.children].entries()){
+    button.classList.toggle('owned',kind==='kit' && customOwners[uid]?.[Object.keys(giftTypes)[i]]===true);
+  }
+}
+recipients.onchange=refreshGift;
+adminOpen.onclick=()=>{
+  if(currentUser?.uid!==giftAdminUid || adminOpen.hidden || recipients.disabled)return;
+  if(!player || !room?.ready || !room.active)return showToast('Connect to the arcade first.');
   document.getElementById('serverBox').close();
-  demoMode=demo;
-  recipients.replaceChildren(new Option('My avatar',demo?'local':currentUser.uid));
-  if(!demo) for(const [uid,avatar] of Object.entries(otherPlayers)) recipients.add(new Option(`${avatar.name} · ${uid.slice(-6)}`,uid));
-  recipients.disabled=demo;
-  document.getElementById('giftMode').textContent=demo?'ARCADE / LOCAL DEMO':'ARCADE / ADMIN';
-  grant.textContent=demo?'Preview in arcade':'Send gift';
+  recipients.replaceChildren(new Option('My avatar',currentUser.uid));
+  for(const [uid,avatar] of Object.entries(otherPlayers)) recipients.add(new Option(`${avatar.name} · ${uid.slice(-6)}`,uid));
+  document.getElementById('giftMode').textContent=`ADMIN / ${islandServers[activeServer].name.toUpperCase()}`;
   chooseKind(kind);
   adminDialog.showModal();
-}
-document.getElementById('demoOpen').onclick=()=>openGifts(true);
-adminOpen.onclick=()=>openGifts(false);
+};
 document.getElementById('giftClose').onclick=()=>adminDialog.close();
 function revealGift(avatar,label){
   adminDialog.close();
@@ -221,20 +229,14 @@ function revealGift(avatar,label){
 grant.onclick=async()=>{
   const uid=recipients.value;
   const label=kind==='kit'?kits[giftTypes[selection]][0]:`+${selection} ${kind==='xp'?'XP':'coins'}`;
-  if(demoMode){
-    if(kind==='kit'){
-      wearJersey(player,kits[giftTypes[selection]][1]);
-      player.label.dataset.custom='◆ CUSTOM · DEMO';
-      demoReset.hidden=false;
-    }
-    revealGift(player,`Demo · ${label}`);
-    return;
-  }
   if(currentUser?.uid!==giftAdminUid || adminOpen.hidden || !room?.ready || grant.disabled) return;
   const avatar=uid===currentUser.uid?player:otherPlayers[uid];
   if(!avatar){grantStatus.textContent='Player left the arcade.';return;}
   if(!confirm(`Send ${label} to ${recipients.selectedOptions[0].textContent}?`)) return;
+  const controls=adminDialog.querySelectorAll('button:not(#grant):not(#giftClose),select');
+  for(const el of controls)el.disabled=true;
   grant.disabled=true;
+  grantStatus.textContent='Sending gift…';
   try {
     if(kind==='kit'){
       const ref=db.ref(`customGifts/${uid}/${selection}`);
@@ -245,11 +247,8 @@ grant.onclick=async()=>{
     }
     revealGift(avatar,`Sent · ${label}`);
   } catch {grantStatus.textContent='Not confirmed. Check Firebase permissions.';}
-  finally {grant.disabled=false;}
-};
-demoReset.onclick=()=>{
-  paintCustomBadge(player,currentUser?.uid);
-  wearJersey(player,kits[pass.kit][1]);
-  demoReset.hidden=true;
-  showToast('Original jersey restored');
+  finally {
+    for(const el of controls)el.disabled=false;
+    grant.disabled=false;
+  }
 };

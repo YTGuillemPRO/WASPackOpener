@@ -8,3 +8,32 @@
 #serverList button:hover,#serverList button[aria-pressed=true]{border-color:var(--accent);background:#25264a}
 #serverList span,#serverList small{color:var(--accent)}#serverList small{margin-left:auto}
 #serverBox [hidden]{display:none}
+#adminOpen{margin-top:22px;width:100%;color:#21153a;background:linear-gradient(110deg,#ffdb84,#fff2c4);border:1px solid #ffdc79}
+#adminDialog select{display:block;margin:8px auto;width:100%}
+#giftChoices .owned::after{content:'✓ Owned';color:#83ffce;font-size:12px}
+#adminDialog #grant:disabled{opacity:.55;cursor:not-allowed}
+#grantStatus{overflow-wrap:anywhere;min-height:2.5em}
+body:has(#v-lobby.on){overflow:hidden}
+#v-lobby.on{position:fixed;inset:0;z-index:100;background:#100d2c;isolation:isolate;overflow:hidden}
+#v-lobby.on #floor{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;border-radius:0;box-shadow:none}
+#floor>canvas{display:block}
+#v-lobby>.avatarTools{display:none}
+#v-lobby .islandBar,#islandDock{position:absolute;z-index:24;display:flex;align-items:center;gap:6px;margin:0;left:max(14px,env(safe-area-inset-left));color:#fff}
+#v-lobby .islandBar{top:max(14px,env(safe-area-inset-top))}
+#islandDock{bottom:max(16px,env(safe-area-inset-bottom))}
+.islandBar button,#islandDock button,#serverName{background:linear-gradient(130deg,#111639f5,#191943dc);border:1px solid #bbcaff77;border-radius:14px;padding:12px 15px;color:white;box-shadow:0 4px 16px #090c3433;font:700 14px system-ui;cursor:pointer}
+.islandBar button:hover,#islandDock button:hover{border-color:#64faff;background:#30366b}
+#serverName{color:#91ffdc;cursor:default}
+#serverMenu{background:linear-gradient(120deg,#5037af,#2456a2)}
+#floor .islandHud b{top:calc(max(14px,env(safe-area-inset-top)) + 54px)}
+#floor .islandHud button:not([hidden]){bottom:19%;pointer-events:auto}
+#islandTools{width:min(92vw,680px);max-height:85dvh;overflow:auto;box-sizing:border-box;background:linear-gradient(145deg,#242549,#0a1026);color:white;border:1px solid #757bcb;border-radius:22px;padding:22px}
+#islandTools form{position:sticky;top:0;float:right;z-index:2}
+#islandTools::backdrop{background:#080921aa}
+#islandHeading{text-align:left;margin:0 0 24px}
+@media(any-pointer:coarse),(max-width:720px){#islandDock{left:auto;right:max(10px,env(safe-area-inset-right))}#serverName{display:none}#islandDock button,.islandBar button{padding:10px 8px;font-size:12px}#floor .islandHud button:not([hidden]){bottom:110px}}
+@media(max-width:430px){#serverMenu span{display:none}#serverMenu::after{content:' Menu'}#islandDock{gap:3px}#islandDock button{padding:10px 6px;font-size:11px}}
+#floor:empty::before{content:'SUNSET ISLAND';position:absolute;inset:0;display:grid;place-items:center;font:900 italic clamp(24px,5vw,64px) system-ui;letter-spacing:3px;color:#fff;background:radial-gradient(ellipse at bottom,#8755c4,#131937 70%)}
+#islandFriends{display:grid;gap:6px;overflow-wrap:anywhere}
+#networkAction{margin-bottom:12px}
+#serverBox{max-height:90dvh;overflow:auto}
