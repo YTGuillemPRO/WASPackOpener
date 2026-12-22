@@ -99,6 +99,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 @media(any-pointer:coarse){.islandHud .stick{display:grid}}
 </style>
 <link rel="stylesheet" href="css/island.css?v=gifts15">
+<link rel="stylesheet" href="css/next.css?v=1">
 </head>
 <body>
 
@@ -179,8 +180,8 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
       <div id="winterRewards"></div>
       <div class="grid-packs" id="winterList"></div>
     </section>
-    <h2 class="standardTitle">Classic packs</h2>
-    <div class="grid-packs" id="packList"></div>
+    <h2 class="standardTitle">Classic & special packs</h2>
+    <p class="sub">Free pack every 4 hours · Higher ratings are rarer · Check odds before opening.</p><div class="grid-packs" id="packList"></div>
     <button class="btn" id="starterPack" hidden>Open free starter pack</button>
     <div id="calendar"></div>
   </section>
@@ -197,7 +198,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
         <select id="albumPack" aria-label="Pack"><option value="">All packs</option></select>
       </div>
       <p id="albumCount" aria-live="polite"></p>
-      <div id="albumGrid" class="grid-club"></div>
+      <div id="milestones" class="strategy"></div><div id="albumGrid" class="grid-club"></div>
     </div>
     <div id="clubInventory">
     <div class="strategy"><select id="clubOrder" aria-label="Sort players"><option value="recent">Newest first</option><option value="best">Highest OVR</option><option value="copies">Most copies</option></select>
@@ -230,7 +231,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
     <dialog id="islandTools">
       <form method="dialog"><button class="btn ghost sm">Close</button></form>
       <h2 id="islandHeading">Sunset Island</h2>
-      <div id="islandPeople"><p id="presence" role="status">Sign in to join other players.</p></div>
+      <div id="islandPeople"><div id="islandInbox"></div><div id="community"></div><p id="presence" role="status">Sign in to join other players.</p></div>
       <div id="islandPlay"></div>
       <p class="sub">WASD · Shift to sprint · Drag or J/L to look around · E to play. On touch, use the joystick and tap a screen.</p>
     </dialog>
@@ -241,19 +242,19 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
       <div id="serverList"></div><h3>Online players</h3><div id="islandFriends"></div>
       <button hidden id="adminOpen" class="btn">♛ Admin panel · Send gifts</button>
     </dialog>
-    <div id="floor"></div>
+    <div id="floor"></div><div id="liveHud"></div>
     <div id="tradePanel"></div><div id="duelHub"><b>⚽ 1v1 · Penalty Duel</b><div id="challengers">Sign in and invite another player.</div></div>
     <dialog id="duelBox"><h2>Penalty Duel</h2><p id="duelOpponent"></p><div id="duelRound"></div><button class="btn ghost sm" id="exitDuel">Leave duel</button></dialog>
     <div class="avatarTools"><button id="openWardrobe" class="btn">✦ Avatar shop</button>
     </div>
     <dialog id="wardrobe">
       <button class="btn ghost sm" onclick="this.parentElement.close()">Close</button>
-      <h2>Avatar shop</h2><button class="btn ghost sm" id="equipLight">⚡ Equip my LIGHT gear</button><div class="strategy" id="gearTabs"></div>
+      <h2>Avatar shop</h2><button hidden class="btn" id="ownerSuit">👑 Equip Owner</button><button class="btn ghost sm" id="equipLight">⚡ Equip my LIGHT gear</button><div class="strategy" id="gearTabs"></div>
       <div id="fittingRoom"><div><div id="fitting">Loading…</div><small>Drag to rotate</small></div><div id="gearRack"></div></div>
       <p id="gearPrice"></p><button class="btn" id="buyGear"></button>
     </dialog>
     <dialog id="adminDialog" aria-labelledby="giftHeading">
-      <small id="giftMode"></small><h2 id="giftHeading">Gift station</h2>
+      <details hidden id="eventConsole"><summary>Live events · all servers</summary></details><small id="giftMode"></small><h2 id="giftHeading">Gift station</h2>
       <label>Recipient <select id="recipient"></select></label>
       <div class="strategy" id="giftTabs">
         <button class="btn ghost" data-kind="kit">Jerseys & gear</button>
@@ -287,7 +288,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
   <dialog id="odds"><h2>Players & odds</h2><div id="oddsList"></div><button class="btn ghost" onclick="this.parentElement.close()">Back</button></dialog>
   <div style="display:flex; gap:15px; margin-top:20px;">
     <button class="btn ghost" id="cancelPack">Cancel</button>
-    <button class="btn" id="openPackBtn">OPEN PACK</button>
+    <button id="tenPacks" class="btn ghost"></button><button class="btn" id="openPackBtn">OPEN PACK</button>
   </div>
 </div>
 
@@ -305,28 +306,30 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
-<script defer src="js/firebase.js?v=seven1"></script>
-<script src="js/data.js?v=classic1"></script>
-<script src="js/state.js?v=seven1"></script>
-<script src="js/servers.js?v=peers1"></script>
-<script src="js/island.js?v=cc001"></script>
-<script src="js/lobby3d.js?v=bundle1"></script>
-<script src="js/wardrobe.js?v=bundle1"></script>
-<script src="js/jerseys.js?v=cc001"></script>
-<script src="js/legends.js?v=winter3"></script>
-<script src="js/quests.js?v=winter3"></script>
-<script src="js/pass.js?v=cc001"></script>
-<script src="js/customs.js?v=bundle1"></script>
-<script src="js/duels.js?v=winter3"></script>
-<script src="js/arcade.js?v=winter3"></script>
-<script src="js/team.js?v=seven1"></script>
-<script src="js/cup.js?v=seven1"></script>
-<script src="js/simulation.js?v=bundle1"></script>
-<script src="js/ui.js?v=immersive1"></script>
-<script src="js/trading.js?v=winter3"></script>
-<script src="js/social.js?v=winter3"></script>
-<script src="js/games.js?v=cc001"></script>
-<script src="js/cinema.js?v=winter3"></script>
-<script src="js/welcome.js?v=seven1"></script>
+<script defer src="js/firebase.js?v=lightwave3"></script>
+<script src="js/data.js?v=lightwave3"></script>
+<script src="js/state.js?v=lightwave3"></script>
+<script src="js/servers.js?v=lightwave3"></script>
+<script src="js/island.js?v=lightwave3"></script>
+<script src="js/lobby3d.js?v=lightwave3"></script>
+<script src="js/wardrobe.js?v=lightwave3"></script>
+<script src="js/jerseys.js?v=lightwave3"></script>
+<script src="js/legends.js?v=lightwave3"></script>
+<script src="js/quests.js?v=lightwave3"></script>
+<script src="js/pass.js?v=lightwave3"></script>
+<script src="js/customs.js?v=lightwave3"></script>
+<script src="js/duels.js?v=lightwave3"></script>
+<script src="js/arcade.js?v=lightwave3"></script>
+<script src="js/team.js?v=lightwave3"></script>
+<script src="js/cup.js?v=lightwave3"></script>
+<script src="js/simulation.js?v=lightwave3"></script>
+<script src="js/career.js?v=lightwave3"></script>
+<script src="js/ui.js?v=lightwave3"></script>
+<script src="js/trading.js?v=lightwave3"></script>
+<script src="js/social.js?v=lightwave3"></script>
+<script src="js/games.js?v=lightwave3"></script>
+<script src="js/cinema.js?v=lightwave3"></script>
+<script src="js/network.js?v=lightwave3"></script>
+<script src="js/welcome.js?v=lightwave3"></script>
 </body>
 </html>

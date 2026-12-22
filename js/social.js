@@ -55,10 +55,11 @@ function profileOf(uid){
   line('p',`Pass LV ${data.level||0} · ${data.wins||0} W / ${data.losses||0} L`);
   line('p',data.top||'No featured cards');
   if(!self){
+    profileActions(uid,body,dialog);
     const friend=document.createElement('button');friend.className='btn ghost';
     const update=()=>{friend.textContent=legends.friends[uid]?'★ Remove friend':'☆ Add friend';};
     friend.onclick=()=>{if(legends.friends[uid])delete legends.friends[uid];else legends.friends[uid]=avatar.name;save();update();};
-    update();body.append(friend);
+    if(legends.friends[uid]){update();body.append(friend);}
     const challenge=document.createElement('button');challenge.className='btn';challenge.textContent='Challenge';
     challenge.onclick=()=>{dialog.close();if(room?.ready&&!duelPeers[uid]?.duel)sendDuel(uid,room.list.push().key);};body.append(challenge);
   }else line('p','Friends on this device: '+(Object.values(legends.friends).join(', ')||'None yet'));

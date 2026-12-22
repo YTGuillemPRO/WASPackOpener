@@ -26,7 +26,7 @@ function rankBar(){
 }
 function upgraded(p){
   const n=legends.stars[p.id]||0;
-  return {...p,rating:Math.round(p.rating*(1+n/15)/10)*10,boost:n};
+  return {...p,rating:Math.round(p.rating*(1+n/15+(S.career?.training?.[p.id]||0)*.02)/10)*10,boost:n};
 }
 const stages=['Base','Enhanced','Elite','Legendary','Ultimate'];
 function evolutionPanel(p,count){

@@ -89,17 +89,24 @@ function jerseyCanvas(color, number) {
         rect('#d9fff5',x,40+wave,6,7);
       }
       break;
-    case 15: // LIGHT — creator edition 001
-      rect('#090b19',0,0,256,256);
-      for(let j=0;j<8;j++)rect('#1a1d31',j*32,0,2,256);
+    case 16: case 17:
+      rect('#0b0b24',0,0,256,256);
+      for(let j=0;j<6;j++)shape(j%2?color:'#6844ad',0,j*28,128,85+j*28,256,j*28,256,j*28+6,128,91+j*28,0,j*28+6);
+      ctx.textAlign='center';ctx.fillStyle=color;ctx.font='bold 24px Arial';ctx.fillText(style===16?'♛ OWNER':'✦ MASTER',128,211);break;
+    case 15:
+      rect('#fff',0,0,256,256);
       for(const side of [0,1]){
         const edge=side?256:0, dir=side?-1:1;
-        shape(side?'#ff4caa':'#23edff',edge,0,edge+dir*58,0,edge+dir*21,95,edge+dir*46,221,edge,177);
-        shape(color,edge,0,edge+dir*44,0,edge,93);
+        shape('#101cf2',edge,0,edge+dir*110,0,edge,66);
+        shape('#ed1034',edge,0,edge+dir*49,0,edge+dir*34,8,edge,14);
+        shape('#ef123e',edge,89,edge+dir*32,151,edge+dir*46,256,edge,256);
+        shape('#101cf2',edge,102,edge+dir*26,155,edge+dir*39,256,edge,256);
       }
-      shape(color,133,52,99,104,123,101,111,125,158,79,132,82,151,52);
-      ctx.textAlign='center';ctx.fillStyle=color;ctx.font='bold 19px Arial';ctx.fillText('CC  /  001',128,222);
-      break;
+      ctx.fillStyle='#101cf2';ctx.beginPath();ctx.arc(128,-88,120,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(128,-103,120,0,Math.PI*2);ctx.fill();
+      lightMark(ctx,128,126,181);
+      if(number){ctx.fillStyle=ink;ctx.textAlign='center';ctx.font='900 46px Arial';ctx.fillText(number,128,215);}
+      return canvas;
     default: rect(accent,0,35,256,12);
   }
   const shade=ctx.createLinearGradient(0,0,256,0);
@@ -111,14 +118,25 @@ function jerseyCanvas(color, number) {
   ctx.textAlign='center'; ctx.lineJoin='round'; ctx.strokeStyle=ink;
   ctx.font=number ? '900 130px Arial' : 'italic 900 48px Arial';
   ctx.lineWidth=number?15:9; ctx.fillStyle=style===5?accent:'#fff';
-  if(style===15)ctx.fillStyle=color;
-  const text=number || (style===15?'LIGHT':'WAS'), y=number?192:164;
+
+  const text=number || (style===16?'GUILLEM':style===17?'ALBUM':'WAS'), y=number?192:164;
   ctx.strokeText(text,128,y); ctx.fillText(text,128,y);
   return canvas;
 }
 function wearJersey(avatar,color,number) {
   if (!avatar || avatar.fabric===color) return;
   avatar.fabric=color;
+  const light=color===kits[15][1];
+  if(avatar.legL){
+    avatar.legL.material.color.set(light?'#101cf2':'#111633');
+    for(const leg of [avatar.legL,avatar.legR]){
+      if(light && !leg.userData.shorts){
+        const shorts=new THREE.Mesh(new THREE.BoxGeometry(.53,.42,.56),new THREE.MeshLambertMaterial({color:0x101cf2}));
+        shorts.position.y=.27;leg.add(shorts);leg.userData.shorts=shorts;
+      }
+      if(leg.userData.shorts)leg.userData.shorts.visible=light;
+    }
+  }
   const material=avatar.body.material;
   material.map?.dispose();
   material.map=new THREE.CanvasTexture(jerseyCanvas(color,number));
@@ -131,6 +149,40 @@ function wearJersey(avatar,color,number) {
       arm.add(sleeve);
       arm.userData.sleeve=sleeve;
     }
-    arm.userData.sleeve.material.color.set(color);
+    const sleeve=arm.userData.sleeve;
+    sleeve.material.color.set(light?'#101cf2':color);
+    if(light && !sleeve.userData.trim){
+      const trim=new THREE.Mesh(new THREE.BoxGeometry(.34,.046,.34),new THREE.MeshLambertMaterial({color:0xed1034}));
+      trim.position.y=-.15;sleeve.add(trim);sleeve.userData.trim=trim;
+    }
+    if(sleeve.userData.trim)sleeve.userData.trim.visible=light;
   }
+}
+
+// Shared hand-drawn slanted lettering and lightning underline for both fabrics.
+function lightMark(ctx,x,y,width){
+  const letters=[[[12, 0], [25, 0], [16, 35], [29, 35], [26, 46], [0, 46]], [[45, 0], [58, 0], [46, 46], [33, 46]], [[68, 0], [106, 0], [103, 11], [76, 11], [69, 35], [85, 35], [87, 29], [77, 29], [80, 19], [102, 19], [95, 46], [52, 46], [62, 7]], [[112, 0], [125, 0], [121, 17], [135, 17], [139, 0], [152, 0], [140, 46], [127, 46], [132, 28], [118, 28], [113, 46], [100, 46]], [[157, 0], [200, 0], [197, 11], [182, 11], [173, 46], [160, 46], [169, 11], [154, 11]], [[5, 51], [99, 51], [88, 67], [126, 47], [112, 57], [193, 51], [108, 63], [68, 79], [83, 58]]];
+  ctx.save();ctx.translate(x-width/2,y-width*.195);ctx.scale(width/200,width/200);
+  for(const [i,points] of letters.entries()){
+    for(const [dx,dy,ink] of [[2,3,'#ed1034'],[0,0,i===5?'#ef123e':'#1236ed']]){
+      ctx.fillStyle=ink;ctx.beginPath();
+      for(const [u,v] of points)ctx.lineTo(u+dx,v+dy);
+      ctx.closePath();ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+function bucketFabric(brim){
+  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=128;
+  const ctx=canvas.getContext('2d');ctx.fillStyle=brim?'#101cf2':'#fff';ctx.fillRect(0,0,1024,128);
+  if(brim){
+    ctx.strokeStyle='#6985ff';ctx.lineWidth=1.4;
+    for(let row=0;row<6;row++)for(let x=-32;x<1056;x+=64){
+      for(let r=5;r<=30;r+=5){ctx.beginPath();ctx.arc(x+(row%2)*32,row*26,r,Math.PI,Math.PI*2);ctx.stroke();}
+    }
+  }else{
+    ctx.fillStyle='#ef123e';ctx.fillRect(0,0,1024,9);
+    lightMark(ctx,512,70,215);lightMark(ctx,0,70,215);lightMark(ctx,1024,70,215);
+  }
+  return new THREE.CanvasTexture(canvas);
 }

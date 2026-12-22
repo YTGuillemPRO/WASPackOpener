@@ -20,7 +20,7 @@ function renderTeam() {
     <label>Opponent <select id="opponent"><option value="random">Random</option>${rivals.map((name,i)=>`<option value="${i}">${name} · ${[2000,4500,7000][i]} OVR</option>`).join('')}</select></label></div>
     <button class="btn ghost" data-action="best" ${owned.length?'':'disabled'}>Auto pick</button>
     <button class="btn" data-action="play" ${squad.length>=3?'':'disabled'}>Play 3D match</button>
-    ${cupPanel()}
+    ${careerPanel()}${cupPanel()}
     <h2>Available players</h2><div class="bench">${owned.filter(p => !S.team.includes(p.id)).map(playerTile).join('') || 'Open packs to recruit more players.'}</div>
     <h2>Trophy cabinet</h2><div class="trophies">${trophyHTML()}</div>
     <h2>Recent results</h2>${record.recent.map(r=>`<p>${r.score} vs ${r.rival} · +${r.coins} coins</p>`).join('') || 'No matches yet.'}`;
@@ -59,7 +59,7 @@ panel.onclick = e => {
     else S.team.push(pick);
   } else if (action === 'best') {
     S.team = roster().sort((a,b)=>b.rating-a.rating).slice(0,7).map(p=>p.id);
-  } else if ((action === 'play' || action === 'cup') && S.team.length >= 3) {
+  } else if (['play','cup','league','champions'].includes(action) && S.team.length >= 3) {
     const choice = fieldValue('opponent');
     const tier = choice === 'random' ? Math.floor(Math.random()*3) : Number(choice);
     game = {plan:fieldValue("plan"), follow:true, turn:0, home:0, away:0, rival:rivals[tier], rating:[2000,4500,7000][tier], log:[], speed:1, squad:lineup(), kit:kits[pass.kit][1]};
@@ -67,6 +67,7 @@ panel.onclick = e => {
       const [stage,name,rating]=cupFixtures[cup.round];
       Object.assign(game,{cup:true,stage,rival:name,rating});
     }
+    setupCareerGame(game,action);
     return startSimulation(game);
   }
   syncNumbers();
@@ -78,6 +79,7 @@ function finishMatch(g) {
   const {home,away}=g.pens||g;
   const result = g.result = home>away?'win':home===away?'draw':'loss';
   record[result]++;
+  for(const [scorer,helper] of g.scorers||[]){(career.stats[scorer]??=[0,0])[0]++;(career.stats[helper]??=[0,0])[1]++;}
   record.streak = result === 'win' ? (record.streak || 0)+1 : 0;
   record.bestStreak = Math.max(record.bestStreak || 0,record.streak);
   const [coins,xp] = {win:[450,50],draw:[200,30],loss:[80,15]}[result];
@@ -85,7 +87,8 @@ function finishMatch(g) {
   record.recent.unshift({score:`${g.cup?'🏆 ':''}${g.home}–${g.away}${g.pens?` (${home}–${away} pens)`:''}`,rival:g.rival,coins});
   record.recent.length = Math.min(record.recent.length,5);
   g.summary = `${result.toUpperCase()} · +${coins} coins · +${xp} XP`;
-  if(g.cup) g.cupMessage=settleCup(g,result);
+  if(g.competition) g.cupMessage=settleCareer(g,result);
+  else if(g.cup) g.cupMessage=settleCup(g,result);
   g.summary+=scoreRank(result);
   earn('match',xp,{goals:g.home, wins:result==='win'?1:0});
 }

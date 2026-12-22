@@ -4,7 +4,7 @@ const sports={
   pens:['Penalty Challenge','Tap the goal away from the moving keeper. Score 4 of 6.'],
   park:['Parkour','Tap or press Space to jump over 8 hurdles.'],
   red:['Red Light, Green Light','Hold to run. Release on amber and stay still on red. Reach the flag in 18s.'],
-  ice:['Ice Floor','Steer the sliding ball by holding a direction on the rink. Collect 5 stars in 20s.'],
+  ice:['Ice Floor','Steer the sliding ball by holding a direction on the rink. Collect 5 stars in 10s.'],
   hockey:['Air Hockey 1v1','Local two-player · Drag on each half or use A/D and ←/→. First to 3.'],
   keep:['Keepy Uppy','Tap the football before it drops. Keep it up for 10 touches.'],
   darts:['Football Darts','Tap to shoot at the bouncing target. Score 160 points in 6 shots.']
@@ -119,7 +119,7 @@ function playSport(id){
       x=Math.max(15,Math.min(x,345));y=Math.max(15,Math.min(y,285));
       dot(obstacle,hero,20,gold);label('★',obstacle,hero+6);ball(x,y);
       if(Math.hypot(x-obstacle,y-hero)<32){obstacle=30+Math.random()*300;hero=30+Math.random()*240;if(++score===5)return end(true);}
-      if(time>=20)return end(false);text+=` · ${Math.ceil(20-time)}s`;
+      if(time>=10)return end(false);text+=` · ${Math.ceil(10-time)}s`;
     }else if(id==='keep'){
       x+=vx*dt;y+=vy*dt;vy+=460*dt;if(x<15||x>345)vx*=-1;
       ball(x,y);if(y>315)return end(false);

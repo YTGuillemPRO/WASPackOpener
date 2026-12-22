@@ -17,9 +17,12 @@ function paintCustomBadge(avatar, uid) {
   const gifts = uid && customOwners[uid];
   const count = Object.keys(giftTypes).filter(k => gifts?.[k] === true).length;
   avatar.label.classList.toggle('lightCreator',uid===lightUid);
-  if(uid===lightUid) avatar.label.dataset.custom='⚡ LIGHT · CC #001';
+  avatar.label.classList.toggle('ownerTag',uid===giftAdminUid);
+  if(uid===giftAdminUid)avatar.label.dataset.custom='👑 OWNER';
+  else if(uid===lightUid) avatar.label.dataset.custom='⚡ LIGHT · CC #001';
   else if(gifts?.lightFan===true || Object.keys(lightGear).some(key=>gifts?.[key]===true)) avatar.label.dataset.custom='⚡ LIGHT FAN';
   else if (count) avatar.label.dataset.custom = count === 2 ? '♛ CUSTOMS ×2' : '◆ CUSTOM';
+  else if(avatar.master || (avatar===player && S.career?.claimed.includes(3)))avatar.label.dataset.custom='✦ COLLECTION MASTER';
   else delete avatar.label.dataset.custom;
 }
 function updateCustomOwners(all) {
@@ -33,7 +36,7 @@ function updateCustomOwners(all) {
 }
 let unbindGifts = () => {};
 function availableKits() {
-  return [...new Set([...pass.owned.filter(i=>!Object.values(giftTypes).includes(i)), ...giftInventory])];
+  return [...new Set([...pass.owned.filter(i=>i!==16&&!Object.values(giftTypes).includes(i)), ...giftInventory,...(currentUser?.uid===giftAdminUid?[16]:[])])];
 }
 // Charge around the avatar first, then release the particles.
 const bursts = new Map();
@@ -198,7 +201,11 @@ function chooseKind(next){
     if(kind==='kit'){
 
       button.dataset.kit=value;
-      if(lightGear[value]){
+      if(value==='lightHat'||value==='lightFan'){
+        const art=document.createElement('img');art.src=`images/light/${value==='lightHat'?'bucket':'kit'}.png?v=li3`;
+        art.alt='';art.style.cssText='height:96px;max-width:100%;object-fit:contain;border-radius:10px';
+        button.append(art,giftName(value));
+      }else if(lightGear[value]){
         const slot=document.createElement('strong');
         slot.textContent='⚡ '+lightGear[value][0];slot.style.color='#ffda74';
         button.append(slot,giftName(value));
@@ -244,6 +251,7 @@ adminOpen.onclick=()=>{
   if(!player || !room?.ready || !room.active)return showToast('Connect to the arcade first.');
   document.getElementById('serverBox').close();
   const creator=currentUser.uid===lightUid;
+  document.getElementById('eventConsole').hidden=creator;
   document.getElementById('giftTabs').hidden=creator;
   recipients.replaceChildren();
   if(!creator)recipients.add(new Option('My avatar',currentUser.uid));
