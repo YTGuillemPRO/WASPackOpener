@@ -231,6 +231,7 @@ function leaveLobby() {
   if (!room) return;
   clearDirectory();
   resetDuel();
+  stopCommunity();
   const old = room;
   room = null;
   old.connected.off('value', old.connect);
@@ -252,6 +253,7 @@ function publishPlayer(session) {
   const info = {x,z,server:activeServer,facing:player.group.rotation.y,look:verifiedLook(wardrobe.look,currentUser?.uid),color:kits[pass.kit][1],name:player.label.textContent};
   if(!session.profile || Date.now()-session.profileAt>3000){session.profile=publicStats();session.profileAt=Date.now();}
   info.profile=session.profile;
+  info.social=networkPayload();
   Object.assign(info,tradePresence());
   if(player.move && Date.now()-player.move.time<3000)info.move=player.move;
   if (session.duel) info.duel = session.duel;
@@ -286,7 +288,7 @@ function syncLobby() {
   session.fail = error => {
     if (session !== room) return;
     resetDuel();
-    clearDirectory();
+    stopCommunity();clearDirectory();
     session.version++;
     session.ready=session.active = false;
     session.error = /permission/i.test(error?.code || error?.message || '') ? 'Firebase denied lobby access. Check the lobby rules.' : 'Multiplayer sync failed. Try reconnecting.';
@@ -299,7 +301,7 @@ function syncLobby() {
     session.online = snap.val() === true;
     session.last = null;
     statusLobby();
-    if (!session.online) {clearDirectory();Object.keys(otherPlayers).forEach(removeAvatar);return resetDuel();}
+    if (!session.online) {stopCommunity();clearDirectory();Object.keys(otherPlayers).forEach(removeAvatar);return resetDuel();}
     session.error = null;
     try {
       await session.ref.onDisconnect().remove();
@@ -310,7 +312,9 @@ function syncLobby() {
   };
   session.receive = snap => {
     if (session !== room || session.error) return;
-    const players = serverPeers(snap.val() || {});
+    const all=snap.val()||{};
+    syncCommunity(all);
+    const players = serverPeers(all);
     for (const [id,p] of Object.entries(players)) {
       if (id === uid || !Number.isFinite(p?.x) || !Number.isFinite(p.z)) continue;
       const name = String(p.name || 'Player').slice(0,24);
@@ -323,7 +327,9 @@ function syncLobby() {
       }
       const avatar = otherPlayers[id];
       if (avatar.name !== name) { avatar.name=name; avatar.label.textContent=name; }
+      if(p.color===kits[16][1] && id!==giftAdminUid)p.color=kits[0][1];
       wearJersey(avatar,kits.find(k=>k[1]===p.color)?.[1] || '#00bfff');
+      avatar.master=p.social?.master===true;paintCustomBadge(avatar,id);
       avatar.remoteLook=p.look || {};
       dressAvatar(avatar,verifiedLook(avatar.remoteLook,id));
       avatar.move=p.move;
@@ -376,6 +382,7 @@ function animate3D(now) {
     lastNetUpdate = Date.now();
   }
 
+  animateLive(now);
   animateBursts(now);
   renderer.render(scene, camera);
 }

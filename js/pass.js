@@ -4,7 +4,7 @@ const kits = [
   ['Azure Nova','#087bff',null], ['Ice Crown','#86faff',null],
   ['Inferno','#ff5522',1700], ['Orca','#e7f3ff',1250], ['Sakura','#ff92c6',1900],
   ['Venom','#adff26',2600], ['Orbit','#773aff',null], ['Supernova','#ffbf3c',null], ['Aurora','#47ffdf',null],
-  ['LIGHT · CC #001','#ffc84a',null]
+  ['LIGHT · CC #001','#101cf2',null], ['GUILLEM · OWNER','#d8a429',null], ['Collection Master','#48f9ec',null]
 ];
 const goals = [ ['duel','Finish a 1v1',1,75], ['arcade','Win new arcade rounds',2,65], ['match','Play a match',1,70], ['rush','Win Target Rush',1,60], ['login','Check in',1,30], ['pack','Open packs',3,60], ['star','Favorite a player',1,30], ['hit','Hit Pulse targets',3,80] ];
 const pass = S.pass ??= {xp:0, kit:0, owned:[0]};
@@ -31,7 +31,7 @@ function earn(action, xp = 0, extra = {}) {
   resetDaily();
   if(['match','duel'].includes(action))winterProgress(2);
   if(['arcade','rush','hit'].includes(action))winterProgress(1);
-  awardDaily(action, eventIndex()===2 ? xp*2 : xp, extra);
+  awardDaily(action, (eventIndex()===2 || window.liveBonus) ? xp*2 : xp, extra);
 }
 function awardDaily(action, xp, extra = {}) {
   xp += advanceQuests(action,extra);
@@ -73,7 +73,7 @@ function openLocker(selected=pass.kit) {
   screenBox.innerHTML=`<h2>Jersey shop</h2>
     <div id="tryKit"><div><h3>${name}</h3><p>${owned.length}/${kits.length} owned · ${S.coins} coins</p>
       <button id="wearKit" class="btn" ${locked || pass.kit===selected || (!owned.includes(selected) && S.coins<cost)?'disabled':''}>
-      ${pass.kit===selected?'Equipped':owned.includes(selected)?'Equip':locked?(selected===14?'Seasonal quests':Object.values(giftTypes).includes(selected)?'Custom gift':'Level '+Object.keys(kitLevels).find(n=>kitLevels[n]===selected)):`Buy · ${cost} coins`}</button></div></div>
+      ${pass.kit===selected?'Equipped':owned.includes(selected)?'Equip':locked?(selected===16?'Owner only':selected===17?'Complete album':selected===14?'Seasonal quests':Object.values(giftTypes).includes(selected)?'Custom gift':'Level '+Object.keys(kitLevels).find(n=>kitLevels[n]===selected)):`Buy · ${cost} coins`}</button></div></div>
     <div id="kitRack">${kits.map(([title,,price],i)=>`<button class="kit" aria-pressed="${selected===i}">${title}<b>${owned.includes(i)?'Owned':price===null?'Exclusive':price+' coins'}</b></button>`).join('')}</div>`;
   const preview=jerseyCanvas(color,identity.numbers[captain()] || 10);
   document.getElementById('tryKit').prepend(preview);
@@ -116,7 +116,7 @@ let rushTimer;
 machine.addEventListener('close', () => clearInterval(rushTimer));
 function playRush() {
   clearInterval(rushTimer);
-  screenBox.innerHTML = `<h2>Target Rush</h2><p>Tap the glowing ball. 15 seconds. 5 hits to win.</p>
+  screenBox.innerHTML = `<h2>Target Rush</h2><p>Tap the glowing ball. 15 seconds. 10 hits to win.</p>
     <p id="rushScore">Personal best: ${pass.best || 0}</p>
     <div id="targets">${'<button disabled></button>'.repeat(9)}</div>
     <button class="btn" id="startRush">Start round</button>`;
@@ -140,7 +140,7 @@ function playRush() {
       clearInterval(rushTimer);
       pads[active].disabled = true;
       pass.best = Math.max(pass.best || 0, hits);
-      const coins = hits >= 5 ? Math.min(hits,25)*20 : 0;
+      const coins = hits >= 10 ? Math.min(hits,25)*20 : 0;
       if (coins) { S.coins += coins; earn('rush', 30); }
       else save();
       score.textContent = `${hits} hits · Best ${pass.best} · ${coins ? `+${coins} coins · +30 XP` : 'Try again!'}`;

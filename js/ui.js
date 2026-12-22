@@ -6,7 +6,7 @@ function cardHTML(saved) {
   const portrait = p.image;
   const imgHTML = `<img src="${portrait || 'images/avatar.svg'}" decoding="async" class="wc-img" alt="${p.name}">`;
   return `
-  <div class="was-card ${t} evo${p.boost}" data-card="${p.id}" data-series="${p.series||'standard'}">
+  <div class="was-card ${t} evo${p.boost}" data-finish="${saved.finish||S.finishes?.[p.id]||''}" data-card="${p.id}" data-series="${p.series||'standard'}">
     <div class="wc-top">
       <div class="wc-ovr">${displayOvr}</div>
       <div class="wc-gem">${p.edition ? `<small class="edition">${p.edition}</small>` : '<i class="cutGem"></i>'}</div>
@@ -102,6 +102,7 @@ albumButton.onclick = () => {
 ownership.onchange = packFilter.onchange = renderAlbum;
 function renderAlbum() {
   const owned = new Set(S.club.map(card => card.id));
+  albumMilestones(roster().length);
   const pool = packFilter.value ? packPool(PACKS[packFilter.value]) : PLAYERS;
   const total = pool.filter(p => owned.has(p.id)).length;
   document.getElementById('albumCount').textContent = `${total} / ${pool.length} collected · ${pool.length-total} missing`;
@@ -218,6 +219,10 @@ let currentPackKey = '';
 
 function openPack3D(key) {
   const pk = PACKS[key];
+  if(key==='free' && S.nextFree>Date.now())return showToast(`Free pack in ${Math.ceil((S.nextFree-Date.now())/60000)} min`);
+  tenButton.hidden=!pk.cost;
+  tenButton.textContent=`Open ×10 · ${(pk.cost*10).toLocaleString()} coins`;
+  tenButton.disabled=S.coins<pk.cost*10;
   openButton.disabled = S.coins < pk.cost;
   openButton.textContent = openButton.disabled ? `Need ${pk.cost-S.coins} more coins` : 'OPEN PACK';
   
@@ -242,14 +247,20 @@ document.getElementById('cancelPack').onclick = () => {
 
 document.getElementById('oddsBtn').onclick=()=>{
   const pool=packPool(PACKS[currentPackKey]).sort((a,b)=>b.rating-a.rating);
-  const chance=(100/pool.length).toFixed(1);
-  document.getElementById('oddsList').innerHTML=`<p>Each of the 3 draws is independent. Duplicates are possible.</p>`+pool.map(p=>`<div class="oddRow"><img src="${p.image}" alt=""><b>${p.name}<small>${p.rating.toLocaleString('en-US')} OVR · ${S.club.some(x=>x.id===p.id)?'Owned':'Missing'}</small></b><strong>${chance}%</strong></div>`).join('');
+  const total=pool.reduce((n,p)=>n+oddsWeight(p),0);
+  document.getElementById('oddsList').innerHTML=`<p>Each of the 3 draws is independent. Duplicates are possible.</p>`+pool.map(p=>`<div class="oddRow"><img src="${p.image}" alt=""><b>${p.name}<small>${p.rating.toLocaleString('en-US')} OVR · ${S.club.some(x=>x.id===p.id)?'Owned':'Missing'}</small></b><strong>${(100*oddsWeight(p)/total).toFixed(2)}%</strong></div>`).join('');
   document.getElementById('odds').showModal();
 };
 const openButton = document.getElementById('openPackBtn');
-openButton.onclick = async () => {
+const tenButton=document.getElementById('tenPacks');
+tenButton.onclick=()=>buyPacks(10);
+openButton.onclick=()=>buyPacks(1);
+async function buyPacks(quantity){
   if (!currentPackKey || openButton.disabled) return;
-  const controls = [openButton, inspect, document.getElementById('oddsBtn'), document.getElementById('cancelPack')];
+  const pack=PACKS[currentPackKey];
+  if(S.coins<quantity*pack.cost || (!pack.cost && (quantity!==1 || S.nextFree>Date.now())))return;
+  if(quantity===10&&!confirm(`Open 10 packs for ${pack.cost*10} coins?`))return;
+  const controls = [tenButton,openButton, inspect, document.getElementById('oddsBtn'), document.getElementById('cancelPack')];
   controls.forEach(button => button.disabled = true);
   if (!reducedMotion.matches) {
     preview.classList.add('burst');
@@ -260,12 +271,13 @@ openButton.onclick = async () => {
   document.getElementById('packModal').classList.remove('on');
   document.getElementById('ovl').classList.add('on');
   
-  const pulls = drawPack(PACKS[currentPackKey]);
-  S.coins -= PACKS[currentPackKey].cost;
+  const pulls=Array.from({length:quantity},()=>drawPack(pack)).flat();
+  if(!pack.cost){S.nextFree=Date.now()+14400000;freePackClock();}
+  S.coins-=quantity*pack.cost;
   preview.replaceChildren();
   currentPackKey = '';
   renderCoins();
-  winterProgress(1);
+  winterProgress(pack.cost?quantity:0);
   revealPack(pulls);
 };
 function revealPack(pulls){
@@ -276,8 +288,10 @@ function revealPack(pulls){
     seen.add(p.id);
     return `<div><div class="copyTag">${fresh?'★ NEW PLAYER':'DUPLICATE'}</div>${cardHTML(p)}${star(p)}</div>`;
   });
+  S.finishes??={};
+  for(const p of pulls)if(['rainbow','galaxy','retro','creator'].includes(p.finish))S.finishes[p.id]=p.finish;
   S.club.push(...pulls);
-  earn("pack", 20);
+  for(let i=0;i<pulls.length;i+=3)earn("pack",20);
   save();
   
   winterProgress();
@@ -361,3 +375,10 @@ function recycle(i) {
   });
   el('leaveIsland').onclick=()=>document.querySelector(`#nav [data-v="${previous}"]`).click();
 })();
+function freePackClock(){
+  const label=document.querySelector('#packList [data-pack=free] .pack-price');
+  if(!label)return;
+  const left=Math.max(0,Math.ceil(((S.nextFree||0)-Date.now())/60000));
+  label.textContent=left?`${Math.floor(left/60)}h ${left%60}m`:'FREE · Ready';
+}
+freePackClock();setInterval(freePackClock,30000);

@@ -15,7 +15,7 @@ function possession(g) {
   };
 }
 async function startSimulation(g) {
-  panel.innerHTML = `${g.cup?`<p>🏆 Legends Cup · ${g.stage}</p>`:""}<div class="matchBar"><b class="teamBrand"></b><strong id="score">0 : 0</strong><b>${g.rival}</b></div>
+  panel.innerHTML = `${g.cup?`<p>🏆 ${g.competition?'Champions League':'Legends Cup'} · ${g.stage}</p>`:""}<div class="matchBar"><b class="teamBrand"></b><strong id="score">0 : 0</strong><b>${g.rival}</b></div>
     <div class="pitchFrame"><div id="stadium"><span>Preparing pitch…</span></div><div id="matchFlash" hidden></div></div>
     <div class="matchBar"><b id="minute">0′</b><span id="commentary"></span><button class="btn ghost" data-action="speed">1× speed</button></div>
     <div id="matchControls"><button class="btn ghost" data-action="pause">Pause</button><button class="btn ghost" data-action="camera">Wide view</button>
@@ -71,7 +71,11 @@ async function startSimulation(g) {
       commentary.textContent = t < .36 ? (play.cross?'High cross into space…':'Quick pass through midfield…') : t < .69 ? `${name} breaks through` : `${name} shoots!`;
     } else if (!play.logged) {
       play.logged = true;
-      if(play.goal && play.home) celebrate(field);
+      if(play.goal && play.home){
+        celebrate(field);
+        const scorer=g.squad[play.striker].id,helper=g.squad[(play.striker+1)%(g.squad.length-1)].id;
+        (g.scorers??=[]).push([scorer,helper]);
+      }
       if (play.goal) g[play.home?'home':'away']++;
       score.textContent = `${g.home} : ${g.away}`;
       const team = play.home ? 0 : 1;

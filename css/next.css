@@ -1,0 +1,24 @@
+.career{margin:22px auto;padding:22px;border:1px solid #53589e;border-radius:20px;background:radial-gradient(ellipse at top right,#343270,#101630 67%);max-width:760px}
+.career small{color:#71f8cf;letter-spacing:2px}.career summary,#eventConsole summary{padding:15px;cursor:pointer;color:#ffe188;font-weight:bold}
+.tableLine{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:9px 12px;gap:8px;border-bottom:1px solid #aaaaff30;overflow-wrap:anywhere}.tableLine.home{color:#80ffdf;background:#133f4f}.career .btn,#eventConsole button{margin:6px}
+#liveHud:not(:empty){position:absolute;top:25%;left:50%;transform:translateX(-50%);background:#171539e6;color:#ffec92;padding:9px 15px;border-radius:25px;pointer-events:none;z-index:18;text-align:center}
+#floor .npc-label.ownerTag[data-custom]::before{content:attr(data-custom);background:linear-gradient(120deg,#160f2c,#6329a4,#29194a);color:#ffe97c;border-color:#ffde65;animation:crownPulse 1.3s infinite alternate}
+@keyframes crownPulse{to{box-shadow:0 0 20px #ffd76a}}
+#floor.disco>canvas{animation:discoLights 3s linear infinite}@keyframes discoLights{to{filter:hue-rotate(360deg)}}
+#ovlStage{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;max-width:1100px}
+#tenPacks[hidden],#ownerSuit[hidden],#eventConsole[hidden]{display:none}
+[data-pack=rainbow] .wrapper,[data-pack=rainbow] model-viewer{animation:discoLights 5s linear infinite}
+[data-pack=retro] .wrapper,[data-pack=retro] model-viewer{filter:sepia(.9)}
+[data-pack=galaxy] .wrapper,[data-pack=galaxy] model-viewer{filter:hue-rotate(65deg) saturate(1.8)}
+[data-pack=mystery] .wrapper{filter:brightness(.65) saturate(2)}
+[data-pack=free] .wrapper{filter:hue-rotate(95deg)}
+.was-card[data-finish=rainbow]::before{background:linear-gradient(115deg,#f68c,#ffc94ecc,#72ffdbaa,#88aaffdd,#fb6fea99);background-size:260% 100%;animation:holo 3s alternate infinite}
+@keyframes holo{to{background-position:100% 0}}
+.was-card[data-finish=retro]{filter:sepia(.75);font-family:Georgia,serif}
+.was-card[data-card][data-finish=galaxy]{background:radial-gradient(circle,#fff 1px,transparent 1.5px) 0 0/29px 33px,radial-gradient(ellipse at 80% 40%,#c659ff,#3a288d 45%,#121033)}
+.was-card[data-finish=creator] .wc-name{color:#ffdc71;background:#181021}
+@media(prefers-reduced-motion:reduce){#floor.disco>canvas,#floor .npc-label.ownerTag[data-custom]::before,.was-card[data-finish=rainbow]::before,[data-pack=rainbow] .wrapper{animation:none}}
+#ovlStage{flex-shrink:0}#ovlOk{position:sticky;bottom:12px;z-index:15;flex-shrink:0}
+#packModal #tenPacks[hidden],#wardrobe #ownerSuit[hidden],#adminDialog #eventConsole[hidden]{display:none}
+#islandInbox:not(:empty){background:#29305f;border:1px solid #77fadd;padding:12px;border-radius:15px}
+#community .tableLine .btn{flex-shrink:0}

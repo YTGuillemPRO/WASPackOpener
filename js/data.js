@@ -44,10 +44,24 @@ function getTier(rating) {
   return 'special';
 }
 
-function packPool({min, max, series}) {
+for(const [key,base,cost,ids,tone] of [
+  ['rainbow','emerald',3600,[2,3,1,6],'#53ffd9'],['creator','gold',4800,[3,6,4],'#ffd761'],
+  ['mystery','purple',2100,[5,7,8,2,3,1,6,4],'#c686ff'],['retro','ruby',950,[5,7,8,2],'#ffe1ab'],
+  ['galaxy','ice',7400,[1,6,4],'#928cff'],['free','gold',0,[5,7,8,2],'#9cf5be']]){
+  const ratings=ids.map(id=>PLAYERS[id-1].rating);
+  PACKS[key]={...PACKS[base],series:null,edition:key,ids,cost,tone,title:key.toUpperCase()+' PACK',min:Math.min(...ratings),max:Math.max(...ratings)};
+}
+function packPool({min, max, series,ids}) {
+  if(ids)return ids.map(id=>PLAYERS[id-1]);
   return PLAYERS.filter(p => p.series ? p.series===series : (!series || series==='ice') && p.rating>=min && p.rating<=max);
 }
+function oddsWeight(p){return 1/Math.pow(p.rating,.85);}
 function drawPack(pack) {
   const pool = packPool(pack);
-  return Array.from({length:3}, () => pool[Math.floor(Math.random()*pool.length)]);
+  const sum=pool.reduce((n,p)=>n+oddsWeight(p),0);
+  return Array.from({length:3},()=>{
+    let roll=Math.random()*sum;
+    const card=pool.find(p=>(roll-=oddsWeight(p))<=0)||pool[pool.length-1];
+    return pack.edition?{...card,finish:pack.edition}:card;
+  });
 }
