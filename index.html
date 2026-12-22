@@ -78,6 +78,12 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 </style>
 <link rel="stylesheet" href="css/store.css?v=winter3">
 <link rel="stylesheet" href="css/legends.css?v=album2">
+<style>
+#welcome,#cloudBox{max-width:min(440px,90vw);box-sizing:border-box;padding:26px;color:white;background:linear-gradient(145deg,#292355,#091329);border:1px solid #9786fa;border-radius:22px;line-height:1.55}
+#welcome::backdrop,#cloudBox::backdrop{background:#060820cc}
+#tourStep,#cloudStatus{color:#85ffdc} #cloudClub[hidden],#starterPack[hidden]{display:none}
+@media(min-width:850px){#teamPanel .lineup{grid-template-columns:repeat(7,minmax(0,1fr))}}
+</style>
 </head>
 <body>
 
@@ -100,6 +106,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
           <span id="userName" style="font-size:12px; color:#cfe9a0;"></span>
           <button id="editName" class="btn ghost sm" type="button">Edit name</button>
           <button id="copyUid" class="btn ghost sm" type="button">Copy UID</button>
+          <button hidden id="cloudClub" class="btn ghost sm">Cloud</button>
           <button id="signOutBtn" class="btn ghost sm" type="button">Sign out</button>
         </div>
       </div>
@@ -107,6 +114,15 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
   </div>
 </header>
 
+<dialog id="welcome">
+  <small id="tourStep"></small><h2 id="tourTitle"></h2><p id="tourText"></p>
+  <button class="btn" id="tourNext">Next</button> <button class="btn ghost" id="tourSkip">Skip</button>
+</dialog>
+<dialog id="cloudBox">
+  <h2>Club backup</h2><p>Transfer cards, coins, favorites and starters only. Other progress stays on this device. Use only on your own device.</p>
+  <button class="btn" id="cloudSave">Upload</button> <button class="btn" id="cloudLoad">Restore</button>
+  <p id="cloudStatus" role="status"></p><form method="dialog"><button class="btn ghost">Close</button></form>
+</dialog>
 <dialog id="loginDialog">
   <form method="dialog"><button class="btn ghost sm">Close</button></form>
   <h2>Sign in</h2>
@@ -150,6 +166,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
     </section>
     <h2 class="standardTitle">Classic packs</h2>
     <div class="grid-packs" id="packList"></div>
+    <button class="btn" id="starterPack" hidden>Open free starter pack</button>
     <div id="calendar"></div>
   </section>
 
@@ -251,9 +268,9 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
-<script defer src="js/firebase.js?v=winter3"></script>
+<script defer src="js/firebase.js?v=seven1"></script>
 <script src="js/data.js?v=classic1"></script>
-<script src="js/state.js?v=winter3"></script>
+<script src="js/state.js?v=seven1"></script>
 <script src="js/lobby3d.js?v=winter3"></script>
 <script src="js/wardrobe.js?v=winter3"></script>
 <script src="js/jerseys.js?v=winter3"></script>
@@ -263,13 +280,14 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <script src="js/customs.js?v=winter3"></script>
 <script src="js/duels.js?v=winter3"></script>
 <script src="js/arcade.js?v=winter3"></script>
-<script src="js/team.js?v=winter3"></script>
-<script src="js/cup.js"></script>
-<script src="js/simulation.js?v=winter3"></script>
+<script src="js/team.js?v=seven1"></script>
+<script src="js/cup.js?v=seven1"></script>
+<script src="js/simulation.js?v=seven1"></script>
 <script src="js/ui.js?v=album2"></script>
 <script src="js/trading.js?v=winter3"></script>
 <script src="js/social.js?v=winter3"></script>
 <script src="js/games.js?v=winter3"></script>
 <script src="js/cinema.js?v=winter3"></script>
+<script src="js/welcome.js?v=seven1"></script>
 </body>
 </html>

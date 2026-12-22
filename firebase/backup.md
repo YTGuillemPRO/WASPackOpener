@@ -1,0 +1,3 @@
+Club backup is optional and disabled by default. Merge only the `clubBackups` node from backup.rules.json into the existing Realtime Database rules, not the entire file. Check that no ancestor grants broader access. Test unauthenticated denial, owner read/write, cross-account denial and the size limit before switching cloudBackupEnabled on in js/firebase.js. Update the script cache version when enabling it.
+
+This is a manual local club transfer, not a server-authoritative inventory. Never use it for online gifts, trades, leaderboards or permissions. It does not include pass, evolution, cosmetic or tournament progress.
