@@ -1,5 +1,5 @@
 let currentUser = null;
-let scene, camera, renderer, player;
+let scene, camera, renderer, player, island;
 let keys = {};
 let isLobbyInitialized = false;
 let otherPlayers = Object.create(null);
@@ -31,7 +31,7 @@ function init3DLobby() {
   renderer.shadowMap.type = THREE.BasicShadowMap; 
   container.appendChild(renderer.domElement);
 
-  const ambient = new THREE.AmbientLight(0xffffff, 0.8);
+  const ambient = new THREE.HemisphereLight(0xfff1f8, 0xaba1e8, .95);
   scene.add(ambient);
   
   const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
@@ -41,6 +41,7 @@ function init3DLobby() {
   dirLight.shadow.mapSize.height = 512;
   scene.add(dirLight);
 
+  const rim = new THREE.DirectionalLight(0x90eaff,.6);rim.position.set(-12,6,-12);scene.add(rim);
   buildArcade();
   player = createAvatar(kits[pass.kit][1], currentUser?.displayName || 'You');
   new ResizeObserver(() => {
@@ -51,10 +52,7 @@ function init3DLobby() {
   }).observe(container);
   window.addEventListener('keydown', e => {
     if (e.repeat || document.querySelector("dialog[open]") || !container.offsetWidth || e.key.toLowerCase() !== 'e') return;
-    const {x,z} = player.group.position;
-    const near = cabinets.find(c => Math.abs(x-c.x)<2.1 && z<=-3);
-    if (!near) return showToast('Move closer to a machine');
-    near.play();
+    island.interact();
   });
   wearJersey(player,kits[pass.kit][1]);
   dressAvatar(player,wardrobe.look);
@@ -66,8 +64,7 @@ function init3DLobby() {
   window.addEventListener('keydown', (e) => { keys[e.key.toLowerCase()] = true; });
   window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
 
-  player.group.position.x = Math.random()*10-5;
-  player.group.position.z = Math.random()*4-2;
+  player.group.position.set(Math.random()*2-1,0,3);
   syncLobby();
   isLobbyInitialized = true;
   requestAnimationFrame(animate3D);
@@ -80,20 +77,11 @@ function buildArcade() {
     mesh.scale.set(w,h,d); mesh.position.set(x,y,z); scene.add(mesh);
     return mesh;
   }
-  block(0,-.11,0,30,.2,42,0x17132c);
-  const grid = new THREE.GridHelper(40,20,0x54348a,0x54348a);
-  scene.add(grid);
-  block(0,5,-12,30,10,.4,0x211946);
-  for (const side of [-1,1]) {
-    const tone = side < 0 ? '#44ffdf' : '#ff55c9';
-    block(side*14,5,0,.3,10,40,0x151430);
-    for (const y of [.3,7,7.5]) {
-      block(side*13.8,y,0,.1,.09,40,tone);
-      block(side*7,y,-11.7,14,.09,.1,tone);
-    }
-  }
+  island=buildIsland(block,document.getElementById('floor'),renderer.domElement);
   const faces = [];
-  for (const {x,tone,title,icon} of cabinets) {
+  for (const stop of island.stops) {
+    const {x,tone,title,icon}=stop;
+    const first=scene.children.length;
     const glow = document.createElement('canvas');
     glow.width=glow.height=128;
     const brush=glow.getContext('2d');
@@ -149,44 +137,72 @@ function buildArcade() {
     ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font='bold 32px sans-serif';ctx.fillText('[ E ]  ENTER',256,270);
     const face=block(x,4,-7.8,3.6,2.4,.1,0xffffff);
     face.material.map=new THREE.CanvasTexture(canvas);
-    face.userData.play=cabinets.find(c=>c.x===x).play;
+    face.userData.play=stop.play;
+    stop.group=new THREE.Group();
+    stop.group.add(...scene.children.slice(first));
+    stop.group.position.z=stop.z+9;
+    scene.add(stop.group);
     faces.push(face);
   }
   const ray = new THREE.Raycaster();
+  let downX,downY;
+  renderer.domElement.addEventListener('pointerdown',e=>{downX=e.clientX;downY=e.clientY;});
   renderer.domElement.addEventListener('click', e=>{
+    if(Math.hypot(e.clientX-downX,e.clientY-downY)>6)return;
     const r=renderer.domElement.getBoundingClientRect();
     ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},camera);
-    ray.intersectObjects(faces)[0]?.object.userData.play();
+    ray.intersectObjects(faces.filter(f=>f.parent.visible))[0]?.object.userData.play();
   });
 }
 
+// Bevel the edges but retain flat areas for the kit UVs and face accessories.
+function avatarBox(w,h,d,detail) {
+  if (!detail) return new THREE.BoxGeometry(w,h,d);
+  const geo=new THREE.BoxGeometry(w,h,d,5,5,5), pos=geo.attributes.position;
+  const r=Math.min(w,h,d)*.19;
+  const limit=new THREE.Vector3(w/2-r,h/2-r,d/2-r), min=limit.clone().negate();
+  const v=new THREE.Vector3(), center=new THREE.Vector3();
+  for(let i=0;i<pos.count;i++){
+    v.fromBufferAttribute(pos,i);center.copy(v).clamp(min,limit);
+    v.sub(center).normalize().multiplyScalar(r).add(center);
+    pos.setXYZ(i,v.x,v.y,v.z);
+  }
+  geo.computeVertexNormals();return geo;
+}
+
 function createAvatar(color, name, container = document.getElementById("floor")) {
+  const detailed = legends.quality!=='Low' && ['floor','fitting'].includes(container.id);
+  const box=(w,h,d)=>avatarBox(w,h,d,detailed);
   const group = new THREE.Group();
   const skinMat = new THREE.MeshLambertMaterial({ color: 0xffcc99 });
   
-  const legGeo = new THREE.BoxGeometry(0.4, 0.8, 0.4);
+  const legGeo = box(0.4, 0.8, 0.4);
   const legMat = new THREE.MeshLambertMaterial({ color: 0x00BFFF });
   const legL = new THREE.Mesh(legGeo, legMat); legL.position.set(-0.3, 0.4, 0); group.add(legL);
   const legR = new THREE.Mesh(legGeo, legMat); legR.position.set(0.3, 0.4, 0); group.add(legR);
 
-  const shoeGeo = new THREE.BoxGeometry(0.4, 0.2, 0.6);
+  const shoeGeo = box(0.4, 0.2, 0.6);
   const shoeMat = new THREE.MeshLambertMaterial({ color: 0x222222 });
   const shoeL = new THREE.Mesh(shoeGeo, shoeMat); shoeL.position.set(-0.3, 0.1, 0.1); group.add(shoeL);
   const shoeR = new THREE.Mesh(shoeGeo, shoeMat); shoeR.position.set(0.3, 0.1, 0.1); group.add(shoeR);
 
-  const body = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 0.6), new THREE.MeshLambertMaterial({ color: color }));
+  const body = new THREE.Mesh(box(1.2, 1.2, 0.6), new THREE.MeshLambertMaterial({ color: color }));
   body.position.y = 1.4; group.add(body);
 
-  const armGeo = new THREE.BoxGeometry(0.3, 1.0, 0.3);
+  const armGeo = box(0.3, 1.0, 0.3);
   const armL = new THREE.Mesh(armGeo, skinMat); armL.position.set(-0.75, 1.4, 0); group.add(armL);
   const armR = new THREE.Mesh(armGeo, skinMat); armR.position.set(0.75, 1.4, 0); group.add(armR);
 
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), skinMat);
+  const head = new THREE.Mesh(box(0.8, 0.8, 0.8), skinMat);
   head.position.y = 2.4; group.add(head);
 
-  const hair = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.3, 0.85), new THREE.MeshLambertMaterial({ color: 0x222222 }));
+  const hair = new THREE.Mesh(box(0.85, 0.3, 0.85), new THREE.MeshLambertMaterial({ color: 0x222222 }));
   hair.position.y = 2.8; group.add(hair);
 
+  if(container.id==='floor'){
+    const shade=new THREE.Mesh(new THREE.CircleGeometry(.84,20),new THREE.MeshBasicMaterial({color:0x090720,transparent:true,opacity:.38,depthWrite:false}));
+    shade.rotation.x=-Math.PI/2;shade.position.y=.07;shade.scale.y=.65;group.add(shade);
+  }
   const div = document.createElement('div');
   div.textContent = name;
   div.className = 'npc-label';
@@ -213,6 +229,7 @@ function removeAvatar(uid) {
 }
 function leaveLobby() {
   if (!room) return;
+  serverCounts=null;
   resetDuel();
   const old = room;
   room = null;
@@ -229,7 +246,7 @@ function statusLobby() {
 }
 function publishPlayer(session) {
   const {x,z} = player.group.position;
-  const info = {x,z,look:wardrobe.look,color:kits[pass.kit][1],name:player.label.textContent};
+  const info = {x,z,server:activeServer,facing:player.group.rotation.y,look:wardrobe.look,color:kits[pass.kit][1],name:player.label.textContent};
   if(!session.profile || Date.now()-session.profileAt>3000){session.profile=publicStats();session.profileAt=Date.now();}
   info.profile=session.profile;
   Object.assign(info,tradePresence());
@@ -265,6 +282,7 @@ function syncLobby() {
   session.fail = () => {
     if (session !== room) return;
     resetDuel();
+    serverCounts=null;renderServers();
     session.active = false;
     session.error = 'Multiplayer sync failed. Check your connection and Firebase permissions.';
     statusLobby();
@@ -276,7 +294,7 @@ function syncLobby() {
     session.online = snap.val() === true;
     session.last = null;
     statusLobby();
-    if (!session.online) return resetDuel();
+    if (!session.online) {serverCounts=null;renderServers();return resetDuel();}
     session.error = null;
     try {
       await session.ref.onDisconnect().remove();
@@ -287,7 +305,7 @@ function syncLobby() {
   };
   session.receive = snap => {
     if (session !== room) return;
-    const players = snap.val() || {};
+    const players = serverPeers(snap.val() || {});
     for (const [id,p] of Object.entries(players)) {
       if (id === uid || !Number.isFinite(p?.x) || !Number.isFinite(p.z)) continue;
       const name = String(p.name || 'Player').slice(0,24);
@@ -303,6 +321,7 @@ function syncLobby() {
       wearJersey(avatar,kits.find(k=>k[1]===p.color)?.[1] || '#00bfff');
       dressAvatar(avatar,p.look || {});
       avatar.move=p.move;
+      if(!avatar.acting && Number.isFinite(p.facing))avatar.group.rotation.y=p.facing;
       avatar.group.position.set(p.x,0,p.z);
     }
     for (const id of Object.keys(otherPlayers)) if (!players[id]) removeAvatar(id);
@@ -322,26 +341,13 @@ function animate3D(now) {
   if (elapsed < (legends.quality==='Low'?48:legends.quality==='High'?16:32)) return;
   lastFrame = now;
   const speed = Math.min(elapsed, 60) * 0.009;
-  let isMoving = false;
-
-  if (keys['w'] || keys['arrowup']) { player.group.position.z -= speed; isMoving = true; }
-  if (keys['s'] || keys['arrowdown']) { player.group.position.z += speed; isMoving = true; }
-  if (keys['a'] || keys['arrowleft']) { player.group.position.x -= speed; isMoving = true; }
-  if (keys['d'] || keys['arrowright']) { player.group.position.x += speed; isMoving = true; }
-
-  const pos = player.group.position;
-  pos.z = THREE.MathUtils.clamp(pos.z,-6,6);
-  pos.x = THREE.MathUtils.clamp(pos.x,-11.5,11.5);
+  const isMoving = island.update(now,speed);
   if (isMoving) player.group.position.y = Math.abs(Math.sin(Date.now() / 150)) * 0.15;
   else player.group.position.y = 0;
 
   const stride = isMoving ? Math.sin(now/96)*.45 : 0;
   player.legL.rotation.x=player.armR.rotation.x=stride;
   player.legR.rotation.x=player.armL.rotation.x=-stride;
-  camera.position.x = player.group.position.x;
-  camera.position.z = player.group.position.z + 10;
-  camera.lookAt(player.group.position.x, 2.2, player.group.position.z-3);
-
   const allAvatars = [player, ...Object.values(otherPlayers)];
   allAvatars.forEach(ent => {
     if(!ent || !ent.group) return;

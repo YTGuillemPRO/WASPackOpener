@@ -14,7 +14,7 @@ const gear = {
 const wardrobe=S.wardrobe ??= {owned:[],look:{}};
 function dressAvatar(a,look={}) {
   const ids=Object.keys(gear).map(k=>Number.isInteger(look[k]) && gear[k][look[k]] ? look[k] : 0);
-  const detail = legends.quality !== 'Low' && a.label.parentElement?.id === 'floor';
+  const detail = legends.quality !== 'Low' && ['floor','fitting'].includes(a.label.parentElement?.id);
   const key=ids.join(':')+detail;
   if(a.outfit===key) return;
   a.outfit=key;
@@ -44,11 +44,17 @@ function dressAvatar(a,look={}) {
   a.hair.scale.y=hair===3 ? .55 : 1;
   const root=a.group;
   for(const side of [-1,1]){
-    block(root,dark,side*.175,2.45,.403,.065,.094,.02);
+    if(detail && !glasses){
+      block(root,white,side*.175,2.435,.402,.13,.136,.018);
+      block(root,'#264265',side*.168,2.435,.415,.09,.113,.016);
+      block(root,dark,side*.168,2.445,.425,.065,.084,.012);
+      block(root,'#d8876f',side*.235,2.32,.402,.097,.021,.01);
+      if(!ids[8])block(root,'#a65242',side*.095,2.23,.405,.057,.03,.018).rotation.z=side*.65;
+    }else block(root,dark,side*.175,2.45,.403,.065,.094,.02);
     if(detail){
       block(root,gear.Skin[ids[7]][1],side*.415,2.34,0,.1,.19,.15);
       block(root,hairColor,side*.18,2.565,.409,.16,.033,.024).rotation.z=side*.12;
-      if(!glasses) block(root,white,side*.175-.012,2.47,.419,.027,.03,.012);
+      if(!glasses) block(root,white,side*.175-.012,2.47,.436,.027,.03,.012);
       const arm=side<0?a.armL:a.armR;
       block(arm,side<0?white:dark,0,-.29,0,.324,.125,.324);
       block(root,hairColor,side*.29,2.665,.392,.175,.14,.08).rotation.z=side*.19;

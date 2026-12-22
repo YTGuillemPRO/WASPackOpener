@@ -87,6 +87,18 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <style>
 #floor .npc-label[data-custom]::before{content:attr(data-custom);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);padding:3px 9px;border:1px solid #8dfaff;border-radius:12px;color:#fff;background:linear-gradient(110deg,#0954b6,#37208c);font:900 10px Arial;letter-spacing:1px;box-shadow:0 0 10px #18caff82;pointer-events:none}
 </style>
+<style>
+#v-lobby #floor{height:clamp(360px,68vh,760px)}
+.islandHud{position:absolute;inset:0;pointer-events:none;z-index:14}
+.islandHud canvas,.islandHud b,.islandHud .stick{position:absolute;background:#0e173cd9;border:1px solid #c2fcff96;border-radius:14px;padding:6px}
+.islandHud canvas{right:12px;top:12px;width:clamp(90px,18vw,158px)}
+.islandHud b{left:12px;top:12px;padding:9px 14px;text-transform:uppercase;letter-spacing:1px;font-size:12px}
+.islandHud button{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);pointer-events:auto}
+.islandHud button[hidden]{display:none}
+.islandHud .stick{display:none;left:14px;bottom:14px;pointer-events:auto;touch-action:none;user-select:none;width:76px;height:76px;border-radius:50%;place-items:center;font-size:32px}
+@media(any-pointer:coarse){.islandHud .stick{display:grid}}
+</style>
+<link rel="stylesheet" href="css/island.css?v=sky2">
 </head>
 <body>
 
@@ -204,15 +216,24 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
     <h2>Rising Stars · 50 levels</h2><div id="track"></div>
   </section>
   <section id="v-lobby" class="view">
-    <h1>Neon <em>Arcade</em></h1>
-    <p class="sub">Move with WASD. Walk up to a machine and press E, or use the buttons below.</p>
+    <h1>Sunset <em>Island</em></h1>
+    <p class="sub">WASD · Shift to sprint · Drag or J/L to look around · E to play. On touch, use the joystick and tap a screen.</p>
     <p id="presence" role="status">Sign in to join other players.</p>
-    <div id="tradePanel"></div><div id="duelHub"><b>⚽ 1v1 · Penalty Duel</b><div id="challengers">Sign in and invite another player.</div></div>
-    <dialog id="duelBox"><h2>Penalty Duel</h2><p id="duelOpponent"></p><div id="duelRound"></div><button class="btn ghost sm" id="exitDuel">Leave duel</button></dialog>
-    <div class="demoTools"><button id="openWardrobe" class="btn">✦ Avatar shop</button>
+    <div class="islandBar"><button id="serverMenu" class="btn">☰ Servers &amp; menu</button><b id="serverName"></b></div>
+    <dialog id="serverBox" aria-labelledby="serverHeading">
+      <form method="dialog"><button class="btn ghost sm">Close</button></form>
+      <small>WAS / ISLAND NETWORK</small><h2 id="serverHeading">Choose a server</h2>
+      <p id="serverNote"></p><div id="serverList"></div>
+      <h3>Admin tools</h3><div class="demoTools">
       <button class="btn" id="demoOpen">✦ Admin panel · Demo</button>
       <button hidden class="btn ghost" id="demoReset">Restore my jersey</button>
       <button hidden id="adminOpen" class="btn">Admin panel</button>
+      </div>
+    </dialog>
+    <div id="floor"></div>
+    <div id="tradePanel"></div><div id="duelHub"><b>⚽ 1v1 · Penalty Duel</b><div id="challengers">Sign in and invite another player.</div></div>
+    <dialog id="duelBox"><h2>Penalty Duel</h2><p id="duelOpponent"></p><div id="duelRound"></div><button class="btn ghost sm" id="exitDuel">Leave duel</button></dialog>
+    <div class="demoTools"><button id="openWardrobe" class="btn">✦ Avatar shop</button>
     </div>
     <dialog id="wardrobe">
       <button class="btn ghost sm" onclick="this.parentElement.close()">Close</button>
@@ -234,7 +255,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
       <button class="btn" id="grant">Send gift</button>
     </dialog>
     <div class="strategy"><button class="btn ghost" id="emoteBtn">Emotes · Q</button><button class="btn ghost" onclick="profileOf()">My profile</button><label>Graphics <select id="graphics"><option>Low</option><option>Medium</option><option>High</option></select></label></div>
-    <div id="eventBar"></div><div id="floor"></div>
+    <div id="eventBar"></div>
     <div id="cabinetMenu"></div><h2>Legends games</h2><div id="extraGames"></div>
   </section>
 </main>
@@ -274,13 +295,15 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <script defer src="js/firebase.js?v=seven1"></script>
 <script src="js/data.js?v=classic1"></script>
 <script src="js/state.js?v=seven1"></script>
-<script src="js/lobby3d.js?v=badges1"></script>
-<script src="js/wardrobe.js?v=badges1"></script>
+<script src="js/servers.js?v=sky2"></script>
+<script src="js/island.js?v=sky2"></script>
+<script src="js/lobby3d.js?v=sky2"></script>
+<script src="js/wardrobe.js?v=sky2"></script>
 <script src="js/jerseys.js?v=winter3"></script>
 <script src="js/legends.js?v=winter3"></script>
 <script src="js/quests.js?v=winter3"></script>
 <script src="js/pass.js?v=winter3"></script>
-<script src="js/customs.js?v=rules2"></script>
+<script src="js/customs.js?v=sky2"></script>
 <script src="js/duels.js?v=winter3"></script>
 <script src="js/arcade.js?v=winter3"></script>
 <script src="js/team.js?v=seven1"></script>
