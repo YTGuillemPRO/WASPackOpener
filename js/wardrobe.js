@@ -24,7 +24,30 @@ gear.Hats.push(['Floating crown','#fac338',null,'owner'],['Master halo','#51ffe0
 gear.Back.push(['Galaxy wings','#af74fc',null,'owner'],['Master wings','#51ffe0',null]);
 gear.Effect.push(['Royal lightning','#b151ff',null,'owner']);
 const popsicleIndex=gear.Boots.push(['Popsicle','#ff84ae',950])-1;
-const spyzoIndex=gear.Boots.push(['SPYZO · Carbon','#131c29',null,'spyzoBoots'])-1;
+gear.Guards=[['None','#111',0]];
+const spyzoGear={
+  spyzoBoots:['Boots','Carbon boots'],spyzoCap:['Hats','Carbon cap'],
+  spyzoSocks:['Socks','Wing socks'],spyzoGuards:['Guards','Shin guards']
+};
+for(const [key,[slot,name]] of Object.entries(spyzoGear))gear[slot].push(['SPYZO · '+name,'#131c29',null,key]);
+const spyzoIndex=gear.Boots.length-1;
+function spyzoPrint(wing=false){
+  const c=document.createElement('canvas');c.width=256;c.height=wing?256:80;
+  const ctx=c.getContext('2d');
+  if(wing){
+    const gradient=ctx.createLinearGradient(0,0,0,175);
+    gradient.addColorStop(0,'#e6ff49');gradient.addColorStop(1,'#308aca');
+    ctx.fillStyle=gradient;
+    for(let j=0;j<5;j++){
+      ctx.beginPath();ctx.moveTo(15+j*19,6+j*32);
+      ctx.lineTo(184,76+j*20);ctx.lineTo(224,185);ctx.lineTo(163,94+j*18);ctx.fill();
+    }
+  }
+  ctx.font='italic 1000 65px Arial';ctx.textAlign='center';
+  ctx.fillStyle='#d3fc59';ctx.fillText('SPYZO',128,c.height-13);
+  ctx.fillStyle='#fff';ctx.fillText('SPYZO',128,c.height-17);
+  return new THREE.CanvasTexture(c);
+}
 function bootArt(i){
   if(i===spyzoIndex)return 'images/spyzo-boots.svg';
   if(gear.Boots[i]?.[3]==='lightBoots')return 'images/light/boots.svg';
@@ -59,9 +82,25 @@ function dressAvatar(a,look={}) {
   const dark='#111633',white='#ffffff';
   a.shoeL.material.color.set(bootColor);
   a.legL.material.color.set(a.fabric===kits[15][1]?'#101cf2':dark);
+  function print(parent,x,y,z,w,h,wing=false){
+    const panel=add(parent,new THREE.PlaneGeometry(w,h),white,x,y,z);
+    panel.material.map=spyzoPrint(wing);panel.material.alphaTest=.3;
+    return panel;
+  }
+  const wingSocks=gear.Socks[socks][3]==='spyzoSocks';
   for(const leg of [a.legL,a.legR]){
     block(leg,sockColor,0,-.04,0,.414,.39,.414);
-    block(leg,socks===1?white:dark,0,.09,0,.42,.045,.42);
+    block(leg,wingSocks?'#c6ef52':socks===1?white:dark,0,.09,0,.42,.045,.42);
+    if(wingSocks){
+      const side=leg===a.legL?-1:1;
+      const logo=print(leg,side*.212,-.06,0,.29,.29,true);
+      logo.rotation.y=side*Math.PI/2;
+      block(leg,'#235683',0,-.2,0,.42,.06,.42);
+    }
+    if(look.Guards===1){
+      block(leg,'#0c1321',0,-.045,.224,.33,.36,.042);
+      print(leg,0,-.045,.248,.31,.34,true);
+    }
   }
   for(const shoe of [a.shoeL,a.shoeR]){
     block(shoe,boots===spyzoIndex?'#bfee49':boots===1?dark:white,0,-.065,0,.42,.045,.62);
@@ -94,7 +133,16 @@ function dressAvatar(a,look={}) {
     if(hair===2) for(let j=-2;j<=2;j++) add(root,new THREE.ConeGeometry(.175,.43,5),hairColor,j*.16,3,.14).rotation.z=-.32;
     if(hair===4) block(root,hairColor,0,3,0,.25,.42,.89);
   }
-  if(hat===1){
+  if(gear.Hats[hat][3]==='spyzoCap'){
+    block(root,hatColor,0,2.97,0,.96,.26,.96);
+    const dome=add(root,new THREE.SphereGeometry(.54,16,8),hatColor,0,3.02,0);
+    dome.scale.y=.52;
+    block(root,'#244965',0,2.839,.55,.96,.072,.63);
+    block(root,hatColor,0,2.86,.55,.96,.055,.63);
+    block(root,'#d3fa55',0,2.863,.868,.87,.019,.009);
+    print(root,0,3.02,.545,.78,.22);
+    add(root,new THREE.SphereGeometry(.056,8,6),hatColor,0,3.31,0);
+  }else if(hat===1){
     block(root,hatColor,0,2.99,0,.94,.32,.92);
     block(root,hatColor,0,2.86,.51,.94,.08,.56);
     block(root,white,0,3,.468,.16,.16,.02);

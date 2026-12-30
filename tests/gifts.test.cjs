@@ -7,7 +7,7 @@ test('gift catalog and simulated RTDB jersey authorization agree',()=>{
   const check=new vm.Script("String.prototype.matches=function(re){return re.test(this)};"+rules.customGifts.$uid.$kit['.write']);
   const accessories=vm.runInNewContext(fs.readFileSync('js/wardrobe.js','utf8').split('const wardrobe=')[0]+';Object.keys(lightGear)');
   assert.equal(accessories.length,8);
-  for(const uid of [giftAdminUid,lightUid,spyzoUid,'visitor'])for(const key of [...Object.keys(giftCatalog),...accessories,'spyzoBoots','invalid']){
+  for(const uid of [giftAdminUid,lightUid,spyzoUid,'visitor'])for(const key of [...Object.keys(giftCatalog),...accessories,'spyzoBoots','spyzoCap','spyzoSocks','spyzoGuards','invalid']){
     const context={auth:{uid},$kit:key,$uid:'target',root:{child(){return this},exists:()=>true},data:{exists:()=>false},newData:{exists:()=>true,val:()=>true}};
     assert.equal(check.runInNewContext(context),uid===giftAdminUid?key!=='invalid':uid===spyzoUid?key.startsWith('spyzo'):uid===lightUid&&(key==='lightFan'||accessories.includes(key)));
     context.data.exists=()=>true;

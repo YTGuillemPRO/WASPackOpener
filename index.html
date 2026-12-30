@@ -101,7 +101,12 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <link rel="stylesheet" href="css/island.css?v=gifts15">
 <link rel="stylesheet" href="css/next.css?v=1">
 <link rel="stylesheet" href="css/park.css?v=spyzo1">
-</head>
+<style>
+#fits{box-sizing:border-box;width:min(94vw,490px);max-height:92dvh;overflow:auto;padding:20px;color:#fff;text-align:center;background:radial-gradient(ellipse at top,#253372,#0b1028 75%);border:2px solid #7397f7;border-radius:24px}
+#fits form{float:right} #fits h2{text-align:left;margin:5px 0 18px}
+#fitRows>div{display:flex;align-items:center;gap:8px;padding:12px 6px;border-top:1px solid #ffffff30}#fitRows b{flex:1;text-align:left;font-size:14px}#fitRows canvas{width:38px;border-radius:8px}
+#emotes{max-height:90dvh;overflow:auto}
+</style></head>
 <body>
 
 <header>
@@ -248,9 +253,11 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
     <dialog id="duelBox"><h2>Penalty Duel</h2><p id="duelOpponent"></p><div id="duelRound"></div><button class="btn ghost sm" id="exitDuel">Leave duel</button></dialog>
     <div class="avatarTools"><button id="openWardrobe" class="btn">✦ Avatar shop</button>
     </div>
+    <dialog id="fits"><form method="dialog"><button class="btn ghost sm">Close</button></form><h2>My outfits</h2><p>Save your equipped jersey and accessories on this device.</p><div id="fitRows"></div></dialog>
     <dialog id="wardrobe">
       <button class="btn ghost sm" onclick="this.parentElement.close()">Close</button>
-      <h2>Avatar shop</h2><button hidden class="btn" id="ownerSuit">👑 Equip Owner</button><button class="btn ghost sm" id="equipLight">⚡ Equip my LIGHT gear</button><div class="strategy" id="gearTabs"></div>
+      <h2>Avatar shop</h2>
+      <div class="strategy"><button class="btn ghost" id="openFits">My outfits</button></div><button hidden class="btn" id="ownerSuit">👑 Equip Owner</button><button class="btn ghost sm" id="equipLight">⚡ Equip my LIGHT gear</button><div class="strategy" id="gearTabs"></div>
       <div id="fittingRoom"><div><div id="fitting">Loading…</div><small>Drag to rotate</small></div><div id="gearRack"></div></div>
       <p id="gearPrice"></p><button class="btn" id="buyGear"></button>
     </dialog>
@@ -315,12 +322,12 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <script src="js/servers.js?v=park2"></script>
 <script src="js/island.js?v=lightwave3"></script>
 <script src="js/lobby3d.js?v=lamine1"></script>
-<script src="js/wardrobe.js?v=spyzo1"></script>
+<script src="js/wardrobe.js?v=spyzo2"></script>
 <script src="js/jerseys.js?v=spyzo1"></script>
 <script src="js/legends.js?v=lightwave3"></script>
 <script src="js/quests.js?v=lightwave3"></script>
 <script src="js/pass.js?v=spyzo1"></script>
-<script src="js/customs.js?v=spyzo1"></script>
+<script src="js/customs.js?v=spyzo2"></script>
 <script src="js/duels.js?v=lightwave3"></script>
 <script src="js/arcade.js?v=lightwave3"></script>
 <script src="js/team.js?v=lightwave3"></script>
@@ -329,10 +336,11 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <script src="js/career.js?v=lightwave3"></script>
 <script src="js/ui.js?v=lightwave3"></script>
 <script src="js/trading.js?v=lightwave3"></script>
-<script src="js/social.js?v=lamine1"></script>
+<script src="js/social.js?v=emotes1"></script>
 <script src="js/games.js?v=lightwave3"></script>
 <script src="js/cinema.js?v=lightwave3"></script>
 <script src="js/network.js?v=lamine1"></script>
 <script src="js/welcome.js?v=lightwave3"></script>
+<script src="js/outfits.js?v=1"></script>
 </body>
 </html>
