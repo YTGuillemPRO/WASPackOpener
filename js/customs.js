@@ -4,11 +4,11 @@ const lightUid = 'T8OPflFXqoXoKzG6UFcccDPy8e22';
 const spyzoUid='W0VgSUFsopfp6CinVLDE5niE4nb2';
 const manualBadges={badgeCustom:'Custom',badgeJcc:'JCC'};
 const creatorName=uid=>uid===lightUid?'LIGHT':uid===spyzoUid?'SPYZO':'';
-const creatorItems=uid=>uid===spyzoUid?['spyzoShirt','spyzoBoots']:uid===lightUid?['lightFan',...Object.keys(lightGear)]:[];
+const creatorItems=uid=>uid===spyzoUid?['spyzoShirt',...Object.keys(spyzoGear)]:uid===lightUid?['lightFan',...Object.keys(lightGear)]:[];
 const canOpenGifts = uid => uid===giftAdminUid || !!creatorName(uid);
 const giftTypes = {nova:6, crown:7, lightFan:15,spyzoShirt:18};
 const giftCatalog = {...giftTypes,cherry:1,mint:2,plasma:3,sunburst:4,champion:5,inferno:8,orca:9,sakura:10,venom:11,orbit:12,supernova:13,aurora:14};
-const giftName = key => key==='spyzoBoots'?'SPYZO · Carbon boots': lightGear[key]?`LIGHT · ${lightGear[key][1]}`:key==='lightFan'?'LIGHT · Fan jersey':kits[giftCatalog[key]][0];
+const giftName = key => spyzoGear[key]?`SPYZO · ${spyzoGear[key][1]}`: lightGear[key]?`LIGHT · ${lightGear[key][1]}`:key==='lightFan'?'LIGHT · Fan jersey':kits[giftCatalog[key]][0];
 const adminOpen = document.getElementById('adminOpen');
 const adminDialog = document.getElementById('adminDialog');
 const recipients = document.getElementById('recipient');
@@ -211,16 +211,17 @@ function bindCustoms(user) {
     const all=snapshot.val() || {};
     all[lightUid]={...all[lightUid],lightFan:true};
     for(const key of Object.keys(lightGear))all[lightUid][key]=true;
-    all[spyzoUid]={...all[spyzoUid],spyzoShirt:true,spyzoBoots:true};
+    all[spyzoUid]={...all[spyzoUid],spyzoShirt:true};
+    for(const key of Object.keys(spyzoGear))all[spyzoUid][key]=true;
     updateCustomOwners(all);
     giftInventory=Object.keys(giftCatalog).filter(k=>all[user.uid]?.[k]===true).map(k=>giftCatalog[k]);
     if(previous) {
       for(const uid of [user.uid,...Object.keys(otherPlayers)]) {
-        for(const key of [...Object.keys(giftCatalog),...Object.keys(lightGear),'spyzoBoots']) {
+        for(const key of [...Object.keys(giftCatalog),...Object.keys(lightGear),...Object.keys(spyzoGear)]) {
           if(!all[uid]?.[key] || previous[uid]?.[key]) continue;
           const self=uid===user.uid;
           blueBurst(self?player:otherPlayers[uid]);
-          if(self) showToast(`Gift received: ${giftName(key)}! Equip in ${lightGear[key] || key==='spyzoBoots'?'Avatar shop':'Jersey shop'}.`);
+          if(self) showToast(`Gift received: ${giftName(key)}! Equip in ${lightGear[key] || spyzoGear[key]?'Avatar shop':'Jersey shop'}.`);
         }
       }
     }
@@ -260,7 +261,7 @@ function chooseKind(next){
   document.getElementById('giftFilter').hidden=kind!=='kit' || restricted;
   document.getElementById('giftFilter').value='';
   const options=restricted?creatorItems(currentUser.uid):kind==='badge'?Object.keys(manualBadges):
-    kind==='kit'?[...Object.keys(giftCatalog),...Object.keys(lightGear),'spyzoBoots']:amounts[kind];
+    kind==='kit'?[...Object.keys(giftCatalog),...Object.keys(lightGear),...Object.keys(spyzoGear)]:amounts[kind];
   for(const value of options){
     const button=document.createElement('button');
     button.className='btn ghost';
@@ -273,9 +274,9 @@ function chooseKind(next){
         const art=document.createElement('img');art.src=value==='lightBoots'?'images/light/boots.svg':`images/light/${value==='lightHat'?'bucket':'kit'}.png?v=li3`;
         art.alt='';art.style.cssText='height:96px;max-width:100%;object-fit:contain;border-radius:10px';
         button.append(art,giftName(value));
-      }else if(lightGear[value]){
+      }else if(lightGear[value] || spyzoGear[value]){
         const slot=document.createElement('strong');
-        slot.textContent='⚡ '+lightGear[value][0];slot.style.color='#ffda74';
+        slot.textContent='⚡ '+(lightGear[value] || spyzoGear[value])[0];slot.style.color=spyzoGear[value]?'#d3fa55':'#ffda74';
         button.append(slot,giftName(value));
       }else button.append(jerseyCanvas(kits[giftCatalog[value]][1]),giftName(value));
     } else if(kind==='badge'){
@@ -298,7 +299,7 @@ function refreshGift(){
   const uid=recipients.value;
   if(!giftChoices.querySelector('button:not([hidden])')){grant.disabled=true;return;}
   const owned=kind==='kit' && customOwners[uid]?.[selection]===true;
-  document.getElementById('giftSummary').textContent=uid?`${Object.keys(giftCatalog).filter(key=>customOwners[uid]?.[key]===true).length} / 16 jerseys · ${[...Object.keys(lightGear),'spyzoBoots'].filter(key=>customOwners[uid]?.[key]===true).length} / 9 accessories · ${uid.slice(-6)}`:'';
+  document.getElementById('giftSummary').textContent=uid?`${Object.keys(giftCatalog).filter(key=>customOwners[uid]?.[key]===true).length} / 16 jerseys · ${[...Object.keys(lightGear),...Object.keys(spyzoGear)].filter(key=>customOwners[uid]?.[key]===true).length} / 12 accessories · ${uid.slice(-6)}`:'';
   const online=room?.ready && room.active && (uid===currentUser?.uid || otherPlayers[uid]);
   grant.disabled=!!owned || !online;
   const label=kind==='kit'?giftName(selection):`${selection} ${kind==='xp'?'XP':'coins'}`;

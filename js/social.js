@@ -1,6 +1,6 @@
-const reactions=['Dance','Wave','Flex','Backflip','Salute','Heart','Freeze'];
+const reactions=['Dance','Wave','Flex','Backflip','Salute','Heart','Freeze','Helicopter','Moon jump','Shuffle'];
 const wheel=document.getElementById('emotes');
-wheel.innerHTML='<h2>Emotes</h2>'+reactions.map((r,i)=>`<button class="btn ghost" data-move="${i}">${['♫','👋','💪','↻','🫡','♥','❄'][i]} ${r}</button>`).join('')+'<button class="btn">Close</button>';
+wheel.innerHTML='<h2>Emotes</h2>'+reactions.map((r,i)=>`<button class="btn ghost" data-move="${i}">${['♫','👋','💪','↻','🫡','♥','❄','🌀','🚀','⚡'][i]} ${r}</button>`).join('')+'<button class="btn">Close</button>';
 function openWheel(){if(player && !document.querySelector('dialog[open]'))wheel.showModal();}
 document.getElementById('emoteBtn').onclick=openWheel;
 window.addEventListener('keydown',e=>{if(!e.repeat && e.key.toLowerCase()==='q' && document.querySelector('#v-lobby.on')) openWheel();});
@@ -29,6 +29,9 @@ function animateLook(a){
     case 3: group.rotation.x=-Math.PI*2*t;group.position.y=2*Math.abs(Math.sin(t*Math.PI));break;
     case 4: armR.rotation.z=3;break;
     case 5: armR.rotation.z=3.65;armL.rotation.z=-3.65;break;
+    case 7: group.rotation.y=t*Math.PI*3;armL.rotation.z=-1.55;armR.rotation.z=1.55;break;
+    case 8: group.position.y=2.6*Math.sin(t*Math.PI/3);group.rotation.y=t*Math.PI*2/3;armR.rotation.z=2.9;break;
+    case 9: group.rotation.z=beat*.3;group.rotation.y=Math.cos(t*10)*.55;group.position.y=.32*Math.abs(beat);armL.rotation.z=-1+beat;armR.rotation.z=1+beat;break;
     case 6: armR.rotation.z=Math.PI/2;armL.rotation.z=-Math.PI/2;break;
   }
 }
