@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 110">
+<defs><linearGradient id="metal" x2="25%" y2="100%"><stop stop-color="white"/><stop offset=".42" stop-color="#ffe1f3"/><stop offset=".5" stop-color="#ff679f"/><stop offset="1" stop-color="#8e1149"/></linearGradient></defs>
+<g stroke-linejoin="round"><path d="M60 4Q96 11 103 24L97 78 60 106 23 78 17 24Q24 11 60 4Z" fill="url(#metal)" stroke="white" stroke-width="8"/><path d="M60 4Q96 11 103 24L97 78 60 106 23 78 17 24Q24 11 60 4Z" fill="none" stroke="#090c26" stroke-width="4"/>
+<path d="M60 4Q96 11 103 24L97 78 60 106 23 78 17 24Q24 11 60 4Z" transform="translate(12 11) scale(.8)" fill="#120f2c" stroke="#8e1149" stroke-width="3"/>
+<g fill="url(#metal)" stroke="#8e1149" stroke-width="2"><path d="M41 12H79Q79 39 65 44V50H76V57H44V50H55V44Q41 39 41 12ZM42 20H30Q30 39 49 39M78 20H90Q90 39 71 39Z"/><path fill="white" stroke="none" d="M47 17H60L51 34Z"/></g><path d="M8 54L112 49 105 80 14 84Z" fill="#111128" stroke="#ff679f" stroke-width="3"/><text x="61" y="76" transform="rotate(-3 60 65)" text-anchor="middle" font-family="Arial,sans-serif" font-weight="1000" font-style="italic" font-size="31" fill="url(#metal)" stroke="#ffe1f3" stroke-width=".7">CC</text>
+<path fill="white" d="M30 11L32 21 42 23 32 25 30 35 28 25 18 23 28 21Z"/></g></svg>

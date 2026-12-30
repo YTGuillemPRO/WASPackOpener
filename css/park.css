@@ -1,0 +1,23 @@
+/* Empty icons keep the presence name free of badge text. */
+#floor .crestRow{position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);display:flex;gap:4px;align-items:center;filter:drop-shadow(0 2px 1px #061638)}
+.crestRow i{width:52px;height:48px;background:center/contain no-repeat;filter:drop-shadow(0 1px 1px #021128)}
+#floor .crestRow{gap:0;bottom:calc(100% + 7px)}
+@media(max-width:600px){.crestRow i{width:40px;height:38px}}
+#v-lobby :is(#serverBox,#adminDialog,#islandTools){box-sizing:border-box;width:min(94vw,640px);max-height:90dvh;overflow:auto;color:white;background:linear-gradient(#00aff9,#0061cc 85%);border:4px solid #054392;border-radius:24px;padding:24px;outline:2px dashed #94e8ff;outline-offset:-13px;box-shadow:0 7px #03295b,0 24px 80px #00183a80}
+#v-lobby :is(#serverBox,#adminDialog) h2{color:#fff;font:1000 28px Arial;text-transform:uppercase;text-shadow:0 3px #005096;margin:8px 0 14px}
+#v-lobby :is(#serverBox,#adminDialog)>small{color:#fff;letter-spacing:1px}
+#serverBox #serverList button,#adminDialog #giftChoices button,#islandFriends .btn{background:#0055ae;color:white;border:2px solid #49cfff;border-radius:12px;box-shadow:0 3px #063885;padding:10px}
+#serverBox #serverList button[aria-pressed=true],#adminDialog #giftChoices button[aria-pressed=true],#serverBox #adminOpen,.parkBack{background:#ffcf18;color:#152e66;border:2px solid #fff296;border-radius:12px;padding:10px;font-weight:900;cursor:pointer}
+#serverBox #serverList button small{color:inherit}
+.parkBack{float:right}
+#islandFriends{padding:10px;background:#003f8e66;border-radius:14px;gap:10px}
+.parkRow{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:6px}
+.parkGift{background:linear-gradient(#ff6057,#d60e2e);color:white;font-weight:900;border:2px solid #ff908a;border-radius:10px;cursor:pointer;box-shadow:0 3px #900929}
+.parkGift:hover{filter:brightness(1.18)}
+#adminDialog #grant{background:#60ff86;color:#003934}
+#adminDialog #giftChoices button[hidden]{display:none}
+.crestRow [data-crest="Owner"]{background-image:url(../images/crests/owner.svg)}
+.crestRow [data-crest="Creator"]{background-image:url(../images/crests/creator.svg)}
+.crestRow [data-crest="LIGHT Fan"]{background-image:url(../images/crests/light.svg)}
+.crestRow [data-crest="Custom"]{background-image:url(../images/crests/custom.svg)}
+.crestRow [data-crest="Master"]{background-image:url(../images/crests/master.svg)}

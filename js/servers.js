@@ -40,7 +40,8 @@ function renderServers(){
   action.disabled=!currentUser && document.getElementById('signInBtn').disabled;
   document.getElementById('serverNote').textContent=!currentUser?(action.disabled?'Firebase unavailable. Check your connection and reload.':'Sign in with separate accounts to see each other.'):
     room?.error || (!connected?'Waiting for Firebase…':`Connected as ${currentUser.displayName || 'Player'} · ${islandServers[activeServer].name}`);
-  const next=JSON.stringify([!!connected,activeServer,directory.map(p=>[p.id,p.name,p.index])]);
+  const gifting=typeof canOpenGifts==='function' && canOpenGifts(currentUser?.uid) && !adminOpen.hidden;
+  const next=JSON.stringify([gifting,!!connected,activeServer,directory.map(p=>[p.id,p.name,p.index])]);
   if(next!==directoryKey){
     directoryKey=next;
     const list=document.getElementById('islandFriends');
@@ -55,7 +56,12 @@ function renderServers(){
         island.meet(friend.x,friend.z);
         publishPlayer(room);
       };
-      list.append(b);
+      if(gifting && index===activeServer){
+        const row=document.createElement('div'), gift=document.createElement('button');
+        row.className='parkRow';gift.className='parkGift';gift.textContent='Gift';
+        gift.onclick=()=>openGiftMenu(id);
+        row.append(b,gift);list.append(row);
+      }else list.append(b);
     }
   }
   serverButtons.forEach((button,i)=>{

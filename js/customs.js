@@ -15,15 +15,22 @@ let customOwners = {};
 function paintCustomBadge(avatar, uid) {
   if (!avatar) return;
   const gifts = uid && customOwners[uid];
-  const count = Object.keys(giftTypes).filter(k => gifts?.[k] === true).length;
-  avatar.label.classList.toggle('lightCreator',uid===lightUid);
-  avatar.label.classList.toggle('ownerTag',uid===giftAdminUid);
-  if(uid===giftAdminUid)avatar.label.dataset.custom='👑 OWNER';
-  else if(uid===lightUid) avatar.label.dataset.custom='⚡ LIGHT · CC #001';
-  else if(gifts?.lightFan===true || Object.keys(lightGear).some(key=>gifts?.[key]===true)) avatar.label.dataset.custom='⚡ LIGHT FAN';
-  else if (count) avatar.label.dataset.custom = count === 2 ? '♛ CUSTOMS ×2' : '◆ CUSTOM';
-  else if(avatar.master || (avatar===player && S.career?.claimed.includes(3)))avatar.label.dataset.custom='✦ COLLECTION MASTER';
-  else delete avatar.label.dataset.custom;
+  const badges=[];
+  if(uid===giftAdminUid)badges.push('Owner');
+  if(uid===lightUid)badges.push('Creator');
+  else if(gifts?.lightFan || Object.keys(lightGear).some(k=>gifts?.[k]))badges.push('LIGHT Fan');
+  if(Object.keys(giftCatalog).some(k=>k!=='lightFan' && gifts?.[k]))badges.push('Custom');
+  if(avatar.master || (avatar===player && S.career?.claimed.includes(3)))badges.push('Master');
+  const label=avatar.label, title=badges.join(' · ');
+  if(label.title===title && label.childElementCount===Number(!!title))return;
+  label.title=title;
+  label.querySelector('.crestRow')?.remove();
+  if(!title)return;
+  const row=document.createElement('span');row.className='crestRow';
+  for(const badge of badges){
+    const icon=document.createElement('i');icon.dataset.crest=badge;row.append(icon);
+  }
+  label.append(row);
 }
 function updateCustomOwners(all) {
   customOwners = all;
@@ -39,11 +46,12 @@ function availableKits() {
   return [...new Set([...pass.owned.filter(i=>i!==16&&!Object.values(giftTypes).includes(i)), ...giftInventory,...(currentUser?.uid===giftAdminUid?[16]:[])])];
 }
 // Charge around the avatar first, then release the particles.
+const sparkSteps=8;
 const bursts = new Map();
 function clearBurst(avatar){
   const fx=bursts.get(avatar);
   if(!fx) return;
-  for(const mesh of [fx.points,fx.orb]) {
+  for(const mesh of [fx.points,fx.orb,fx.rays]) {
     avatar.group.remove(mesh);
     mesh.geometry.dispose(); mesh.material.dispose();
   }
@@ -54,16 +62,37 @@ function blueBurst(avatar){
   clearBurst(avatar);
   const count=64;
   const geometry=new THREE.BufferGeometry();
-  const positions=new THREE.BufferAttribute(new Float32Array(count*3),3);
-  const colors=new THREE.BufferAttribute(new Float32Array(count*3),3);
+  const positions=new THREE.BufferAttribute(new Float32Array(count*sparkSteps*3),3);
+  const colors=new THREE.BufferAttribute(new Float32Array(count*sparkSteps*3),3);
   const vectors=[];
   for(let i=0;i<count;i++){
     const angle=i*2.4, speed=1+Math.random()*2.4;
     vectors.push([Math.cos(angle)*speed,Math.random()*5-1,Math.sin(angle)*speed]);
-    colors.setXYZ(i,i%4===0 ? .6 : .03,i%3===0 ? .95 : .3,1);
+    for(let j=0;j<sparkSteps;j++){
+      const f=1-j/sparkSteps;
+      colors.setXYZ(i*sparkSteps+j,f**4*.38,f*(i%3?.97:.74),f);
+    }
   }
   geometry.setAttribute('position',positions);geometry.setAttribute('color',colors);
-  const points=new THREE.Points(geometry,new THREE.PointsMaterial({size:.2,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+  // One draw call for all luminous heads and their fading tails.
+  const points=new THREE.Points(geometry,new THREE.ShaderMaterial({
+    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:true,
+    uniforms:{intensity:{value:0}},
+    vertexShader:`varying vec3 tint;
+      void main(){
+        tint=color;
+        vec4 view=modelViewMatrix*vec4(position,1.0);
+        gl_Position=projectionMatrix*view;
+        gl_PointSize=clamp(165.0*color.b/max(0.1,-view.z),1.0,45.0);
+      }`,
+    fragmentShader:`varying vec3 tint; uniform float intensity;
+      void main(){
+        vec2 p=gl_PointCoord*2.0-1.0;
+        float d=dot(p,p);
+        float glow=exp(-5.0*d)+exp(-32.0*d);
+        gl_FragColor=vec4(tint,glow*intensity);
+      }`
+  }));
   points.frustumCulled=false;
   const orb = new THREE.Mesh(new THREE.SphereGeometry(1,32,20),new THREE.ShaderMaterial({
     transparent:true, depthWrite:false,
@@ -84,13 +113,25 @@ function blueBurst(avatar){
         vec3 base=mix(vec3(0.55,0.96,1.0),vec3(0.01,0.29,1.0),smoothstep(0.0,0.6,charge));
         base=mix(base,vec3(0.015,0.025,0.22),smoothstep(0.55,1.0,charge));
         base+=vec3(0.08,0.48,0.95)*rim+vec3(0.36,0.66,1.0)*highlight*0.65;
+        float vein=sin(12.0*normalDir.y+charge*11.0+2.0*sin(normalDir.x*8.0-charge*13.0));
+        base+=vec3(.05,.8,1.)*pow(abs(vein),32.)*charge*charge;
         gl_FragColor=vec4(mix(base,vec3(0.64,0.93,1.0),flare),opacity);
       }`
   }));
   orb.position.y=1.5;
   points.visible=false;
-  avatar.group.add(points,orb);
-  bursts.set(avatar,{points,orb,vectors,positions,start:null});
+  const spikes=[];
+  for(let i=0;i<44;i++){
+    const a=i*2.4, y=1-(i+.5)/22, radius=Math.sqrt(1-y*y);
+    const x=Math.cos(a)*radius,z=Math.sin(a)*radius,len=2+Math.random()*3;
+    spikes.push(-z*.09,0,x*.09,z*.09,0,-x*.09,x*len,y*len,z*len);
+  }
+  const fan=new THREE.BufferGeometry();
+  fan.setAttribute('position',new THREE.Float32BufferAttribute(spikes,3));
+  const rays=new THREE.Mesh(fan,new THREE.MeshBasicMaterial({color:0x96ffff,transparent:true,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+  rays.position.y=1.7;rays.visible=false;
+  avatar.group.add(points,orb,rays);
+  bursts.set(avatar,{points,orb,rays,vectors,positions,start:null});
 }
 function animateBursts(now){
   for(const [avatar,fx] of bursts){
@@ -105,23 +146,41 @@ function animateBursts(now){
       uniforms.opacity.value=.6*Math.sin(Math.PI*elapsed/2200);
       continue;
     }
-    if(elapsed<1200){
-      const t=elapsed/1200;
-      orb.scale.setScalar(.75+1.25*(1-(1-t)**3)-.32*t**10);
-      uniforms.opacity.value=.35+.55*t;
+    const t=elapsed/1200;
+    points.visible=true;
+    // Spiral in, then follow staggered ballistic arcs. Sample earlier times for tails.
+    fx.vectors.forEach(([x,y,z],i)=>{
+      for(let j=0;j<sparkSteps;j++){
+        const k=i*sparkSteps+j;
+        if(t<1){
+          const u=Math.max(0,t-j*.009), angle=i*2.4+u*u*5;
+          const radius=(3.5+Math.abs(x))*(1-u**3);
+          fx.positions.setXYZ(k,radius*Math.cos(angle),1.7+(y-1)*(1-u),radius*Math.sin(angle));
+        }else{
+          const u=Math.max(0,(t-1)*(1.1+i%5*.1)-j*.013);
+          const r=1.7*(1-Math.exp(-4*u));
+          fx.positions.setXYZ(k,x*r,1.7+(y+2)*r-10*u*u,z*r);
+        }
+      }
+    });
+    fx.positions.needsUpdate=true;
+    if(t<1){
+      orb.scale.setScalar(.55+1.55*(1-(1-t)**3)-1.5*t**12);
+      uniforms.opacity.value=.24+.64*t;
+      points.material.uniforms.intensity.value=t*t;
       continue;
     }
-    const t=(elapsed-1200)/1000;
-    const r=1-(1-t)**3;
-    orb.visible=t<.25;
-    orb.scale.setScalar(1.68+2*r);
-    uniforms.flare.value=1;
-    uniforms.opacity.value=Math.max(0,.82-t*3.28);
-    points.visible=true;
-    fx.vectors.forEach(([x,y,z],i)=>fx.positions.setXYZ(i,x*r*1.35,1.5+y*r-1.6*t*t,z*r*1.35));
-    fx.positions.needsUpdate=true;
-    points.material.opacity=1-t*t;
-    points.material.size=.26-.18*t;
+    const age=elapsed-1200;
+    const flash=Math.max(0,1-age/330);
+    orb.visible=flash>0;
+    orb.scale.setScalar(.6+2.9*(1-flash**4));
+    uniforms.flare.value=Math.min(1,flash*1.6);
+    uniforms.opacity.value=flash**2;
+    fx.rays.visible=flash>0;
+    fx.rays.scale.setScalar(.25+1.45*(1-flash**3));
+    fx.rays.material.opacity=flash;
+    points.material.uniforms.intensity.value=Math.min(1,(1000-age)/300);
+
   }
 }
 function bindCustoms(user) {
@@ -246,7 +305,9 @@ document.getElementById('giftFilter').oninput=e=>{
   else {grant.disabled=true;grantStatus.textContent='No matching gifts.';}
 };
 recipients.onchange=refreshGift;
-adminOpen.onclick=()=>{
+adminOpen.onclick=()=>openGiftMenu();
+function openGiftMenu(target){
+  if(target && !otherPlayers[target])return showToast('Player left the room.');
   if(!canOpenGifts(currentUser?.uid) || adminOpen.hidden || recipients.disabled)return;
   if(!player || !room?.ready || !room.active)return showToast('Connect to the arcade first.');
   document.getElementById('serverBox').close();
@@ -257,6 +318,7 @@ adminOpen.onclick=()=>{
   if(!creator)recipients.add(new Option('My avatar',currentUser.uid));
   for(const [uid,avatar] of Object.entries(otherPlayers)) recipients.add(new Option(`${avatar.name} · ${uid.slice(-6)}`,uid));
   document.getElementById('giftMode').textContent=`${creator?'LIGHT · CREATOR':'ADMIN'} / ${islandServers[activeServer].name.toUpperCase()}`;
+  if(target)recipients.value=target;
   chooseKind('kit');
   adminDialog.showModal();
   adminDialog.scrollTop=0;

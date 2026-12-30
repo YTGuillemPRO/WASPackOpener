@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 110">
+<defs><linearGradient id="metal" x2="25%" y2="100%"><stop stop-color="white"/><stop offset=".42" stop-color="#ffffff"/><stop offset=".5" stop-color="#45caff"/><stop offset="1" stop-color="#174eff"/></linearGradient></defs>
+<g stroke-linejoin="round"><path d="M7 37L41 31 22 6 65 24 94 5 87 30 115 23 108 70 76 74 94 100 51 81 19 94 26 75 5 81Z" fill="url(#metal)" stroke="white" stroke-width="8"/><path d="M7 37L41 31 22 6 65 24 94 5 87 30 115 23 108 70 76 74 94 100 51 81 19 94 26 75 5 81Z" fill="none" stroke="#090c26" stroke-width="4"/>
+<path d="M7 37L41 31 22 6 65 24 94 5 87 30 115 23 108 70 76 74 94 100 51 81 19 94 26 75 5 81Z" transform="translate(12 11) scale(.8)" fill="#120f2c" stroke="#174eff" stroke-width="3"/>
+<g fill="url(#metal)" stroke="#174eff" stroke-width="2"><path fill="#ff244b" d="M61 6L32 57H56L43 101 90 43H67L85 6Z"/></g><path d="M8 54L112 49 105 80 14 84Z" fill="#111128" stroke="#45caff" stroke-width="3"/><text x="61" y="76" transform="rotate(-3 60 65)" text-anchor="middle" font-family="Arial,sans-serif" font-weight="1000" font-style="italic" font-size="23" fill="url(#metal)" stroke="#ffffff" stroke-width=".7">LIGHT</text>
+<path fill="white" d="M30 11L32 21 42 23 32 25 30 35 28 25 18 23 28 21Z"/></g></svg>

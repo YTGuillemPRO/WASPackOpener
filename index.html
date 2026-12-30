@@ -100,6 +100,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 </style>
 <link rel="stylesheet" href="css/island.css?v=gifts15">
 <link rel="stylesheet" href="css/next.css?v=1">
+<link rel="stylesheet" href="css/park.css?v=2">
 </head>
 <body>
 
@@ -237,7 +238,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
     </dialog>
     <dialog id="serverBox" aria-labelledby="serverHeading">
       <form method="dialog"><button class="btn ghost sm">Close</button></form>
-      <small>WAS / ISLAND NETWORK</small><h2 id="serverHeading">Choose a server</h2>
+      <small>WAS • ARCADE NETWORK</small><h2 id="serverHeading">Servers</h2>
       <p id="serverNote"></p><button class="btn ghost sm" id="networkAction">Reconnect</button>
       <div id="serverList"></div><h3>Online players</h3><div id="islandFriends"></div>
       <button hidden id="adminOpen" class="btn">♛ Admin panel · Send gifts</button>
@@ -254,7 +255,8 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
       <p id="gearPrice"></p><button class="btn" id="buyGear"></button>
     </dialog>
     <dialog id="adminDialog" aria-labelledby="giftHeading">
-      <details hidden id="eventConsole"><summary>Live events · all servers</summary></details><small id="giftMode"></small><h2 id="giftHeading">Gift station</h2>
+      <button class="parkBack" onclick="this.closest('dialog').close();document.getElementById('serverMenu').click()">‹ Servers</button>
+      <details hidden id="eventConsole"><summary>Live events · all servers</summary></details><small id="giftMode"></small><h2 id="giftHeading">Customs</h2>
       <label>Recipient <select id="recipient"></select></label>
       <div class="strategy" id="giftTabs">
         <button class="btn ghost" data-kind="kit">Jerseys & gear</button>
@@ -309,7 +311,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <script defer src="js/firebase.js?v=lightwave3"></script>
 <script src="js/data.js?v=lightwave3"></script>
 <script src="js/state.js?v=lightwave3"></script>
-<script src="js/servers.js?v=lightwave3"></script>
+<script src="js/servers.js?v=park2"></script>
 <script src="js/island.js?v=lightwave3"></script>
 <script src="js/lobby3d.js?v=lightwave3"></script>
 <script src="js/wardrobe.js?v=boots1"></script>
@@ -317,7 +319,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <script src="js/legends.js?v=lightwave3"></script>
 <script src="js/quests.js?v=lightwave3"></script>
 <script src="js/pass.js?v=lightwave3"></script>
-<script src="js/customs.js?v=boots1"></script>
+<script src="js/customs.js?v=park2"></script>
 <script src="js/duels.js?v=lightwave3"></script>
 <script src="js/arcade.js?v=lightwave3"></script>
 <script src="js/team.js?v=lightwave3"></script>
