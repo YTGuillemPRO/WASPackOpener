@@ -18,6 +18,8 @@
 #adminDialog #giftChoices button[hidden]{display:none}
 .crestRow [data-crest="Owner"]{background-image:url(../images/crests/owner.svg)}
 .crestRow [data-crest="Creator"]{background-image:url(../images/crests/creator.svg)}
-.crestRow [data-crest="LIGHT Fan"]{background-image:url(../images/crests/light.svg)}
+.crestRow [data-crest="LIGHT"]{background-image:url(../images/crests/light.svg)}
 .crestRow [data-crest="Custom"]{background-image:url(../images/crests/custom.svg)}
 .crestRow [data-crest="Master"]{background-image:url(../images/crests/master.svg)}
+.crestRow [data-crest=SPYZO]{background-image:url(../images/crests/spyzo.svg);width:58px}
+.crestRow [data-crest=JCC]{background-image:url(../images/crests/jcc.svg)}

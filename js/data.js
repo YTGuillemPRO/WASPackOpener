@@ -21,7 +21,10 @@ const PLAYERS = [
   ].map(([name,pos,rating,series,shirt,Hats,Hair,Skin,Glasses,pas,sho,def],i)=>({
     id:`p${i+9}`,name,pos,rating,series,shirt,pas,sho,def,
     look:{Hats,Hair,Skin,Glasses,Boots:4,Socks:0},image:`images/cards/${name.toLowerCase()}.webp`
-  }))
+  })),
+  // TOM's OVR is provisional until confirmed.
+  {id:'p18',name:'LAMINE.TOM',edition:'JCC',pos:'RW',rating:7000,image:'images/avatar.svg',pas:94,sho:96,def:78},
+  {id:'p19',name:'LAMINE.LUXIALDO',pos:'LW',rating:7400,image:'images/cards/luxialdo.webp',pas:96,sho:97,def:81}
 ];
 
 // TUS 5 MODELOS EXACTOS
@@ -45,8 +48,8 @@ function getTier(rating) {
 }
 
 for(const [key,base,cost,ids,tone] of [
-  ['rainbow','emerald',3600,[2,3,1,6],'#53ffd9'],['creator','gold',4800,[3,6,4],'#ffd761'],
-  ['mystery','purple',2100,[5,7,8,2,3,1,6,4],'#c686ff'],['retro','ruby',950,[5,7,8,2],'#ffe1ab'],
+  ['rainbow','emerald',3600,[2,3,1,6],'#53ffd9'],['creator','gold',4800,[3,6,18,4],'#ffd761'],
+  ['mystery','purple',2100,[5,7,8,2,3,1,6,18,19,4],'#c686ff'],['retro','ruby',950,[5,7,8,2],'#ffe1ab'],
   ['galaxy','ice',7400,[1,6,4],'#928cff'],['free','gold',0,[5,7,8,2],'#9cf5be']]){
   const ratings=ids.map(id=>PLAYERS[id-1].rating);
   PACKS[key]={...PACKS[base],series:null,edition:key,ids,cost,tone,title:key.toUpperCase()+' PACK',min:Math.min(...ratings),max:Math.max(...ratings)};

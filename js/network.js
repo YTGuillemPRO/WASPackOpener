@@ -27,7 +27,7 @@ function profileActions(uid,body,dialog){
   const jersey=kits.find(k=>k[1]===data?.color);
   text.textContent='Wearing · '+[jersey?.[0],...outfit].filter(Boolean).join(' / ');body.append(text);
   if(!legends.friends[uid])actionButton(body,'Request friendship',()=>{sendSignal(uid,'friend');dialog.close();});
-  if([giftAdminUid,lightUid].includes(uid)){
+  if([giftAdminUid,lightUid,spyzoUid].includes(uid)){
     actionButton(body,legends.following.includes(uid)?'Unfollow':'Follow creator',()=>{
       const i=legends.following.indexOf(uid);if(i<0)legends.following.push(uid);else legends.following.splice(i,1);
       save();dialog.close();
@@ -45,7 +45,7 @@ function syncCommunity(rows){
   const me=currentUser.uid;
   const host=rows[giftAdminUid];
   const here=!!host && (host.server??0)===activeServer;
-  if(here&&!ownerHere){showToast('👑 GUILLEM entered the island!');setTimeout(()=>blueBurst(me===giftAdminUid?player:otherPlayers[giftAdminUid]),150);}
+  if(here&&!ownerHere){setTimeout(()=>blueBurst(me===giftAdminUid?player:otherPlayers[giftAdminUid]),150);}
   ownerHere=here;
   const event=host?.social?.live;
   if(event && Number.isInteger(event.type) && broadcasts[event.type] && Number.isFinite(event.time) && Math.abs(Date.now()-event.time)<120000){

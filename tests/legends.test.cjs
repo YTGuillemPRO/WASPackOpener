@@ -43,12 +43,12 @@ test('reserved cards are restored or delivered once, favorites are protected',()
 test('festive players stay in their own packs and all pools match their ranges',()=>{
   const run=fixture();
   assert.equal(run('PLAYERS.filter(p=>p.series).length'),9);
-  assert.equal(run('new Set(PLAYERS.map(p=>p.id)).size'),17);
+  assert.equal(run('new Set(PLAYERS.map(p=>p.id)).size'),19);
   assert.equal(run(`Object.values(PACKS).every(pack=>{
     const pool=packPool(pack);
     return pool.length>=3 && pool.every(p=>p.rating>=pack.min && p.rating<=pack.max && (!p.series || p.series===pack.series));
   })`),true);
-  assert.equal(run('packPool(PACKS.ice).length'),5);
+  assert.equal(run('packPool(PACKS.ice).length'),7);
   assert.equal(run('packPool(PACKS.holly).length'),4);
   assert.equal(run('packPool(PACKS.aurora).length'),3);
 });

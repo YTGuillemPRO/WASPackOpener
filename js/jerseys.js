@@ -93,6 +93,25 @@ function jerseyCanvas(color, number) {
       rect('#0b0b24',0,0,256,256);
       for(let j=0;j<6;j++)shape(j%2?color:'#6844ad',0,j*28,128,85+j*28,256,j*28,256,j*28+6,128,91+j*28,0,j*28+6);
       ctx.textAlign='center';ctx.fillStyle=color;ctx.font='bold 24px Arial';ctx.fillText(style===16?'♛ OWNER':'✦ MASTER',128,211);break;
+    case 18:
+      rect(color,0,0,256,256);
+      for(const side of [0,1]){
+        ctx.save();if(side){ctx.translate(256,0);ctx.scale(-1,1);}
+        shape('#375977',0,0,65,0,128,45,128,77,20,30,40,90,0,75);
+        shape('#214968',0,103,60,256,0,256);
+        shape('#d1fb4a',0,92,48,236,0,118);
+        shape('#d1fb4a',53,0,128,46,128,51,46,0);
+        for(let i=0;i<6;i++)shape('#27384e',89,68+i*6,128,84+i*6,128,87+i*6);
+        ctx.restore();
+      }
+      shape('#cfff54',28,54,66,54,52,78,48,66,54,60,35,60);
+      shape('#cfff54',184,55,221,55,218,78,203,89,186,78);
+      shape(color,188,59,217,59,214,76,203,84,190,76);
+      ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='italic 900 19px Arial';ctx.fillText('S',203,76);
+      ctx.font='italic 1000 53px Arial';ctx.fillStyle='#b8de50';ctx.fillText('SPYZO',128,158);
+      ctx.fillStyle='#fff';ctx.fillText('SPYZO',128,155);
+      if(number)ctx.fillText(number,128,220);
+      return canvas;
     case 15:
       rect('#fff',0,0,256,256);
       for(const side of [0,1]){
@@ -151,11 +170,14 @@ function wearJersey(avatar,color,number) {
     }
     const sleeve=arm.userData.sleeve;
     sleeve.material.color.set(light?'#101cf2':color);
-    if(light && !sleeve.userData.trim){
+    if((light || color===kits[18][1]) && !sleeve.userData.trim){
       const trim=new THREE.Mesh(new THREE.BoxGeometry(.34,.046,.34),new THREE.MeshLambertMaterial({color:0xed1034}));
       trim.position.y=-.15;sleeve.add(trim);sleeve.userData.trim=trim;
     }
-    if(sleeve.userData.trim)sleeve.userData.trim.visible=light;
+    if(sleeve.userData.trim){
+      sleeve.userData.trim.visible=light || color===kits[18][1];
+      sleeve.userData.trim.material.color.set(light?'#ed1034':'#d1fb4a');
+    }
   }
 }
 
