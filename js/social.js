@@ -18,8 +18,8 @@ function animateLook(a){
   if(!active && !a.acting)return;
   a.acting=!!active;
   group.rotation.set(0,0,0);armL.rotation.z=armR.rotation.z=0;
-  if(!active){a.label.textContent=a.name;group.position.y=0;return;}
-  a.label.textContent=`${a.name} · ${active}`;
+  if(!active){a.nameText.data=a.name;group.position.y=0;return;}
+  a.nameText.data=`${a.name} · ${active}`;
   if(reducedMotion.matches)return;
   const beat=Math.sin(t*10);
   switch(move.id){

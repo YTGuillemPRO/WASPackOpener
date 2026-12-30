@@ -204,11 +204,12 @@ function createAvatar(color, name, container = document.getElementById("floor"))
     shade.rotation.x=-Math.PI/2;shade.position.y=.07;shade.scale.y=.65;group.add(shade);
   }
   const div = document.createElement('div');
-  div.textContent = name;
+  const nameText = document.createTextNode(name);
+  div.append(nameText);
   div.className = 'npc-label';
   container.appendChild(div);
 
-  return { group, body, legL, legR, shoeL, shoeR, armL, armR, hair, label: div, name: name };
+  return { group, body, legL, legR, shoeL, shoeR, armL, armR, hair, label: div, nameText, name: name };
 }
 
 // ==========================================
@@ -250,7 +251,7 @@ function statusLobby() {
 }
 function publishPlayer(session) {
   const {x,z} = player.group.position;
-  const info = {x,z,server:activeServer,facing:player.group.rotation.y,look:verifiedLook(wardrobe.look,currentUser?.uid),color:kits[pass.kit][1],name:player.label.textContent};
+  const info = {x,z,server:activeServer,facing:player.group.rotation.y,look:verifiedLook(wardrobe.look,currentUser?.uid),color:kits[pass.kit][1],name:player.name};
   if(!session.profile || Date.now()-session.profileAt>3000){session.profile=publicStats();session.profileAt=Date.now();}
   info.profile=session.profile;
   info.social=networkPayload();
@@ -270,7 +271,8 @@ function publishPlayer(session) {
 }
 function syncLobby() {
   if (!player) return;
-  player.name = player.label.textContent = currentUser ? currentUser.displayName || 'Player' : 'You';
+  player.name = player.nameText.data = currentUser ? currentUser.displayName || 'Player' : 'You';
+  paintCustomBadge(player,currentUser?.uid);
   if (!currentUser || !document.querySelector('#v-lobby.on')) {
     leaveLobby();
     document.getElementById('networkState').textContent='Sign in';
@@ -326,7 +328,7 @@ function syncLobby() {
         scene.add(otherPlayers[id].group);
       }
       const avatar = otherPlayers[id];
-      if (avatar.name !== name) { avatar.name=name; avatar.label.textContent=name; }
+      if (avatar.name !== name) { avatar.name=name; avatar.nameText.data=name; }
       if(p.color===kits[16][1] && id!==giftAdminUid)p.color=kits[0][1];
       wearJersey(avatar,kits.find(k=>k[1]===p.color)?.[1] || '#00bfff');
       avatar.master=p.social?.master===true;paintCustomBadge(avatar,id);

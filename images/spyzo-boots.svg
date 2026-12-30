@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 320" width="530" height="320">
+<defs><linearGradient id="carbon" x2=".25" y2="1"><stop stop-color="#050709"/><stop offset=".48" stop-color="#354356"/><stop offset=".8" stop-color="#0e1118"/><stop offset="1" stop-color="#29607d"/></linearGradient><pattern id="mesh" width="9" height="9" patternUnits="userSpaceOnUse"><path fill="#0005" d="M0 0H5V5H0ZM5 5H9V9H5Z"/></pattern></defs>
+<path fill="url(#carbon)" d="M45 224L54 284H81L95 232 310 253 319 304H348L354 250 421 253 429 292H455L465 240Z"/>
+<path id="body" stroke="#070d17" stroke-width="6" fill="url(#carbon)" d="M24 55Q88 118 140 53Q175 0 207 55Q275 144 459 190Q543 217 507 253Q444 300 229 249Q178 235 58 243Q-5 243 17 154Z"/>
+<use href="#body" fill="url(#mesh)" opacity=".2"/>
+<path fill="#386790" d="M153 68L201 51Q258 133 442 190L333 170 312 149 274 142 258 120 213 111Z"/>
+<path stroke="#0b101b" stroke-width="13" stroke-linecap="round" d="M211 63l-26 12M235 85l-24 13M262 105l-21 13M293 123l-20 15M324 140l-18 13"/>
+<path fill="#daff4d" d="M24 107L86 160 21 122ZM318 169L347 211 493 225 339 221Z"/><path fill="#ff6834" d="M75 160L246 224 206 220Z"/>
+<text transform="translate(83 146) rotate(12)" font-family="Arial,sans-serif" font-size="61" font-style="italic" font-weight="1000" fill="white" stroke="#d6ff65">SPYZO</text></svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 112">
+<defs><linearGradient id="lime" x2="0" y2="1"><stop stop-color="white"/><stop offset=".5" stop-color="#eaff54"/><stop offset="1" stop-color="#88dc12"/></linearGradient></defs>
+<path fill="#10182b" stroke="white" stroke-width="4" d="M5 17L45 32 66 4 87 32 127 17 114 49 126 44 116 82 87 85 66 108 45 85 16 82 6 44 18 49Z"/>
+<path fill="#308fc6" d="M10 23L47 36 55 54 20 46ZM122 23L85 36 77 54 112 46ZM44 81H88L66 103Z"/>
+<path fill="url(#lime)" d="M66 10L93 47 72 41 66 27 58 42 39 47ZM19 32L42 41 46 47 24 41ZM113 32L90 41 86 47 108 41ZM54 83H78L66 96Z"/>
+<g transform="skewY(-5)"><path d="M8 58H124L115 87H16Z" fill="#060e1c" stroke="#caff48" stroke-width="2"/><text x="66" y="81" text-anchor="middle" fill="url(#lime)" font-family="Arial,sans-serif" font-style="italic" font-size="24" font-weight="1000" stroke="white" stroke-width=".7">SPYZO</text></g></svg>

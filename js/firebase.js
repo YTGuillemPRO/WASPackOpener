@@ -74,8 +74,7 @@ document.getElementById('copyUid').onclick = async () => {
   const uid = currentUser.uid;
   try {
     await navigator.clipboard.writeText(uid);
-    showToast('Your Firebase UID was copied.');
-  } catch { prompt('Copy your Firebase UID', uid); }
+  } catch { prompt('Copy UID', uid); }
 };
 document.getElementById('editName').onclick = async () => {
   const user = currentUser;

@@ -24,7 +24,9 @@ gear.Hats.push(['Floating crown','#fac338',null,'owner'],['Master halo','#51ffe0
 gear.Back.push(['Galaxy wings','#af74fc',null,'owner'],['Master wings','#51ffe0',null]);
 gear.Effect.push(['Royal lightning','#b151ff',null,'owner']);
 const popsicleIndex=gear.Boots.push(['Popsicle','#ff84ae',950])-1;
+const spyzoIndex=gear.Boots.push(['SPYZO · Carbon','#131c29',null,'spyzoBoots'])-1;
 function bootArt(i){
+  if(i===spyzoIndex)return 'images/spyzo-boots.svg';
   if(gear.Boots[i]?.[3]==='lightBoots')return 'images/light/boots.svg';
   if(i===popsicleIndex)return 'images/light/popsicle.svg';
 }
@@ -62,7 +64,7 @@ function dressAvatar(a,look={}) {
     block(leg,socks===1?white:dark,0,.09,0,.42,.045,.42);
   }
   for(const shoe of [a.shoeL,a.shoeR]){
-    block(shoe,boots===1?dark:white,0,-.065,0,.42,.045,.62);
+    block(shoe,boots===spyzoIndex?'#bfee49':boots===1?dark:white,0,-.065,0,.42,.045,.62);
     block(shoe,boots===1?dark:white,0,.099,.13,.27,.018,.06);
   }
   a.hair.material.color.set(hairColor);
@@ -134,7 +136,7 @@ function dressAvatar(a,look={}) {
     if(art){
       const shoe=side<0?a.shoeL:a.shoeR;
       const pop=boots===popsicleIndex;
-      block(shoe,pop?'#5434ff':'#ff1726',0,.05,.004,.405,.091,.604);
+      block(shoe,boots===spyzoIndex?'#233e57':pop?'#5434ff':'#ff1726',0,.05,.004,.405,.091,.604);
       const panel=add(shoe,new THREE.PlaneGeometry(.63,.29),white,side*.214,.03,0);
       panel.rotation.y=side*Math.PI/2;
       const map=new THREE.TextureLoader().load(art);
