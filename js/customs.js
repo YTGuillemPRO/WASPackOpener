@@ -2,13 +2,14 @@
 const giftAdminUid = '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1';
 const lightUid = 'T8OPflFXqoXoKzG6UFcccDPy8e22';
 const spyzoUid='W0VgSUFsopfp6CinVLDE5niE4nb2';
+const jackpotUid='PtpQwdOXREPGXksV9Su94jEA1ZB3';
 const manualBadges={badgeCustom:'Custom',badgeJcc:'JCC'};
-const creatorName=uid=>uid===lightUid?'LIGHT':uid===spyzoUid?'SPYZO':'';
-const creatorItems=uid=>uid===spyzoUid?['spyzoShirt',...Object.keys(spyzoGear)]:uid===lightUid?['lightFan',...Object.keys(lightGear)]:[];
+const creatorName=uid=>uid===lightUid?'LIGHT':uid===spyzoUid?'SPYZO':uid===jackpotUid?'JACKPOT':'';
+const creatorItems=uid=>uid===jackpotUid?Object.keys(jackpotGear):uid===spyzoUid?['spyzoShirt',...Object.keys(spyzoGear)]:uid===lightUid?['lightFan',...Object.keys(lightGear)]:[];
 const canOpenGifts = uid => uid===giftAdminUid || !!creatorName(uid);
 const giftTypes = {nova:6, crown:7, lightFan:15,spyzoShirt:18};
 const giftCatalog = {...giftTypes,cherry:1,mint:2,plasma:3,sunburst:4,champion:5,inferno:8,orca:9,sakura:10,venom:11,orbit:12,supernova:13,aurora:14};
-const giftName = key => spyzoGear[key]?`SPYZO · ${spyzoGear[key][1]}`: lightGear[key]?`LIGHT · ${lightGear[key][1]}`:key==='lightFan'?'LIGHT · Fan jersey':kits[giftCatalog[key]][0];
+const giftName = key => jackpotGear[key]?`JACKPOT · ${jackpotGear[key][1]}`: spyzoGear[key]?`SPYZO · ${spyzoGear[key][1]}`: lightGear[key]?`LIGHT · ${lightGear[key][1]}`:key==='lightFan'?'LIGHT · Fan jersey':kits[giftCatalog[key]][0];
 const adminOpen = document.getElementById('adminOpen');
 const adminDialog = document.getElementById('adminDialog');
 const recipients = document.getElementById('recipient');
@@ -22,6 +23,7 @@ function paintCustomBadge(avatar, uid) {
   const badges=[];
   if(uid===giftAdminUid)badges.push('Owner');
   if(uid===lightUid)badges.push('LIGHT');
+  if(uid===jackpotUid)badges.push('JACKPOT');
   if(uid===spyzoUid)badges.push('SPYZO');
   for(const [key,title] of Object.entries(manualBadges))if(gifts?.[key]===true)badges.push(title);
   if(avatar.master || (avatar===player && S.career?.claimed.includes(3)))badges.push('Master');
@@ -213,15 +215,16 @@ function bindCustoms(user) {
     for(const key of Object.keys(lightGear))all[lightUid][key]=true;
     all[spyzoUid]={...all[spyzoUid],spyzoShirt:true};
     for(const key of Object.keys(spyzoGear))all[spyzoUid][key]=true;
+    all[jackpotUid]={...all[jackpotUid],jackpotHat:true,jackpotBoots:true};
     updateCustomOwners(all);
     giftInventory=Object.keys(giftCatalog).filter(k=>all[user.uid]?.[k]===true).map(k=>giftCatalog[k]);
     if(previous) {
       for(const uid of [user.uid,...Object.keys(otherPlayers)]) {
-        for(const key of [...Object.keys(giftCatalog),...Object.keys(lightGear),...Object.keys(spyzoGear)]) {
+        for(const key of [...Object.keys(giftCatalog),...Object.keys(lightGear),...Object.keys(spyzoGear),...Object.keys(jackpotGear)]) {
           if(!all[uid]?.[key] || previous[uid]?.[key]) continue;
           const self=uid===user.uid;
           blueBurst(self?player:otherPlayers[uid]);
-          if(self) showToast(`Gift received: ${giftName(key)}! Equip in ${lightGear[key] || spyzoGear[key]?'Avatar shop':'Jersey shop'}.`);
+          if(self) showToast(`Gift received: ${giftName(key)}! Equip in ${lightGear[key] || spyzoGear[key] || jackpotGear[key]?'Avatar shop':'Jersey shop'}.`);
         }
       }
     }
@@ -261,14 +264,18 @@ function chooseKind(next){
   document.getElementById('giftFilter').hidden=kind!=='kit' || restricted;
   document.getElementById('giftFilter').value='';
   const options=restricted?creatorItems(currentUser.uid):kind==='badge'?Object.keys(manualBadges):
-    kind==='kit'?[...Object.keys(giftCatalog),...Object.keys(lightGear),...Object.keys(spyzoGear)]:amounts[kind];
+    kind==='kit'?[...Object.keys(giftCatalog),...Object.keys(lightGear),...Object.keys(spyzoGear),...Object.keys(jackpotGear)]:amounts[kind];
   for(const value of options){
     const button=document.createElement('button');
     button.className='btn ghost';
     if(kind==='kit'){
 
       button.dataset.kit=value;
-      if(value==='spyzoBoots'){
+      if(jackpotGear[value]){
+        const art=document.createElement('img');art.width=90;art.alt='';
+        art.src=value==='jackpotBoots'?'images/jackpot-boots.webp':'images/crests/jackpot.webp';
+        button.append(art,giftName(value));
+      }else if(value==='spyzoBoots'){
         button.innerHTML='<img alt="" width="100" src="images/spyzo-boots.svg">SPYZO · Carbon boots';
       }else if(value==='lightHat'||value==='lightFan'||value==='lightBoots'){
         const art=document.createElement('img');art.src=value==='lightBoots'?'images/light/boots.svg':`images/light/${value==='lightHat'?'bucket':'kit'}.png?v=li3`;
@@ -299,7 +306,7 @@ function refreshGift(){
   const uid=recipients.value;
   if(!giftChoices.querySelector('button:not([hidden])')){grant.disabled=true;return;}
   const owned=kind==='kit' && customOwners[uid]?.[selection]===true;
-  document.getElementById('giftSummary').textContent=uid?`${Object.keys(giftCatalog).filter(key=>customOwners[uid]?.[key]===true).length} / 16 jerseys · ${[...Object.keys(lightGear),...Object.keys(spyzoGear)].filter(key=>customOwners[uid]?.[key]===true).length} / 12 accessories · ${uid.slice(-6)}`:'';
+  document.getElementById('giftSummary').textContent=uid?`${Object.keys(giftCatalog).filter(key=>customOwners[uid]?.[key]===true).length} / 16 jerseys · ${[...Object.keys(lightGear),...Object.keys(spyzoGear),...Object.keys(jackpotGear)].filter(key=>customOwners[uid]?.[key]===true).length} / 14 accessories · ${uid.slice(-6)}`:'';
   const online=room?.ready && room.active && (uid===currentUser?.uid || otherPlayers[uid]);
   grant.disabled=!!owned || !online;
   const label=kind==='kit'?giftName(selection):`${selection} ${kind==='xp'?'XP':'coins'}`;

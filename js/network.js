@@ -27,7 +27,7 @@ function profileActions(uid,body,dialog){
   const jersey=kits.find(k=>k[1]===data?.color);
   text.textContent='Wearing · '+[jersey?.[0],...outfit].filter(Boolean).join(' / ');body.append(text);
   if(!legends.friends[uid])actionButton(body,'Request friendship',()=>{sendSignal(uid,'friend');dialog.close();});
-  if([giftAdminUid,lightUid,spyzoUid].includes(uid)){
+  if([giftAdminUid,lightUid,spyzoUid,jackpotUid].includes(uid)){
     actionButton(body,legends.following.includes(uid)?'Unfollow':'Follow creator',()=>{
       const i=legends.following.indexOf(uid);if(i<0)legends.following.push(uid);else legends.following.splice(i,1);
       save();dialog.close();

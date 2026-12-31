@@ -31,6 +31,26 @@ const spyzoGear={
 };
 for(const [key,[slot,name]] of Object.entries(spyzoGear))gear[slot].push(['SPYZO · '+name,'#131c29',null,key]);
 const spyzoIndex=gear.Boots.length-1;
+const jackpotGear={jackpotHat:['Hats','Lucky straw hat','#ffd159'],jackpotBoots:['Boots','Royal flush boots','#a80d18']};
+for(const [key,[slot,name,color]] of Object.entries(jackpotGear))gear[slot].push(['JACKPOT · '+name,color,null,key]);
+
+// Continuous woven fabric and embroidered lettering around a curved band.
+function jackpotFabric(ribbon){
+  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=128;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle=ribbon?'#af091e':'#e6ae43';ctx.fillRect(0,0,1024,128);
+  for(let y=0;y<128;y+=8)for(let x=-16;x<1024;x+=16){
+    ctx.strokeStyle=ribbon?'#ff848438':(x+y)%16?'#aa6618':'#ffed91';
+    ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+14,y+7);ctx.stroke();
+  }
+  if(ribbon){
+    ctx.fillStyle='#ffdf66';ctx.fillRect(0,3,1024,6);ctx.fillRect(0,119,1024,6);
+    ctx.font='italic 1000 78px Arial';ctx.textAlign='center';ctx.lineWidth=9;ctx.strokeStyle='#500813';
+    for(const x of [0,512,1024]){ctx.strokeText('JACKPOT',x,92,246);ctx.fillText('JACKPOT',x,92,246);}
+    for(const x of [167,345,679,857])ctx.fillText('★',x,91,55);
+  }
+  return new THREE.CanvasTexture(canvas);
+}
 function spyzoPrint(wing=false){
   const c=document.createElement('canvas');c.width=256;c.height=wing?256:80;
   const ctx=c.getContext('2d');
@@ -49,6 +69,7 @@ function spyzoPrint(wing=false){
   return new THREE.CanvasTexture(c);
 }
 function bootArt(i){
+  if(gear.Boots[i]?.[3]==='jackpotBoots')return 'images/jackpot-boots.webp';
   if(i===spyzoIndex)return 'images/spyzo-boots.svg';
   if(gear.Boots[i]?.[3]==='lightBoots')return 'images/light/boots.svg';
   if(i===popsicleIndex)return 'images/light/popsicle.svg';
@@ -102,9 +123,14 @@ function dressAvatar(a,look={}) {
       print(leg,0,-.045,.248,.31,.34,true);
     }
   }
+  const jackpotBoots=gear.Boots[boots][3]==='jackpotBoots';
   for(const shoe of [a.shoeL,a.shoeR]){
-    block(shoe,boots===spyzoIndex?'#bfee49':boots===1?dark:white,0,-.065,0,.42,.045,.62);
-    block(shoe,boots===1?dark:white,0,.099,.13,.27,.018,.06);
+    if(jackpotBoots){
+      block(shoe,'#191118',0,0,.264,.414,.202,.09);
+      for(const z of [.04,.13,.22])block(shoe,'#ffcc37',0,.11,z,.26,.022,.027);
+    }
+    block(shoe,jackpotBoots?'#ffc938':boots===spyzoIndex?'#bfee49':boots===1?dark:white,0,-.065,0,.42,.045,.62);
+    block(shoe,jackpotBoots?bootColor:boots===1?dark:white,0,.099,.13,.27,.018,.06);
   }
   a.hair.material.color.set(hairColor);
   a.hair.scale.y=hair===3 ? .55 : 1;
@@ -133,7 +159,23 @@ function dressAvatar(a,look={}) {
     if(hair===2) for(let j=-2;j<=2;j++) add(root,new THREE.ConeGeometry(.175,.43,5),hairColor,j*.16,3,.14).rotation.z=-.32;
     if(hair===4) block(root,hairColor,0,3,0,.25,.42,.89);
   }
-  if(gear.Hats[hat][3]==='spyzoCap'){
+  if(gear.Hats[hat][3]==='jackpotHat'){
+    const crown=add(root,new THREE.CylinderGeometry(.44,.65,.53,32),white,0,3.09,0);
+    crown.material.map=jackpotFabric(false);
+    const brim=add(root,new THREE.CylinderGeometry(.92,.94,.065,36),white,0,2.84,0);
+    brim.material.map=jackpotFabric(false);
+    add(root,new THREE.TorusGeometry(.93,.023,6,36),'#ffd55d',0,2.84,0).rotation.x=Math.PI/2;
+    const band=add(root,new THREE.CylinderGeometry(.558,.653,.23,40,1,true,-Math.PI),white,0,2.986,0);
+    band.material.map=jackpotFabric(true);
+    const star=new THREE.Shape();
+    for(let i=0;i<10;i++){
+      const angle=i*Math.PI/5,r=i%2?.052:.119;
+      star[i?'lineTo':'moveTo'](Math.sin(angle)*r,Math.cos(angle)*r);
+    }
+    const pin=add(root,new THREE.ExtrudeGeometry(star,{depth:.025,bevelThickness:.009,bevelSize:.009,bevelSegments:1}),'#ffdf56',0,3.22,.525);
+    pin.rotation.x=-.37;
+    pin.material.emissive.setHex(0x562300);
+  }else if(gear.Hats[hat][3]==='spyzoCap'){
     block(root,hatColor,0,2.97,0,.96,.26,.96);
     const dome=add(root,new THREE.SphereGeometry(.54,16,8),hatColor,0,3.02,0);
     dome.scale.y=.52;
@@ -188,7 +230,7 @@ function dressAvatar(a,look={}) {
       const panel=add(shoe,new THREE.PlaneGeometry(.63,.29),white,side*.214,.03,0);
       panel.rotation.y=side*Math.PI/2;
       const map=new THREE.TextureLoader().load(art);
-      if(side===1){map.repeat.x=-1;map.offset.x=1;}
+      if(side===(jackpotBoots?-1:1)){map.repeat.x=-1;map.offset.x=1;}
       panel.material.map=map;
       panel.material.alphaTest=.4;
       panel.material.side=THREE.DoubleSide;
