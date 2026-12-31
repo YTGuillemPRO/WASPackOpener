@@ -5,9 +5,9 @@ const spyzoUid='W0VgSUFsopfp6CinVLDE5niE4nb2';
 const jackpotUid='PtpQwdOXREPGXksV9Su94jEA1ZB3';
 const manualBadges={badgeCustom:'Custom',badgeJcc:'JCC'};
 const creatorName=uid=>uid===lightUid?'LIGHT':uid===spyzoUid?'SPYZO':uid===jackpotUid?'JACKPOT':'';
-const creatorItems=uid=>uid===jackpotUid?Object.keys(jackpotGear):uid===spyzoUid?['spyzoShirt',...Object.keys(spyzoGear)]:uid===lightUid?['lightFan',...Object.keys(lightGear)]:[];
+const creatorItems=uid=>uid===jackpotUid?['jackpotShirt',...Object.keys(jackpotGear)]:uid===spyzoUid?['spyzoShirt',...Object.keys(spyzoGear)]:uid===lightUid?['lightFan',...Object.keys(lightGear)]:[];
 const canOpenGifts = uid => uid===giftAdminUid || !!creatorName(uid);
-const giftTypes = {nova:6, crown:7, lightFan:15,spyzoShirt:18};
+const giftTypes = {nova:6, crown:7, lightFan:15,spyzoShirt:18,jackpotShirt:19};
 const giftCatalog = {...giftTypes,cherry:1,mint:2,plasma:3,sunburst:4,champion:5,inferno:8,orca:9,sakura:10,venom:11,orbit:12,supernova:13,aurora:14};
 const giftName = key => jackpotGear[key]?`JACKPOT · ${jackpotGear[key][1]}`: spyzoGear[key]?`SPYZO · ${spyzoGear[key][1]}`: lightGear[key]?`LIGHT · ${lightGear[key][1]}`:key==='lightFan'?'LIGHT · Fan jersey':kits[giftCatalog[key]][0];
 const adminOpen = document.getElementById('adminOpen');
@@ -40,6 +40,7 @@ function paintCustomBadge(avatar, uid) {
 }
 function updateCustomOwners(all) {
   customOwners = all;
+  refreshJersey();
   if(player) dressAvatar(player,verifiedLook(wardrobe.look,currentUser?.uid));
   for(const [id,a] of Object.entries(otherPlayers))dressAvatar(a,verifiedLook(a.remoteLook||{},id));
   if(locker.open)showGear(category);
@@ -50,6 +51,15 @@ function updateCustomOwners(all) {
 let unbindGifts = () => {};
 function availableKits() {
   return [...new Set([...pass.owned.filter(i=>i!==16&&!Object.values(giftTypes).includes(i)), ...giftInventory,...(currentUser?.uid===giftAdminUid?[16]:[])])];
+}
+// Never persist a temporary fallback while Firebase is resolving ownership.
+function equippedColor(){
+  return kits[availableKits().includes(pass.kit) && kits[pass.kit] ? pass.kit : 0][1];
+}
+function refreshJersey(){
+  const color=equippedColor();
+  wearJersey(player,color);
+  wearJersey(mannequin,color);
 }
 // Charge around the avatar first, then release the particles.
 const sparkSteps=8;
@@ -195,7 +205,6 @@ function bindCustoms(user) {
   adminOpen.hidden=true;
   adminDialog.close();
   giftInventory=[];
-  if(Object.values(giftTypes).includes(pass.kit) || !pass.owned.includes(pass.kit)){ pass.kit=0; wearJersey(player,kits[0][1]); }
   updateCustomOwners({});
   if (!user) return;
   const role=db.ref('giftAccess');
@@ -215,9 +224,9 @@ function bindCustoms(user) {
     for(const key of Object.keys(lightGear))all[lightUid][key]=true;
     all[spyzoUid]={...all[spyzoUid],spyzoShirt:true};
     for(const key of Object.keys(spyzoGear))all[spyzoUid][key]=true;
-    all[jackpotUid]={...all[jackpotUid],jackpotHat:true,jackpotBoots:true};
-    updateCustomOwners(all);
+    all[jackpotUid]={...all[jackpotUid],jackpotShirt:true,jackpotHat:true,jackpotBoots:true};
     giftInventory=Object.keys(giftCatalog).filter(k=>all[user.uid]?.[k]===true).map(k=>giftCatalog[k]);
+    updateCustomOwners(all);
     if(previous) {
       for(const uid of [user.uid,...Object.keys(otherPlayers)]) {
         for(const key of [...Object.keys(giftCatalog),...Object.keys(lightGear),...Object.keys(spyzoGear),...Object.keys(jackpotGear)]) {
@@ -306,7 +315,7 @@ function refreshGift(){
   const uid=recipients.value;
   if(!giftChoices.querySelector('button:not([hidden])')){grant.disabled=true;return;}
   const owned=kind==='kit' && customOwners[uid]?.[selection]===true;
-  document.getElementById('giftSummary').textContent=uid?`${Object.keys(giftCatalog).filter(key=>customOwners[uid]?.[key]===true).length} / 16 jerseys · ${[...Object.keys(lightGear),...Object.keys(spyzoGear),...Object.keys(jackpotGear)].filter(key=>customOwners[uid]?.[key]===true).length} / 14 accessories · ${uid.slice(-6)}`:'';
+  document.getElementById('giftSummary').textContent=uid?`${Object.keys(giftCatalog).filter(key=>customOwners[uid]?.[key]===true).length} / 17 jerseys · ${[...Object.keys(lightGear),...Object.keys(spyzoGear),...Object.keys(jackpotGear)].filter(key=>customOwners[uid]?.[key]===true).length} / 14 accessories · ${uid.slice(-6)}`:'';
   const online=room?.ready && room.active && (uid===currentUser?.uid || otherPlayers[uid]);
   grant.disabled=!!owned || !online;
   const label=kind==='kit'?giftName(selection):`${selection} ${kind==='xp'?'XP':'coins'}`;

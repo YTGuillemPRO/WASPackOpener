@@ -85,12 +85,12 @@ function verifiedLook(look,uid){
 const wardrobe=S.wardrobe ??= {owned:[],look:{}};
 function dressAvatar(a,look={}) {
   const ids=Object.keys(gear).map(k=>Number.isInteger(look[k]) && gear[k][look[k]] ? look[k] : 0);
-  const detail = legends.quality !== 'Low' && ['floor','fitting'].includes(a.label.parentElement?.id);
+  const detail = legends.quality !== 'Low' && ['floor','fitting','fittingPreview'].includes(a.label.parentElement?.id);
   const key=ids.join(':')+detail;
   if(a.outfit===key) return;
   a.outfit=key;
   for(const m of a.accessories || []){
-    m.parent.remove(m); m.geometry.dispose(); m.material.map?.dispose(); m.material.dispose();
+    m.parent.remove(m); if(m.isInstancedMesh)m.dispose?.(); m.geometry.dispose(); m.material.map?.dispose(); m.material.dispose();
   }
   a.accessories=[];
   const [boots,socks,hair,hat,glasses]=ids;
@@ -124,13 +124,27 @@ function dressAvatar(a,look={}) {
     }
   }
   const jackpotBoots=gear.Boots[boots][3]==='jackpotBoots';
+  const trim=jackpotBoots?'#ffcc37':boots===spyzoIndex?'#cafd45':boots===1?dark:boots===popsicleIndex?'#82eaff':white;
   for(const shoe of [a.shoeL,a.shoeR]){
-    if(jackpotBoots){
-      block(shoe,'#191118',0,0,.264,.414,.202,.09);
-      for(const z of [.04,.13,.22])block(shoe,'#ffcc37',0,.11,z,.26,.022,.027);
+    // Rounded toe and outsole; keep small details in one instanced mesh per boot.
+    const toe=add(shoe,new THREE.SphereGeometry(1,detail?14:8,6),jackpotBoots?'#191118':bootColor,0,-.003,.256);
+    toe.scale.set(.205,.104,.15);
+    const sole=add(shoe,new THREE.CylinderGeometry(1,1,1,16),trim,0,-.074,.048);
+    sole.scale.set(.224,.042,.366);
+    if(!detail){block(shoe,trim,0,.105,.15,.24,.018,.065);continue;}
+    const marks=new THREE.InstancedMesh(new THREE.BoxGeometry(),new THREE.MeshLambertMaterial({color:trim}),12);
+    const stamp=new THREE.Object3D();let n=0;
+    for(const side of [-1,1]){
+      for(const z of [.055,.14,.225]){
+        stamp.position.set(.052*side,.108,z);stamp.rotation.y=side*.36;stamp.scale.set(.146,.021,.028);
+        stamp.updateMatrix();marks.setMatrixAt(n++,stamp.matrix);
+      }
+      for(const z of [-.17,.07,.285]){
+        stamp.position.set(side*.116,-.101,z);stamp.rotation.y=0;stamp.scale.set(.066,.056,.066);
+        stamp.updateMatrix();marks.setMatrixAt(n++,stamp.matrix);
+      }
     }
-    block(shoe,jackpotBoots?'#ffc938':boots===spyzoIndex?'#bfee49':boots===1?dark:white,0,-.065,0,.42,.045,.62);
-    block(shoe,jackpotBoots?bootColor:boots===1?dark:white,0,.099,.13,.27,.018,.06);
+    shoe.add(marks);a.accessories.push(marks);
   }
   a.hair.material.color.set(hairColor);
   a.hair.scale.y=hair===3 ? .55 : 1;
@@ -227,7 +241,7 @@ function dressAvatar(a,look={}) {
       const shoe=side<0?a.shoeL:a.shoeR;
       const pop=boots===popsicleIndex;
       block(shoe,boots===spyzoIndex?'#233e57':pop?'#5434ff':'#ff1726',0,.05,.004,.405,.091,.604);
-      const panel=add(shoe,new THREE.PlaneGeometry(.63,.29),white,side*.214,.03,0);
+      const panel=add(shoe,new THREE.PlaneGeometry(.69,.263),white,side*.214,.023,.034);
       panel.rotation.y=side*Math.PI/2;
       const map=new THREE.TextureLoader().load(art);
       if(side===(jackpotBoots?-1:1)){map.repeat.x=-1;map.offset.x=1;}
@@ -340,7 +354,8 @@ document.getElementById('openWardrobe').onclick=async()=>{
       fittingScene=new THREE.Scene();
       fittingCamera=new THREE.OrthographicCamera(-1.8,1.8,2,-2,.1,20);
       fittingCamera.position.set(0,2.4,7);fittingCamera.lookAt(0,1.8,0);
-      mannequin=createAvatar(kits[pass.kit][1],'',document.createDocumentFragment());
+      const mount=document.createElement('div');mount.id='fittingPreview';
+      mannequin=createAvatar(equippedColor(),'',mount);
       mannequin.group.rotation.y=-.32;
       const light=new THREE.DirectionalLight(0xffffff,.65);light.position.set(4,6,6);
       fittingScene.add(mannequin.group,light,new THREE.AmbientLight(0xffffff,.92));
@@ -352,7 +367,7 @@ document.getElementById('openWardrobe').onclick=async()=>{
         e.target.onlostpointercapture=()=>{e.target.onpointermove=null;};
       };
     }
-    wearJersey(mannequin,kits[pass.kit][1]);renderFitting();
+    wearJersey(mannequin,equippedColor());renderFitting();
   } catch {stage.textContent='3D preview unavailable';}
 };
 

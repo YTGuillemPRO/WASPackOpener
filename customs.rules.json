@@ -16,7 +16,7 @@
       ".read": "auth != null",
       "$uid": {
         "$kit": {
-          ".write": "auth != null && root.child('lobby').child($uid).exists() && ((auth.uid === '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1' && $kit.matches(/^(badgeCustom|badgeJcc)$/) && (!newData.exists() || newData.val() === true)) || (!data.exists() && newData.val() === true && ((auth.uid === '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1' && $kit.matches(/^(nova|crown|cherry|mint|plasma|sunburst|champion|inferno|orca|sakura|venom|orbit|supernova|aurora)$/)) || ((auth.uid === '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1' || auth.uid === 'T8OPflFXqoXoKzG6UFcccDPy8e22') && $kit.matches(/^(lightFan|lightBoots|lightSocks|lightHair|lightHat|lightGlasses|lightWings|lightAura|lightTrail)$/) && $uid !== 'T8OPflFXqoXoKzG6UFcccDPy8e22') || ((auth.uid === '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1' || auth.uid === 'W0VgSUFsopfp6CinVLDE5niE4nb2') && $kit.matches(/^(spyzoShirt|spyzoBoots|spyzoCap|spyzoSocks|spyzoGuards)$/) && $uid !== 'W0VgSUFsopfp6CinVLDE5niE4nb2') || ((auth.uid === '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1' || auth.uid === 'PtpQwdOXREPGXksV9Su94jEA1ZB3') && $kit.matches(/^(jackpotHat|jackpotBoots)$/) && $uid !== 'PtpQwdOXREPGXksV9Su94jEA1ZB3'))))"
+          ".write": "auth != null && root.child('lobby').child($uid).exists() && ((auth.uid === '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1' && $kit.matches(/^(badgeCustom|badgeJcc)$/) && (!newData.exists() || newData.val() === true)) || (!data.exists() && newData.val() === true && ((auth.uid === '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1' && $kit.matches(/^(nova|crown|cherry|mint|plasma|sunburst|champion|inferno|orca|sakura|venom|orbit|supernova|aurora)$/)) || ((auth.uid === '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1' || auth.uid === 'T8OPflFXqoXoKzG6UFcccDPy8e22') && $kit.matches(/^(lightFan|lightBoots|lightSocks|lightHair|lightHat|lightGlasses|lightWings|lightAura|lightTrail)$/) && $uid !== 'T8OPflFXqoXoKzG6UFcccDPy8e22') || ((auth.uid === '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1' || auth.uid === 'W0VgSUFsopfp6CinVLDE5niE4nb2') && $kit.matches(/^(spyzoShirt|spyzoBoots|spyzoCap|spyzoSocks|spyzoGuards)$/) && $uid !== 'W0VgSUFsopfp6CinVLDE5niE4nb2') || ((auth.uid === '7Fx8BzZUl2NMaTjRhr4yfMDH7gv1' || auth.uid === 'PtpQwdOXREPGXksV9Su94jEA1ZB3') && $kit.matches(/^(jackpotShirt|jackpotHat|jackpotBoots)$/) && $uid !== 'PtpQwdOXREPGXksV9Su94jEA1ZB3'))))"
         }
       }
     },
@@ -38,6 +38,44 @@
           "$other": {
             ".validate": false
           }
+        }
+      }
+    },
+    "playerSaves": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && newData.exists()",
+        ".validate": "newData.hasChildren(['revision','payload'])",
+        "revision": {
+          ".validate": "newData.isNumber() && ((!data.exists() && newData.val() === 1) || newData.val() === data.val() + 1)"
+        },
+        "payload": {
+          ".validate": "newData.isString() && newData.val().length <= 500000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "worldChat": {
+      ".indexOn": [
+        "at"
+      ],
+      ".read": "auth != null && query.orderByChild === 'at' && query.limitToLast != null && query.limitToLast <= 50",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && newData.exists() && (!data.exists() || now >= data.child('at').val() + 3000)",
+        ".validate": "newData.hasChildren(['name','text','at'])",
+        "at": {
+          ".validate": "newData.isNumber() && newData.val() === now"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
+        },
+        "text": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 160"
+        },
+        "$other": {
+          ".validate": false
         }
       }
     }

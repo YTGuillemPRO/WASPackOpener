@@ -3,7 +3,7 @@ const rules=require('../customs.rules.json').rules;
 test('gift catalog and simulated RTDB jersey authorization agree',()=>{
   const source=fs.readFileSync('js/customs.js','utf8');
   const {giftCatalog,giftAdminUid,lightUid,spyzoUid,jackpotUid}=vm.runInNewContext(source.split('const adminOpen')[0]+';({giftCatalog,giftAdminUid,lightUid,spyzoUid,jackpotUid})');
-  assert.equal(new Set(Object.values(giftCatalog)).size,16);
+  assert.equal(new Set(Object.values(giftCatalog)).size,17);
   const check=new vm.Script("String.prototype.matches=function(re){return re.test(this)};"+rules.customGifts.$uid.$kit['.write']);
   const accessories=vm.runInNewContext(fs.readFileSync('js/wardrobe.js','utf8').split('const wardrobe=')[0]+';Object.keys(lightGear)');
   assert.equal(accessories.length,8);
@@ -22,4 +22,12 @@ test('only the owner can grant or revoke Custom and JCC, never role badges',()=>
     const ctx={auth:{uid},$kit:key,$uid:'target',root:{child(){return this},exists:()=>true},data:{exists:()=>value===null},newData:{exists:()=>value!==null,val:()=>value}};
     assert.equal(check.runInNewContext(ctx),uid===roles[0] && ['badgeCustom','badgeJcc'].includes(key) && value!==false);
   }
+});
+test('waiting for ownership never replaces the saved jersey with the fallback',()=>{
+  const src=fs.readFileSync('js/customs.js','utf8');
+  const ctx={pass:{owned:[0],kit:15},kits:Array.from({length:19},(_,i)=>['Kit',i]),currentUser:{uid:'visitor'},player:{},mannequin:{},wearJersey:(a,color)=>a.color=color};
+  vm.runInNewContext(src.split('const adminOpen')[0]+'let giftInventory=[];'+src.slice(src.indexOf('function availableKits'),src.indexOf('// Charge around')),ctx);
+  ctx.refreshJersey();assert.equal(ctx.player.color,0);assert.equal(ctx.pass.kit,15);
+  vm.runInNewContext('giftInventory=[15];refreshJersey()',ctx);
+  assert.equal(ctx.player.color,15);assert.equal(ctx.mannequin.color,15);
 });
