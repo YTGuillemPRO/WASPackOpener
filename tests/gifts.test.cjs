@@ -2,23 +2,23 @@ const test=require('node:test'),assert=require('node:assert/strict'),vm=require(
 const rules=require('../customs.rules.json').rules;
 test('gift catalog and simulated RTDB jersey authorization agree',()=>{
   const source=fs.readFileSync('js/customs.js','utf8');
-  const {giftCatalog,giftAdminUid,lightUid,spyzoUid}=vm.runInNewContext(source.split('const adminOpen')[0]+';({giftCatalog,giftAdminUid,lightUid,spyzoUid})');
+  const {giftCatalog,giftAdminUid,lightUid,spyzoUid,jackpotUid}=vm.runInNewContext(source.split('const adminOpen')[0]+';({giftCatalog,giftAdminUid,lightUid,spyzoUid,jackpotUid})');
   assert.equal(new Set(Object.values(giftCatalog)).size,16);
   const check=new vm.Script("String.prototype.matches=function(re){return re.test(this)};"+rules.customGifts.$uid.$kit['.write']);
   const accessories=vm.runInNewContext(fs.readFileSync('js/wardrobe.js','utf8').split('const wardrobe=')[0]+';Object.keys(lightGear)');
   assert.equal(accessories.length,8);
-  for(const uid of [giftAdminUid,lightUid,spyzoUid,'visitor'])for(const key of [...Object.keys(giftCatalog),...accessories,'spyzoBoots','spyzoCap','spyzoSocks','spyzoGuards','invalid']){
+  for(const uid of [giftAdminUid,lightUid,spyzoUid,jackpotUid,'visitor'])for(const key of [...Object.keys(giftCatalog),...accessories,'spyzoBoots','spyzoCap','spyzoSocks','spyzoGuards','jackpotHat','jackpotBoots','invalid']){
     const context={auth:{uid},$kit:key,$uid:'target',root:{child(){return this},exists:()=>true},data:{exists:()=>false},newData:{exists:()=>true,val:()=>true}};
-    assert.equal(check.runInNewContext(context),uid===giftAdminUid?key!=='invalid':uid===spyzoUid?key.startsWith('spyzo'):uid===lightUid&&(key==='lightFan'||accessories.includes(key)));
+    assert.equal(check.runInNewContext(context),uid===giftAdminUid?key!=='invalid':uid===jackpotUid?key.startsWith('jackpot'):uid===spyzoUid?key.startsWith('spyzo'):uid===lightUid&&(key==='lightFan'||accessories.includes(key)));
     context.data.exists=()=>true;
     assert.equal(check.runInNewContext(context),false);
   }
 });
 test('only the owner can grant or revoke Custom and JCC, never role badges',()=>{
   const source=fs.readFileSync('js/customs.js','utf8');
-  const roles=vm.runInNewContext(source.split('const adminOpen')[0]+';[giftAdminUid,lightUid,spyzoUid]');
+  const roles=vm.runInNewContext(source.split('const adminOpen')[0]+';[giftAdminUid,lightUid,spyzoUid,jackpotUid]');
   const check=new vm.Script('String.prototype.matches=function(re){return re.test(this)};'+rules.customGifts.$uid.$kit['.write']);
-  for(const uid of [...roles,'visitor'])for(const key of ['badgeCustom','badgeJcc','badgeOwner','badgeSpyzo','badgeLight'])for(const value of [true,null,false]){
+  for(const uid of [...roles,'visitor'])for(const key of ['badgeCustom','badgeJcc','badgeOwner','badgeSpyzo','badgeLight','badgeJackpot'])for(const value of [true,null,false]){
     const ctx={auth:{uid},$kit:key,$uid:'target',root:{child(){return this},exists:()=>true},data:{exists:()=>value===null},newData:{exists:()=>value!==null,val:()=>value}};
     assert.equal(check.runInNewContext(ctx),uid===roles[0] && ['badgeCustom','badgeJcc'].includes(key) && value!==false);
   }

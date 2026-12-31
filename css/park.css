@@ -23,3 +23,7 @@
 .crestRow [data-crest="Master"]{background-image:url(../images/crests/master.svg)}
 .crestRow [data-crest=SPYZO]{background-image:url(../images/crests/spyzo.svg);width:58px}
 .crestRow [data-crest=JCC]{background-image:url(../images/crests/jcc.svg)}
+.crestRow [data-crest=JACKPOT]{position:relative;width:64px;height:55px;background-image:url(../images/crests/jackpot.webp);filter:drop-shadow(0 2px #591222) drop-shadow(1px 0 white) drop-shadow(-1px 0 white) drop-shadow(0 -1px white)}
+.crestRow [data-crest=JACKPOT]::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,#fff9 50%,transparent 58%) 100% 0/300% 100%;mask:url(../images/crests/jackpot.webp) center/contain no-repeat}
+@media(prefers-reduced-motion:no-preference){.crestRow [data-crest=JACKPOT]::after{animation:jackpotShine 4s infinite}}
+@keyframes jackpotShine{0%,65%{background-position:100% 0}95%,100%{background-position:0 0}}
