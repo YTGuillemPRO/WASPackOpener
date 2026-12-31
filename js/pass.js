@@ -4,7 +4,7 @@ const kits = [
   ['Azure Nova','#087bff',null], ['Ice Crown','#86faff',null],
   ['Inferno','#ff5522',1700], ['Orca','#e7f3ff',1250], ['Sakura','#ff92c6',1900],
   ['Venom','#adff26',2600], ['Orbit','#773aff',null], ['Supernova','#ffbf3c',null], ['Aurora','#47ffdf',null],
-  ['LIGHT · CC #001','#101cf2',null], ['GUILLEM · OWNER','#d8a429',null], ['Collection Master','#48f9ec',null], ['SPYZO · Carbon','#131c29',null]
+  ['LIGHT · CC #001','#101cf2',null], ['GUILLEM · OWNER','#d8a429',null], ['Collection Master','#48f9ec',null], ['SPYZO · Carbon','#131c29',null], ['JACKPOT VR · Vegas #9','#170f37',null]
 ];
 const goals = [ ['duel','Finish a 1v1',1,75], ['arcade','Win new arcade rounds',2,65], ['match','Play a match',1,70], ['rush','Win Target Rush',1,60], ['login','Check in',1,30], ['pack','Open packs',3,60], ['star','Favorite a player',1,30], ['hit','Hit Pulse targets',3,80] ];
 const pass = S.pass ??= {xp:0, kit:0, owned:[0]};

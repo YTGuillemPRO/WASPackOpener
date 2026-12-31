@@ -4,6 +4,12 @@ function jerseyCanvas(color, number) {
   canvas.width = canvas.height = 256;
   const ctx = canvas.getContext('2d');
   const style = kits.findIndex(k => k[1] === color);
+  if(style===19){
+    const image=new Image();
+    image.onload=()=>ctx.drawImage(image,0,0,512,512,0,0,256,256);
+    image.src='images/jackpot-atlas.webp';
+    return canvas;
+  }
   const ink = '#0b1131';
   const accent = ['#ecffff','#ffe2b3','#092e37','#fdb4ff','#fff688','#fff583'][style] || '#fff';
   const base = [color,color,color,'#29104e','#e64124',ink][style] || color;
@@ -156,9 +162,27 @@ function wearJersey(avatar,color,number) {
       if(leg.userData.shorts)leg.userData.shorts.visible=light;
     }
   }
+  const vegas=color===kits[19][1];
+  const geometry=avatar.body.geometry;
+  // BoxGeometry uses separate vertices per face: +Z front, -Z back.
+  if(vegas && !geometry.userData.originalUV){
+    const uv=geometry.attributes.uv;
+    geometry.userData.originalUV=uv.clone();
+    geometry.groups.forEach(({start,count},face)=>{
+      const indices=geometry.index.array.subarray(start,start+count);
+      for(const i of new Set(indices)){
+        const u=uv.getX(i);
+        uv.setX(i,face===5?.501+.498*u:face===4?.001+.498*u:.003+.026*u);
+      }
+    });
+    uv.needsUpdate=true;
+  }else if(!vegas && geometry.userData.originalUV){
+    geometry.setAttribute('uv',geometry.userData.originalUV);
+    delete geometry.userData.originalUV;
+  }
   const material=avatar.body.material;
   material.map?.dispose();
-  material.map=new THREE.CanvasTexture(jerseyCanvas(color,number));
+  material.map=vegas ? new THREE.TextureLoader().load('images/jackpot-atlas.webp') : new THREE.CanvasTexture(jerseyCanvas(color,number));
   material.color.setHex(0xffffff);
   material.needsUpdate=true;
   for(const arm of [avatar.armL,avatar.armR]) {
@@ -169,7 +193,10 @@ function wearJersey(avatar,color,number) {
       arm.userData.sleeve=sleeve;
     }
     const sleeve=arm.userData.sleeve;
-    sleeve.material.color.set(light?'#101cf2':color);
+    sleeve.material.map?.dispose();
+    sleeve.material.map=vegas ? new THREE.TextureLoader().load('images/jackpot-sleeve.webp') : null;
+    sleeve.material.needsUpdate=true;
+    sleeve.material.color.set(vegas?'#ffffff':light?'#101cf2':color);
     if((light || color===kits[18][1]) && !sleeve.userData.trim){
       const trim=new THREE.Mesh(new THREE.BoxGeometry(.34,.046,.34),new THREE.MeshLambertMaterial({color:0xed1034}));
       trim.position.y=-.15;sleeve.add(trim);sleeve.userData.trim=trim;

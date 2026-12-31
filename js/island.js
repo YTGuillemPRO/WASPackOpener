@@ -22,6 +22,14 @@ function buildIsland(block, floor, canvas) {
   }
   const sun=shape(new T.SphereGeometry(10,24,12),0xffedb0,24,14,-112);sun.material.fog=false;
   const water=block(0,-1.55,0,270,1,270,0x268eac);
+  // Tileable sea ripples. Scrolling a UV offset needs no per-frame geometry work.
+  const seaCanvas=document.createElement('canvas');seaCanvas.width=seaCanvas.height=256;
+  const waves=seaCanvas.getContext('2d');waves.fillStyle='#cddff1';waves.fillRect(0,0,256,256);
+  for(let i=0;i<950;i++){
+    waves.fillStyle=i%4?'#4289a630':'#ffffff88';
+    for(const offset of [-256,0])waves.fillRect(offset+Math.random()*256,i*53%256,4+Math.random()*28,1);
+  }
+  const swell=new T.CanvasTexture(seaCanvas);swell.wrapS=swell.wrapT=T.RepeatWrapping;swell.repeat.set(12,23);water.material.map=swell;
   const starGeo=new T.BufferGeometry(), stars=[];
   for(let i=0;i<1100;i++)stars.push(115*Math.sin(i*2.4),3+(i*47.91)%72,115*Math.cos(i*2.4));
   starGeo.setAttribute('position',new T.Float32BufferAttribute(stars,3));
@@ -30,37 +38,48 @@ function buildIsland(block, floor, canvas) {
     const {colors,sea}=islandServers[i],gradient=brush.createLinearGradient(0,0,0,512);
     [0,.34,.45,.5,1].forEach((at,k)=>gradient.addColorStop(at,colors[k]));
     brush.fillStyle=gradient;brush.fillRect(0,0,16,512);skyTexture.needsUpdate=true;
+    scene.fog.density=i===1?.015:.011;
     scene.fog.color.set(colors[3]);water.material.color.setHex(sea);
     sun.material.color.set(i?'#d0faff':'#ffedb0');sun.scale.setScalar(i ? .52 : 1);night.visible=i!==0;
   }
   theme(activeServer);
-  // Batch skyline windows and pier lights instead of adding individual draw calls.
-  const towers=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial({color:0x29264e}),48);
-  const lamps=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),48*6);
+  // Repeated glass facades replace the floating horizontal neon stripes.
+  const glass=document.createElement('canvas');glass.width=128;glass.height=512;
+  const g=glass.getContext('2d');g.fillStyle='#19263e';g.fillRect(0,0,128,512);
+  for(let j=0;j<256;j++){
+    g.fillStyle=['#33435d','#223957','#426080','#233450','#ffcc85','#395577','#94ccea'][j*37%7];
+    g.fillRect(j%8*16+2,Math.floor(j/8)*16+2,12,10);
+  }
+  const towers=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial({map:new T.CanvasTexture(glass)}),48);
   const stamp=new T.Object3D();
   for(let i=0;i<48;i++){
-    const a=i*2.4,h=5+(i*19%16),r=48+i%8;
+    const a=i*2.4,h=7+Math.abs(Math.sin(i*42))*17,r=55+i%8;
     stamp.position.set(Math.sin(a)*r,h/2-1,Math.cos(a)*r);stamp.rotation.y=a;
-    stamp.scale.set(3,h,3);stamp.updateMatrix();towers.setMatrixAt(i,stamp.matrix);
-    for(let k=0;k<6;k++){
-      stamp.position.y=h-1-k*h/8;stamp.scale.set(3.04,k ? .1 : .32,3.04);stamp.updateMatrix();
-      lamps.setMatrixAt(i*6+k,stamp.matrix);lamps.setColorAt(i*6+k,new T.Color(['#86fff7','#ffd3a6','#f288ff'][i%3]));
-    }
+    stamp.scale.set(3+i%4,h,4);stamp.updateMatrix();towers.setMatrixAt(i,stamp.matrix);
   }
-  scene.add(towers,lamps);
+  scene.add(towers);
   const tiles=document.createElement('canvas');tiles.width=tiles.height=128;
   const tc=tiles.getContext('2d');tc.fillStyle='#fff';tc.fillRect(0,0,128,128);
-  tc.strokeStyle='#b2bddf';tc.lineWidth=3;tc.strokeRect(0,0,128,128);
-  tc.fillStyle='#b2bddf';tc.fillRect(5,5,4,4);tc.fillRect(119,119,4,4);
+  for(let i=0;i<4;i++){
+    tc.fillStyle=['#d4d9df','#cfd4df','#dde1ea','#cdd2dc'][i];
+    tc.fillRect(i%2*64,Math.floor(i/2)*64,63,63);
+  }
+  for(let i=0;i<3800;i++){
+    tc.fillStyle=i%2?'#ffffff38':'#27345919';tc.fillRect(Math.random()*128,Math.random()*128,1,1);
+  }
+  tc.strokeStyle='#8992a7';tc.lineWidth=1;
+  for(let i=0;i<4;i++)tc.strokeRect(i%2*64,Math.floor(i/2)*64,64,64);
   const paving=new T.CanvasTexture(tiles);paving.wrapS=paving.wrapT=T.RepeatWrapping;paving.repeat.set(24,16);
 
   for(let i=0;i<30;i++){
     const theta=i*2.4,r=52+(i%7)*5,h=5+i%9*1.8;
     shape(new T.ConeGeometry(8+i%6,h,6),i%2?0x443480:0x2f5989,Math.sin(theta)*r,h/2-2,Math.cos(theta)*r,true);
   }
-  block(0,-.56,4,72,1,48,0x344167).material.map=paving;
-  block(0,-.035,4,15,.05,48,0x515786);
-  block(0,-.03,0,72,.06,9,0x586395);
+  block(0,-.56,4,72,1,48,0x808aa0).material.map=paving;
+  const north=paving.clone(),east=paving.clone();
+  north.repeat.set(5,16);east.repeat.set(24,3);north.needsUpdate=east.needsUpdate=true;
+  block(0,-.035,4,15,.05,48,0x748098).material.map=north;
+  block(0,-.03,0,72,.06,9,0x8996ab).material.map=east;
   for(const s of [-1,1]){
     block(0,.012,s*4.35,72,.02,.11,0x73faff);
     block(s*7.35,.013,4,.12,.02,48,0xff97cd);
@@ -76,15 +95,55 @@ function buildIsland(block, floor, canvas) {
     const banner=shape(new T.PlaneGeometry(10,1.875),0xffffff,x,7,z-(z===20?6:9));
     banner.material.map=new T.CanvasTexture(sign);
   }
+  // One instanced draw for the entire promenade: rails, posts, bollard lights and sign supports.
+  const parts=[];
+  function piece(x,y,z,w,h,d,color){parts.push([x,y,z,w,h,d,color]);}
+  for(const side of [-1,1]){
+    for(const y of [.46,1.04]){
+      piece(0,y,4+side*23.8,72,.09,.1,0x34435b);
+      piece(side*35.8,y,4,.1,.09,48,0x34435b);
+    }
+    for(let j=-8;j<=8;j++)for(const [x,z] of [[j*4,4+side*23.8],[side*35.8,4+j*2.8]]){
+      piece(x,.57,z,.16,1.22,.16,0x293344);
+      piece(x,1.2,z,.19,.13,.19,0xffdf9e);
+    }
+    for(const [,x,z] of zones)piece(x+side*4.8,3.1,z-(z===20?6:9)-.2,.14,6.3,.14,0x252f48);
+  }
+  const promenade=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),parts.length);
+  parts.forEach(([x,y,z,w,h,d,color],i)=>{
+    stamp.rotation.set(0,0,0);stamp.position.set(x,y,z);stamp.scale.set(w,h,d);stamp.updateMatrix();
+    promenade.setMatrixAt(i,stamp.matrix);promenade.setColorAt(i,new T.Color(color));
+  });
+  scene.add(promenade);
+  // Baked soft contact shadows plus arched palm fronds with individual leaflet cuts.
+  const shade=document.createElement('canvas');shade.width=shade.height=128;
+  const sc=shade.getContext('2d'),fade=sc.createRadialGradient(64,64,0,64,64,64);
+  fade.addColorStop(0,'#101528aa');fade.addColorStop(1,'#10152800');sc.fillStyle=fade;sc.fillRect(0,0,128,128);
+  const shadows=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:new T.CanvasTexture(shade),transparent:true,depthWrite:false}),12+stops.length);
+  let shadowIndex=0;
+  function shadow(x,z,w,d){
+    stamp.rotation.set(-Math.PI/2,0,0);stamp.scale.set(w,d,1);stamp.position.set(x,.029,z);stamp.updateMatrix();
+    shadows.setMatrixAt(shadowIndex++,stamp.matrix);
+  }
+  stops.forEach(c=>shadow(c.x,c.z,7,4));scene.add(shadows);
+  const vertices=[];
+  for(let j=0;j<14;j++){
+    const t=j/14,z=t*3.8,y=2.8*t-4*t*t,w=.14+.52*Math.sin(Math.PI*t);
+    for(const side of [-1,1])vertices.push(0,y,z,side*w,y-.22,z+.38,0,2.8*(t+.08)-4*(t+.08)**2,z+.31);
+  }
+  const blade=new T.BufferGeometry();blade.setAttribute('position',new T.Float32BufferAttribute(vertices,3));blade.computeVertexNormals();
+  const leaves=new T.InstancedMesh(blade,new T.MeshLambertMaterial({side:T.DoubleSide}),12*(low?6:10));
+  let leafIndex=0;
   for(const x of [-34,-15,15,34]) for(const z of [-17,11,25]){
     const h=5+Math.abs(x+z)%4;
-    shape(new T.CylinderGeometry(.18,.43,h,6),0x915071,x,h/2,z,true);
-    for(let i=0;i<(low?4:7);i++){
-      const a=i*2.4;
-      const leaf=shape(new T.OctahedronGeometry(1),i%2?0x13bc9a:0x197980,x+Math.sin(a)*1.25,h+.2,z+Math.cos(a)*1.25,true);
-      leaf.scale.set(.76,.34,2.1);leaf.rotation.order='YXZ';leaf.rotation.y=a;leaf.rotation.x=.32;
+    shape(new T.CylinderGeometry(.16,.36,h,9),0x906044,x,h/2,z,true);
+    shadow(x-.8,z+.4,6,4);
+    for(let i=0;i<(low?6:10);i++){
+      stamp.position.set(x,h,z);stamp.rotation.set(i%2?.13:-.31,i*2.4+x,0,'YXZ');stamp.scale.setScalar(.81+i%3*.1);stamp.updateMatrix();
+      leaves.setMatrixAt(leafIndex,stamp.matrix);leaves.setColorAt(leafIndex++,new T.Color([0x1e8058,0x49954a,0x146951][i%3]));
     }
   }
+  scene.add(leaves);
   const hud=document.createElement('div');hud.className='islandHud';
   hud.innerHTML='<canvas width="180" height="120" aria-label="Map"></canvas><b></b><button class="btn sm" hidden></button><div class="stick">✥</div>';
   floor.append(hud);
@@ -103,6 +162,7 @@ function buildIsland(block, floor, canvas) {
   window.addEventListener('blur',()=>{keys={};dx=dz=0;});
   action.onclick=()=>near?.play();
   function update(now,speed){
+    if(!low&&!reducedMotion.matches)swell.offset.y=now*.000018%1;
     const pos=player.group.position;
     const pressed=(...codes)=>codes.some(k=>keys[k])?1:0;
     yaw+=(pressed('j')-pressed('l'))*speed*.22;

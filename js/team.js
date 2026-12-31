@@ -62,7 +62,7 @@ panel.onclick = e => {
   } else if (['play','cup','league','champions'].includes(action) && S.team.length >= 3) {
     const choice = fieldValue('opponent');
     const tier = choice === 'random' ? Math.floor(Math.random()*3) : Number(choice);
-    game = {plan:fieldValue("plan"), follow:true, turn:0, home:0, away:0, rival:rivals[tier], rating:[2000,4500,7000][tier], log:[], speed:1, squad:lineup(), kit:kits[pass.kit][1]};
+    game = {plan:fieldValue("plan"), follow:true, turn:0, home:0, away:0, rival:rivals[tier], rating:[2000,4500,7000][tier], log:[], speed:1, squad:lineup(), kit:equippedColor()};
     if(action==='cup'){
       const [stage,name,rating]=cupFixtures[cup.round];
       Object.assign(game,{cup:true,stage,rival:name,rating});
@@ -114,7 +114,7 @@ function paintBrand(node,team) {
   const title = document.createElement('strong');
   title.textContent = team.name;
   node.replaceChildren(shield,title);
-  if (node.id === 'teamPreview') node.append(jerseyCanvas(kits[Number(fieldValue('teamKit'))][1]));
+  if (node.id === 'teamPreview') node.append(jerseyCanvas(kits[Number(fieldValue('teamKit'))]?.[1] || equippedColor()));
 }
 function trophyHTML() {
   const trophies = [['Legends Cup',cup.titles,1],['First win',record.win,1],['Win streak',record.bestStreak||0,3],['Club legend',record.win,10]];
@@ -130,7 +130,8 @@ function editTeam() {
   document.getElementById('teamName').value = identity.name;
   document.getElementById('teamBadge').value = identity.badge;
   document.getElementById('teamColor').value = identity.color;
-  document.getElementById('teamKit').innerHTML = availableKits().map(i=>`<option value="${i}" ${pass.kit===i?'selected':''}>${kits[i][0]}</option>`).join('');
+  const options=availableKits();
+  document.getElementById('teamKit').innerHTML = (options.includes(pass.kit)?'':'<option selected value="-1">Keep current jersey</option>') + options.map(i=>`<option value="${i}" ${pass.kit===i?'selected':''}>${kits[i][0]}</option>`).join('');
   document.getElementById('shirtList').innerHTML = lineup().map(p=>`<div><label><input type="radio" name="captain" value="${p.id}" ${captain()===p.id?'checked':''}> ${p.name}</label><input aria-label="${p.name} number" type="number" min="1" max="99" required id="shirt-${p.id}" value="${identity.numbers[p.id]}"></div>`).join('') || 'Pick starters to assign numbers.';
   document.getElementById('teamError').textContent = '';
   paintBrand(document.getElementById('teamPreview'),identity);
@@ -148,7 +149,7 @@ teamForm.onsubmit = e => {
   identity.captain = teamForm.querySelector(':checked[type=radio]')?.value;
   S.team.forEach((id,i)=>identity.numbers[id]=numbers[i]);
   const chosen = Number(fieldValue('teamKit'));
-  pass.kit = availableKits().includes(chosen) ? chosen : 0;
-  wearJersey(player,kits[pass.kit][1]);
+  if(availableKits().includes(chosen))pass.kit=chosen;
+  wearJersey(player,equippedColor());
   save(); editor.close(); renderTeam(); showToast('Team saved!');
 };

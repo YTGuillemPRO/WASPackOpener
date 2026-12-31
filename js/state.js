@@ -1,4 +1,11 @@
-const LS_KEY = 'was_opener_save_v2';
+const legacyKey='was_opener_save_v2';
+const accountKey=uid=>legacyKey+':user:'+uid;
+let saveOwner='',LS_KEY=legacyKey,queueCloud=()=>{};
+try{
+  saveOwner=localStorage.getItem(legacyKey+':active')||'';
+  if(saveOwner)LS_KEY=accountKey(saveOwner);
+  else if(localStorage.getItem(legacyKey+':imported'))LS_KEY=legacyKey+':guest';
+}catch{}
 
 const defaultState = {
   coins: 500,
@@ -17,7 +24,11 @@ try {
 const firstVisit = S === defaultState;
 
 function save() {
-  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); return true; }
+  try {
+    if(saveOwner)S._sync={revision:S._sync?.revision||0,dirty:true};
+    localStorage.setItem(LS_KEY, JSON.stringify(S));
+    queueCloud();return true;
+  }
   catch { showToast('Could not save on this device'); return false; }
 }
 

@@ -7,7 +7,7 @@ let lastNetUpdate = 0;
 
 function init3DLobby() {
   if (!window.THREE) return showToast("3D unavailable");
-  if (isLobbyInitialized) return; 
+  if (isLobbyInitialized) {refreshJersey();return;}
   const container = document.getElementById('floor');
   if (!container || container.children.length > 0) return;
 
@@ -43,7 +43,7 @@ function init3DLobby() {
 
   const rim = new THREE.DirectionalLight(0x90eaff,.6);rim.position.set(-12,6,-12);scene.add(rim);
   buildArcade();
-  player = createAvatar(kits[pass.kit][1], currentUser?.displayName || 'You');
+  player = createAvatar(equippedColor(), currentUser?.displayName || 'You');
   new ResizeObserver(() => {
     if (!container.clientWidth) return;
     camera.aspect = container.clientWidth / container.clientHeight;
@@ -54,7 +54,7 @@ function init3DLobby() {
     if (e.repeat || document.querySelector("dialog[open]") || !container.offsetWidth || e.key.toLowerCase() !== 'e') return;
     island.interact();
   });
-  wearJersey(player,kits[pass.kit][1]);
+  wearJersey(player,equippedColor());
   dressAvatar(player,verifiedLook(wardrobe.look,currentUser?.uid));
   paintCustomBadge(player,currentUser?.uid);
   player.label.classList.add('profileLink');
@@ -171,7 +171,7 @@ function avatarBox(w,h,d,detail) {
 }
 
 function createAvatar(color, name, container = document.getElementById("floor")) {
-  const detailed = legends.quality!=='Low' && ['floor','fitting'].includes(container.id);
+  const detailed = legends.quality!=='Low' && ['floor','fitting','fittingPreview'].includes(container.id);
   const box=(w,h,d)=>avatarBox(w,h,d,detailed);
   const group = new THREE.Group();
   const skinMat = new THREE.MeshLambertMaterial({ color: 0xffcc99 });
@@ -251,7 +251,7 @@ function statusLobby() {
 }
 function publishPlayer(session) {
   const {x,z} = player.group.position;
-  const info = {x,z,server:activeServer,facing:player.group.rotation.y,look:verifiedLook(wardrobe.look,currentUser?.uid),color:kits[pass.kit][1],name:player.name};
+  const info = {x,z,server:activeServer,facing:player.group.rotation.y,look:verifiedLook(wardrobe.look,currentUser?.uid),color:equippedColor(),name:player.name};
   if(!session.profile || Date.now()-session.profileAt>3000){session.profile=publicStats();session.profileAt=Date.now();}
   info.profile=session.profile;
   info.social=networkPayload();
