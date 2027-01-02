@@ -56,28 +56,6 @@
           ".validate": false
         }
       }
-    },
-    "worldChat": {
-      ".indexOn": [
-        "at"
-      ],
-      ".read": "auth != null && query.orderByChild === 'at' && query.limitToLast != null && query.limitToLast <= 50",
-      "$uid": {
-        ".write": "auth != null && auth.uid === $uid && newData.exists() && (!data.exists() || now >= data.child('at').val() + 3000)",
-        ".validate": "newData.hasChildren(['name','text','at'])",
-        "at": {
-          ".validate": "newData.isNumber() && newData.val() === now"
-        },
-        "name": {
-          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
-        },
-        "text": {
-          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 160"
-        },
-        "$other": {
-          ".validate": false
-        }
-      }
     }
   }
 }

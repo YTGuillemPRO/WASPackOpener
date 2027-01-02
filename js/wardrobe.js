@@ -34,6 +34,13 @@ const spyzoIndex=gear.Boots.length-1;
 const jackpotGear={jackpotHat:['Hats','Lucky straw hat','#ffd159'],jackpotBoots:['Boots','Royal flush boots','#a80d18']};
 for(const [key,[slot,name,color]] of Object.entries(jackpotGear))gear[slot].push(['JACKPOT · '+name,color,null,key]);
 
+// Append only: saved outfits use numeric indices.
+const eclipse={};
+for(const [slot,name,color] of [
+  ['Hats','Solar diadem','#ffe197'],['Back','Eclipse blades','#42edff'],
+  ['Boots','Starforged','#191432'],['Effect','Twin orbits','#62faff']
+]) eclipse[slot]=gear[slot].push(['OWNER · '+name,color,null,'owner'])-1;
+
 // Continuous woven fabric and embroidered lettering around a curved band.
 function jackpotFabric(ribbon){
   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=128;
@@ -256,6 +263,38 @@ function dressAvatar(a,look={}) {
     }
   }
   a.crown=[];
+  a.blades=[];
+  const glow=mesh=>{mesh.material.emissive.copy(mesh.material.color).multiplyScalar(.68);return mesh;};
+  if(hat===eclipse.Hats){
+    const start=a.accessories.length;
+    add(root,new THREE.CylinderGeometry(.55,.49,.16,12),'#151027',0,3.28,0);
+    glow(add(root,new THREE.TorusGeometry(.55,.026,6,32),gold,0,3.36,0)).rotation.x=Math.PI/2;
+    for(let i=0;i<8;i++){
+      const theta=i*Math.PI/4;
+      const gem=glow(add(root,new THREE.OctahedronGeometry(.125),i%2?gold:'#4dfaff',.53*Math.sin(theta),3.42,.53*Math.cos(theta)));
+      gem.scale.y=i%2?1.45:2.35;
+    }
+    a.crown=a.accessories.slice(start).map(mesh=>[mesh,mesh.position.y]);
+  }
+  if(back===eclipse.Back){
+    for(const [radius,color] of [[.87,gold],[.98,'#8844ff']])
+      glow(add(root,new THREE.TorusGeometry(radius,.027,6,48),color,0,2.16,-.7));
+    for(const side of [-1,1])for(let i=0;i<4;i++){
+      const angle=side*(1.02+i*.39);
+      const blade=add(root,new THREE.OctahedronGeometry(1),'#23194d',side*(1.54-i*.09),2.56-i*.5,-.63);
+      blade.scale.set(.225,1.32-i*.13,.12);blade.rotation.z=-angle;
+      const vein=glow(add(blade,new THREE.OctahedronGeometry(1),i%2?gold:'#46eeff',0,0,0));
+      vein.scale.set(.35,1.04,1.14);
+      a.blades.push([blade,side,blade.position.x]);
+    }
+  }
+  if(boots===eclipse.Boots)for(const shoe of [a.shoeL,a.shoeR]){
+    glow(block(shoe,'#42edff',0,-.05,.04,.43,.035,.68));
+    for(const side of [-1,1])for(let i=0;i<3;i++){
+      const fin=glow(add(shoe,new THREE.OctahedronGeometry(.075),i===1?'#47ffff':gold,side*.21,.08+i*.05,-.08-i*.076));
+      fin.scale.z=2.25;fin.rotation.x=.5;
+    }
+  }
   if(hat===8){
     const start=a.accessories.length;
     add(root,new THREE.CylinderGeometry(.48,.45,.19,10),dark,0,3.44,0);
@@ -275,7 +314,7 @@ function dressAvatar(a,look={}) {
     const geo=new THREE.BufferGeometry();
     geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(((a.lightTrail||a.royalBoots)?48:24)*3),3));
     const colors=[];
-    for(let j=0;j<geo.attributes.position.count;j++)colors.push(...new THREE.Color(j>=24?(a.royalBoots||j%2?gold:'#ff52af'):gear.Effect[effect][1]).toArray());
+    for(let j=0;j<geo.attributes.position.count;j++)colors.push(...new THREE.Color(effect===eclipse.Effect && j>=12 && j<24?gold:j>=24?(a.royalBoots||j%2?gold:'#ff52af'):gear.Effect[effect][1]).toArray());
     geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
     const dust=new THREE.Points(geo,new THREE.PointsMaterial({size:.11,vertexColors:true}));
     dust.frustumCulled=false; root.add(dust);a.accessories.push(dust);a.dust=dust;animateDust(a,0);
@@ -343,6 +382,7 @@ buyGear.onclick=()=>{
   save();renderCoins();showGear(category);
 };
 document.getElementById('openWardrobe').onclick=async()=>{
+  document.getElementById('eclipseSuit').hidden=currentUser?.uid!==giftAdminUid;
   document.getElementById('ownerSuit').hidden=currentUser?.uid!==giftAdminUid;
   locker.showModal();showGear(category);
   const stage=document.getElementById('fitting');
@@ -372,6 +412,10 @@ document.getElementById('openWardrobe').onclick=async()=>{
 };
 
 function animateDust(a,time){
+  for(const [blade,side,x] of a.blades||[]){
+    blade.rotation.y=side*.28*Math.sin(time/430);
+    blade.position.x=x+side*.11*Math.cos(time/430);
+  }
   for(const [mesh,base] of a.crown||[])mesh.position.y=base+.09*Math.sin(time/360);
   if(!a.effect && !a.lightTrail && !a.royalBoots)return;
   const pos=a.dust.geometry.attributes.position;
@@ -388,6 +432,10 @@ function animateDust(a,time){
       const dx=old.x-a.group.position.x,dz=old.z-a.group.position.z,rot=a.group.rotation.y;
       pos.setXYZ(i+24,dx*Math.cos(rot)-dz*Math.sin(rot)+.24*Math.sin(angle),.14+.4*v,dx*Math.sin(rot)+dz*Math.cos(rot));
       if(!a.effect)pos.setXYZ(i,0,-10,0);
+    }
+    if(a.effect===eclipse.Effect){
+      const phase=i*Math.PI/6+t*(i<12?1:-1);
+      pos.setXYZ(i,1.26*Math.cos(phase),1.45+(i<12?1:-1)*Math.sin(phase),1.26*Math.sin(phase));
     }
     if(a.effect===4 || a.effect===5){
       const arc=t*2+Math.floor(i/8)*2.094+(i%2)*.19;

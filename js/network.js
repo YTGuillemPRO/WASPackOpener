@@ -116,9 +116,11 @@ setInterval(()=>{
   if(broadcast && Date.now()-broadcast.time>=120000){broadcast=null;pushNetwork();}
 },1000);
 document.getElementById('islandSocial').addEventListener('click',communityView);
-document.getElementById('ownerSuit').onclick=()=>{
+document.getElementById('eclipseSuit').onclick=()=>equipRoyal(eclipse);
+document.getElementById('ownerSuit').onclick=()=>equipRoyal({Boots:7,Hats:8,Back:4,Effect:5});
+function equipRoyal(set){
   if(currentUser?.uid!==giftAdminUid)return;
-  Object.assign(wardrobe.look,{Boots:7,Hats:8,Back:4,Effect:5,Trail:0});pass.kit=16;
+  Object.assign(wardrobe.look,set,{Trail:0});pass.kit=16;
   wearJersey(player,kits[16][1]);wearJersey(mannequin,kits[16][1]);dressAvatar(player,verifiedLook(wardrobe.look,currentUser.uid));save();showGear(category);
 };
 const consoleBox=document.getElementById('eventConsole');

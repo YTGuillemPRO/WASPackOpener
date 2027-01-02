@@ -23,8 +23,8 @@ const PLAYERS = [
     look:{Hats,Hair,Skin,Glasses,Boots:4,Socks:0},image:`images/cards/${name.toLowerCase()}.webp`
   })),
   // TOM's OVR is provisional until confirmed.
-  {id:'p18',name:'LAMINE.TOM',edition:'JCC',pos:'RW',rating:7000,image:'images/avatar.svg',pas:94,sho:96,def:78},
-  {id:'p19',name:'LAMINE.LUXIALDO',pos:'LW',rating:7400,image:'images/cards/luxialdo.webp',pas:96,sho:97,def:81}
+  {id:'p18',name:'LAMINE.TOM',edition:'JCC',pos:'RW',rating:12300,image:'images/avatar.svg',pas:94,sho:96,def:78},
+  {id:'p19',name:'LAMINE.LUXIALDO',pos:'LW',rating:7400,image:'images/avatar.svg',pas:96,sho:97,def:81}
 ];
 
 // TUS 5 MODELOS EXACTOS
