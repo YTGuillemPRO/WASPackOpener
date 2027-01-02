@@ -31,3 +31,9 @@ test('waiting for ownership never replaces the saved jersey with the fallback',(
   vm.runInNewContext('giftInventory=[15];refreshJersey()',ctx);
   assert.equal(ctx.player.color,15);assert.equal(ctx.mannequin.color,15);
 });
+test('Eclipse cosmetics are reserved for the owner, even with copied outfit IDs',()=>{
+  const src=fs.readFileSync('js/wardrobe.js','utf8').split('const wardrobe=')[0];
+  const {eclipse,verifiedLook}=vm.runInNewContext(src+';({eclipse,verifiedLook})',{giftAdminUid:'owner'});
+  assert.deepEqual(Object.values(verifiedLook(eclipse,'owner')),Object.values(eclipse));
+  assert.deepEqual(Object.values(verifiedLook(eclipse,'visitor')),[0,0,0,0]);
+});

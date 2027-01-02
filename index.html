@@ -106,11 +106,6 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 #fits form{float:right} #fits h2{text-align:left;margin:5px 0 18px}
 #fitRows>div{display:flex;align-items:center;gap:8px;padding:12px 6px;border-top:1px solid #ffffff30}#fitRows b{flex:1;text-align:left;font-size:14px}#fitRows canvas{width:38px;border-radius:8px}
 #emotes{max-height:90dvh;overflow:auto}
-</style><style>
-#worldChat{width:min(94vw,500px);box-sizing:border-box;max-height:90dvh;padding:20px;color:white;background:linear-gradient(145deg,#123c79,#0a1029 75%);border:2px solid #58caff;border-radius:22px;text-align:left}
-#worldChat::backdrop{background:#02091b99}#worldChat form:first-child{float:right}#chatTitle{margin:4px 0 10px}#worldChat small,#chatHint{color:#b5dcff;font-size:13px}
-#chatFeed{height:min(41dvh,370px);overflow:auto;overscroll-behavior:contain;margin:14px 0;background:#030d2680;padding:12px;border-radius:14px;overflow-wrap:anywhere}
-#chatFeed:empty:after{content:'No messages yet. Start the conversation!';color:#b5dcff}#chatFeed article{padding:8px 0;border-bottom:1px solid #ffffff17;line-height:1.4}#chatFeed b{color:#62f7ec;font-size:13px}#chatFeed button{float:right;background:none;border:0;color:#ffcaa0;cursor:pointer}#chatForm{display:flex;gap:8px}#chatText{min-width:0;flex:1;border:1px solid #518bd1;border-radius:12px;padding:10px;background:#091533;color:white;font-size:16px}#chatReset[hidden]{display:none}
 </style></head>
 <body>
 
@@ -231,7 +226,6 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
     <div class="islandBar">
       <button id="leaveIsland" aria-label="Leave Arcade">← Exit</button>
       <button id="serverMenu" aria-label="Servers and menu">☰ <span>Servers &amp; menu</span></button>
-      <button id="chatOpen">💬 Chat</button>
       <b id="serverName"></b>
       <button id="expandIsland" aria-label="Toggle fullscreen">⛶</button>
     </div>
@@ -240,14 +234,6 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
       <button id="islandSocial">1v1 · <span id="networkState">Social</span></button>
       <button id="islandShop">✦ Avatar</button>
     </div>
-    <dialog id="worldChat" aria-labelledby="chatTitle">
-      <form method="dialog"><button class="btn ghost sm">Close</button></form>
-      <h2 id="chatTitle">Global chat</h2>
-      <small>All servers · Filtered · Never share personal details.</small>
-      <div id="chatFeed" role="log" aria-live="polite"></div>
-      <form id="chatForm"><input id="chatText" maxlength="160" placeholder="Message all servers…" aria-label="Message" required autocomplete="off"><button class="btn" id="chatSend">Send</button></form>
-      <p id="chatHint" role="status"></p><button class="btn ghost sm" id="chatReset" hidden>Unmute everyone</button>
-    </dialog>
     <dialog id="islandTools">
       <form method="dialog"><button class="btn ghost sm">Close</button></form>
       <h2 id="islandHeading">Sunset Island</h2>
@@ -271,7 +257,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
     <dialog id="wardrobe">
       <button class="btn ghost sm" onclick="this.parentElement.close()">Close</button>
       <h2>Avatar shop</h2>
-      <div class="strategy"><button class="btn ghost" id="openFits">My outfits</button></div><button hidden class="btn" id="ownerSuit">👑 Equip Owner</button><button class="btn ghost sm" id="equipLight">⚡ Equip my LIGHT gear</button><div class="strategy" id="gearTabs"></div>
+      <div class="strategy"><button class="btn ghost" id="openFits">My outfits</button></div><button hidden class="btn" id="ownerSuit">👑 Equip Owner</button><button hidden class="btn" id="eclipseSuit" style="background:linear-gradient(115deg,#492681,#102445);color:#ffde83;border:1px solid #54faff">✦ Equip Eclipse</button><button class="btn ghost sm" id="equipLight">⚡ Equip my LIGHT gear</button><div class="strategy" id="gearTabs"></div>
       <div id="fittingRoom"><div><div id="fitting">Loading…</div><small>Drag to rotate</small></div><div id="gearRack"></div></div>
       <p id="gearPrice"></p><button class="btn" id="buyGear"></button>
     </dialog>
@@ -331,13 +317,13 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
 <script defer src="js/firebase.js?v=parkrefresh1"></script>
-<script src="js/data.js?v=parkrefresh1"></script>
+<script src="js/data.js?v=meta2"></script>
 <script src="js/state.js?v=parkrefresh1"></script>
 <script src="js/cloud.js?v=parkrefresh1"></script>
 <script src="js/servers.js?v=parkrefresh1"></script>
 <script src="js/island.js?v=parkrefresh1"></script>
 <script src="js/lobby3d.js?v=parkrefresh1"></script>
-<script src="js/wardrobe.js?v=parkrefresh1"></script>
+<script src="js/wardrobe.js?v=eclipse1"></script>
 <script src="js/jerseys.js?v=vegas9"></script>
 <script src="js/legends.js?v=parkrefresh1"></script>
 <script src="js/quests.js?v=parkrefresh1"></script>
@@ -354,8 +340,7 @@ h1{font-family:var(--fd);font-size:40px;font-weight:800;color:#fff;margin-bottom
 <script src="js/social.js?v=parkrefresh1"></script>
 <script src="js/games.js?v=parkrefresh1"></script>
 <script src="js/cinema.js?v=parkrefresh1"></script>
-<script src="js/network.js?v=parkrefresh1"></script>
-<script src="js/chat.js?v=parkrefresh1"></script>
+<script src="js/network.js?v=eclipse1"></script>
 <script src="js/welcome.js?v=parkrefresh1"></script>
 <script src="js/outfits.js?v=parkrefresh1"></script>
 </body>
